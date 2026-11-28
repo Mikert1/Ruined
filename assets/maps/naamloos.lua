@@ -483,6 +483,1450 @@ return {
           }
         }
       }
+    },
+    {
+      name = "water",
+      firstgid = 103,
+      class = "",
+      tilewidth = 16,
+      tileheight = 16,
+      spacing = 0,
+      margin = 0,
+      columns = 24,
+      image = "../textures/world/water.png",
+      imagewidth = 384,
+      imageheight = 224,
+      objectalignment = "unspecified",
+      tilerendersize = "tile",
+      fillmode = "stretch",
+      tileoffset = {
+        x = 0,
+        y = 0
+      },
+      grid = {
+        orientation = "orthogonal",
+        width = 16,
+        height = 16
+      },
+      properties = {},
+      wangsets = {},
+      tilecount = 336,
+      tiles = {
+        {
+          id = 0,
+          animation = {
+            {
+              tileid = 0,
+              duration = 125
+            },
+            {
+              tileid = 1,
+              duration = 125
+            },
+            {
+              tileid = 2,
+              duration = 125
+            },
+            {
+              tileid = 3,
+              duration = 125
+            },
+            {
+              tileid = 4,
+              duration = 125
+            },
+            {
+              tileid = 5,
+              duration = 125
+            },
+            {
+              tileid = 6,
+              duration = 125
+            },
+            {
+              tileid = 7,
+              duration = 125
+            },
+            {
+              tileid = 8,
+              duration = 125
+            },
+            {
+              tileid = 9,
+              duration = 125
+            },
+            {
+              tileid = 10,
+              duration = 125
+            },
+            {
+              tileid = 11,
+              duration = 125
+            },
+            {
+              tileid = 12,
+              duration = 125
+            },
+            {
+              tileid = 13,
+              duration = 125
+            },
+            {
+              tileid = 14,
+              duration = 125
+            },
+            {
+              tileid = 15,
+              duration = 125
+            },
+            {
+              tileid = 16,
+              duration = 125
+            },
+            {
+              tileid = 17,
+              duration = 125
+            },
+            {
+              tileid = 18,
+              duration = 125
+            },
+            {
+              tileid = 19,
+              duration = 125
+            },
+            {
+              tileid = 20,
+              duration = 125
+            },
+            {
+              tileid = 21,
+              duration = 125
+            },
+            {
+              tileid = 22,
+              duration = 125
+            },
+            {
+              tileid = 23,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 24,
+          animation = {
+            {
+              tileid = 24,
+              duration = 125
+            },
+            {
+              tileid = 25,
+              duration = 125
+            },
+            {
+              tileid = 26,
+              duration = 125
+            },
+            {
+              tileid = 27,
+              duration = 125
+            },
+            {
+              tileid = 28,
+              duration = 125
+            },
+            {
+              tileid = 29,
+              duration = 125
+            },
+            {
+              tileid = 30,
+              duration = 125
+            },
+            {
+              tileid = 31,
+              duration = 125
+            },
+            {
+              tileid = 32,
+              duration = 125
+            },
+            {
+              tileid = 33,
+              duration = 125
+            },
+            {
+              tileid = 34,
+              duration = 125
+            },
+            {
+              tileid = 35,
+              duration = 125
+            },
+            {
+              tileid = 36,
+              duration = 125
+            },
+            {
+              tileid = 37,
+              duration = 125
+            },
+            {
+              tileid = 38,
+              duration = 125
+            },
+            {
+              tileid = 39,
+              duration = 125
+            },
+            {
+              tileid = 40,
+              duration = 125
+            },
+            {
+              tileid = 41,
+              duration = 125
+            },
+            {
+              tileid = 42,
+              duration = 125
+            },
+            {
+              tileid = 43,
+              duration = 125
+            },
+            {
+              tileid = 44,
+              duration = 125
+            },
+            {
+              tileid = 45,
+              duration = 125
+            },
+            {
+              tileid = 46,
+              duration = 125
+            },
+            {
+              tileid = 47,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 48,
+          animation = {
+            {
+              tileid = 48,
+              duration = 125
+            },
+            {
+              tileid = 49,
+              duration = 125
+            },
+            {
+              tileid = 50,
+              duration = 125
+            },
+            {
+              tileid = 51,
+              duration = 125
+            },
+            {
+              tileid = 52,
+              duration = 125
+            },
+            {
+              tileid = 53,
+              duration = 125
+            },
+            {
+              tileid = 54,
+              duration = 125
+            },
+            {
+              tileid = 55,
+              duration = 125
+            },
+            {
+              tileid = 56,
+              duration = 125
+            },
+            {
+              tileid = 57,
+              duration = 125
+            },
+            {
+              tileid = 58,
+              duration = 125
+            },
+            {
+              tileid = 59,
+              duration = 125
+            },
+            {
+              tileid = 60,
+              duration = 125
+            },
+            {
+              tileid = 61,
+              duration = 125
+            },
+            {
+              tileid = 62,
+              duration = 125
+            },
+            {
+              tileid = 63,
+              duration = 125
+            },
+            {
+              tileid = 64,
+              duration = 125
+            },
+            {
+              tileid = 65,
+              duration = 125
+            },
+            {
+              tileid = 66,
+              duration = 125
+            },
+            {
+              tileid = 67,
+              duration = 125
+            },
+            {
+              tileid = 68,
+              duration = 125
+            },
+            {
+              tileid = 69,
+              duration = 125
+            },
+            {
+              tileid = 70,
+              duration = 125
+            },
+            {
+              tileid = 71,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 72,
+          animation = {
+            {
+              tileid = 72,
+              duration = 125
+            },
+            {
+              tileid = 73,
+              duration = 125
+            },
+            {
+              tileid = 74,
+              duration = 125
+            },
+            {
+              tileid = 75,
+              duration = 125
+            },
+            {
+              tileid = 76,
+              duration = 125
+            },
+            {
+              tileid = 77,
+              duration = 125
+            },
+            {
+              tileid = 78,
+              duration = 125
+            },
+            {
+              tileid = 79,
+              duration = 125
+            },
+            {
+              tileid = 80,
+              duration = 125
+            },
+            {
+              tileid = 81,
+              duration = 125
+            },
+            {
+              tileid = 82,
+              duration = 125
+            },
+            {
+              tileid = 83,
+              duration = 125
+            },
+            {
+              tileid = 84,
+              duration = 125
+            },
+            {
+              tileid = 85,
+              duration = 125
+            },
+            {
+              tileid = 86,
+              duration = 125
+            },
+            {
+              tileid = 87,
+              duration = 125
+            },
+            {
+              tileid = 88,
+              duration = 125
+            },
+            {
+              tileid = 89,
+              duration = 125
+            },
+            {
+              tileid = 90,
+              duration = 125
+            },
+            {
+              tileid = 91,
+              duration = 125
+            },
+            {
+              tileid = 92,
+              duration = 125
+            },
+            {
+              tileid = 93,
+              duration = 125
+            },
+            {
+              tileid = 94,
+              duration = 125
+            },
+            {
+              tileid = 95,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 96,
+          animation = {
+            {
+              tileid = 96,
+              duration = 125
+            },
+            {
+              tileid = 97,
+              duration = 125
+            },
+            {
+              tileid = 98,
+              duration = 125
+            },
+            {
+              tileid = 99,
+              duration = 125
+            },
+            {
+              tileid = 100,
+              duration = 125
+            },
+            {
+              tileid = 101,
+              duration = 125
+            },
+            {
+              tileid = 102,
+              duration = 125
+            },
+            {
+              tileid = 103,
+              duration = 125
+            },
+            {
+              tileid = 104,
+              duration = 125
+            },
+            {
+              tileid = 105,
+              duration = 125
+            },
+            {
+              tileid = 106,
+              duration = 125
+            },
+            {
+              tileid = 107,
+              duration = 125
+            },
+            {
+              tileid = 108,
+              duration = 125
+            },
+            {
+              tileid = 109,
+              duration = 125
+            },
+            {
+              tileid = 110,
+              duration = 125
+            },
+            {
+              tileid = 111,
+              duration = 125
+            },
+            {
+              tileid = 112,
+              duration = 125
+            },
+            {
+              tileid = 113,
+              duration = 125
+            },
+            {
+              tileid = 114,
+              duration = 125
+            },
+            {
+              tileid = 115,
+              duration = 125
+            },
+            {
+              tileid = 116,
+              duration = 125
+            },
+            {
+              tileid = 117,
+              duration = 125
+            },
+            {
+              tileid = 118,
+              duration = 125
+            },
+            {
+              tileid = 119,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 120,
+          animation = {
+            {
+              tileid = 120,
+              duration = 125
+            },
+            {
+              tileid = 121,
+              duration = 125
+            },
+            {
+              tileid = 122,
+              duration = 125
+            },
+            {
+              tileid = 123,
+              duration = 125
+            },
+            {
+              tileid = 124,
+              duration = 125
+            },
+            {
+              tileid = 125,
+              duration = 125
+            },
+            {
+              tileid = 126,
+              duration = 125
+            },
+            {
+              tileid = 127,
+              duration = 125
+            },
+            {
+              tileid = 128,
+              duration = 125
+            },
+            {
+              tileid = 129,
+              duration = 125
+            },
+            {
+              tileid = 130,
+              duration = 125
+            },
+            {
+              tileid = 131,
+              duration = 125
+            },
+            {
+              tileid = 132,
+              duration = 125
+            },
+            {
+              tileid = 133,
+              duration = 125
+            },
+            {
+              tileid = 134,
+              duration = 125
+            },
+            {
+              tileid = 135,
+              duration = 125
+            },
+            {
+              tileid = 136,
+              duration = 125
+            },
+            {
+              tileid = 137,
+              duration = 125
+            },
+            {
+              tileid = 138,
+              duration = 125
+            },
+            {
+              tileid = 139,
+              duration = 125
+            },
+            {
+              tileid = 140,
+              duration = 125
+            },
+            {
+              tileid = 141,
+              duration = 125
+            },
+            {
+              tileid = 142,
+              duration = 125
+            },
+            {
+              tileid = 143,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 144,
+          animation = {
+            {
+              tileid = 144,
+              duration = 125
+            },
+            {
+              tileid = 145,
+              duration = 125
+            },
+            {
+              tileid = 146,
+              duration = 125
+            },
+            {
+              tileid = 147,
+              duration = 125
+            },
+            {
+              tileid = 148,
+              duration = 125
+            },
+            {
+              tileid = 149,
+              duration = 125
+            },
+            {
+              tileid = 150,
+              duration = 125
+            },
+            {
+              tileid = 151,
+              duration = 125
+            },
+            {
+              tileid = 152,
+              duration = 125
+            },
+            {
+              tileid = 153,
+              duration = 125
+            },
+            {
+              tileid = 154,
+              duration = 125
+            },
+            {
+              tileid = 155,
+              duration = 125
+            },
+            {
+              tileid = 156,
+              duration = 125
+            },
+            {
+              tileid = 157,
+              duration = 125
+            },
+            {
+              tileid = 158,
+              duration = 125
+            },
+            {
+              tileid = 159,
+              duration = 125
+            },
+            {
+              tileid = 160,
+              duration = 125
+            },
+            {
+              tileid = 161,
+              duration = 125
+            },
+            {
+              tileid = 162,
+              duration = 125
+            },
+            {
+              tileid = 163,
+              duration = 125
+            },
+            {
+              tileid = 164,
+              duration = 125
+            },
+            {
+              tileid = 165,
+              duration = 125
+            },
+            {
+              tileid = 166,
+              duration = 125
+            },
+            {
+              tileid = 167,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 168,
+          animation = {
+            {
+              tileid = 168,
+              duration = 125
+            },
+            {
+              tileid = 169,
+              duration = 125
+            },
+            {
+              tileid = 170,
+              duration = 125
+            },
+            {
+              tileid = 171,
+              duration = 125
+            },
+            {
+              tileid = 172,
+              duration = 125
+            },
+            {
+              tileid = 173,
+              duration = 125
+            },
+            {
+              tileid = 174,
+              duration = 125
+            },
+            {
+              tileid = 175,
+              duration = 125
+            },
+            {
+              tileid = 176,
+              duration = 125
+            },
+            {
+              tileid = 177,
+              duration = 125
+            },
+            {
+              tileid = 178,
+              duration = 125
+            },
+            {
+              tileid = 179,
+              duration = 125
+            },
+            {
+              tileid = 180,
+              duration = 125
+            },
+            {
+              tileid = 181,
+              duration = 125
+            },
+            {
+              tileid = 182,
+              duration = 125
+            },
+            {
+              tileid = 183,
+              duration = 125
+            },
+            {
+              tileid = 184,
+              duration = 125
+            },
+            {
+              tileid = 185,
+              duration = 125
+            },
+            {
+              tileid = 186,
+              duration = 125
+            },
+            {
+              tileid = 187,
+              duration = 125
+            },
+            {
+              tileid = 188,
+              duration = 125
+            },
+            {
+              tileid = 189,
+              duration = 125
+            },
+            {
+              tileid = 190,
+              duration = 125
+            },
+            {
+              tileid = 191,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 192,
+          animation = {
+            {
+              tileid = 192,
+              duration = 125
+            },
+            {
+              tileid = 193,
+              duration = 125
+            },
+            {
+              tileid = 194,
+              duration = 125
+            },
+            {
+              tileid = 195,
+              duration = 125
+            },
+            {
+              tileid = 196,
+              duration = 125
+            },
+            {
+              tileid = 197,
+              duration = 125
+            },
+            {
+              tileid = 198,
+              duration = 125
+            },
+            {
+              tileid = 199,
+              duration = 125
+            },
+            {
+              tileid = 200,
+              duration = 125
+            },
+            {
+              tileid = 201,
+              duration = 125
+            },
+            {
+              tileid = 202,
+              duration = 125
+            },
+            {
+              tileid = 203,
+              duration = 125
+            },
+            {
+              tileid = 204,
+              duration = 125
+            },
+            {
+              tileid = 205,
+              duration = 125
+            },
+            {
+              tileid = 206,
+              duration = 125
+            },
+            {
+              tileid = 207,
+              duration = 125
+            },
+            {
+              tileid = 208,
+              duration = 125
+            },
+            {
+              tileid = 209,
+              duration = 125
+            },
+            {
+              tileid = 210,
+              duration = 125
+            },
+            {
+              tileid = 211,
+              duration = 125
+            },
+            {
+              tileid = 212,
+              duration = 125
+            },
+            {
+              tileid = 213,
+              duration = 125
+            },
+            {
+              tileid = 214,
+              duration = 125
+            },
+            {
+              tileid = 215,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 216,
+          animation = {
+            {
+              tileid = 216,
+              duration = 125
+            },
+            {
+              tileid = 217,
+              duration = 125
+            },
+            {
+              tileid = 218,
+              duration = 125
+            },
+            {
+              tileid = 219,
+              duration = 125
+            },
+            {
+              tileid = 220,
+              duration = 125
+            },
+            {
+              tileid = 221,
+              duration = 125
+            },
+            {
+              tileid = 222,
+              duration = 125
+            },
+            {
+              tileid = 223,
+              duration = 125
+            },
+            {
+              tileid = 224,
+              duration = 125
+            },
+            {
+              tileid = 225,
+              duration = 125
+            },
+            {
+              tileid = 226,
+              duration = 125
+            },
+            {
+              tileid = 227,
+              duration = 125
+            },
+            {
+              tileid = 228,
+              duration = 125
+            },
+            {
+              tileid = 229,
+              duration = 125
+            },
+            {
+              tileid = 230,
+              duration = 125
+            },
+            {
+              tileid = 231,
+              duration = 125
+            },
+            {
+              tileid = 232,
+              duration = 125
+            },
+            {
+              tileid = 233,
+              duration = 125
+            },
+            {
+              tileid = 234,
+              duration = 125
+            },
+            {
+              tileid = 235,
+              duration = 125
+            },
+            {
+              tileid = 236,
+              duration = 125
+            },
+            {
+              tileid = 237,
+              duration = 125
+            },
+            {
+              tileid = 238,
+              duration = 125
+            },
+            {
+              tileid = 239,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 240,
+          animation = {
+            {
+              tileid = 240,
+              duration = 125
+            },
+            {
+              tileid = 241,
+              duration = 125
+            },
+            {
+              tileid = 242,
+              duration = 125
+            },
+            {
+              tileid = 243,
+              duration = 125
+            },
+            {
+              tileid = 244,
+              duration = 125
+            },
+            {
+              tileid = 245,
+              duration = 125
+            },
+            {
+              tileid = 246,
+              duration = 125
+            },
+            {
+              tileid = 247,
+              duration = 125
+            },
+            {
+              tileid = 248,
+              duration = 125
+            },
+            {
+              tileid = 249,
+              duration = 125
+            },
+            {
+              tileid = 250,
+              duration = 125
+            },
+            {
+              tileid = 251,
+              duration = 125
+            },
+            {
+              tileid = 252,
+              duration = 125
+            },
+            {
+              tileid = 253,
+              duration = 125
+            },
+            {
+              tileid = 254,
+              duration = 125
+            },
+            {
+              tileid = 255,
+              duration = 125
+            },
+            {
+              tileid = 256,
+              duration = 125
+            },
+            {
+              tileid = 257,
+              duration = 125
+            },
+            {
+              tileid = 258,
+              duration = 125
+            },
+            {
+              tileid = 259,
+              duration = 125
+            },
+            {
+              tileid = 260,
+              duration = 125
+            },
+            {
+              tileid = 261,
+              duration = 125
+            },
+            {
+              tileid = 262,
+              duration = 125
+            },
+            {
+              tileid = 263,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 264,
+          animation = {
+            {
+              tileid = 264,
+              duration = 125
+            },
+            {
+              tileid = 265,
+              duration = 125
+            },
+            {
+              tileid = 266,
+              duration = 125
+            },
+            {
+              tileid = 267,
+              duration = 125
+            },
+            {
+              tileid = 268,
+              duration = 125
+            },
+            {
+              tileid = 269,
+              duration = 125
+            },
+            {
+              tileid = 270,
+              duration = 125
+            },
+            {
+              tileid = 271,
+              duration = 125
+            },
+            {
+              tileid = 272,
+              duration = 125
+            },
+            {
+              tileid = 273,
+              duration = 125
+            },
+            {
+              tileid = 274,
+              duration = 125
+            },
+            {
+              tileid = 275,
+              duration = 125
+            },
+            {
+              tileid = 276,
+              duration = 125
+            },
+            {
+              tileid = 277,
+              duration = 125
+            },
+            {
+              tileid = 278,
+              duration = 125
+            },
+            {
+              tileid = 279,
+              duration = 125
+            },
+            {
+              tileid = 280,
+              duration = 125
+            },
+            {
+              tileid = 281,
+              duration = 125
+            },
+            {
+              tileid = 282,
+              duration = 125
+            },
+            {
+              tileid = 283,
+              duration = 125
+            },
+            {
+              tileid = 284,
+              duration = 125
+            },
+            {
+              tileid = 285,
+              duration = 125
+            },
+            {
+              tileid = 286,
+              duration = 125
+            },
+            {
+              tileid = 287,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 288,
+          animation = {
+            {
+              tileid = 288,
+              duration = 125
+            },
+            {
+              tileid = 289,
+              duration = 125
+            },
+            {
+              tileid = 290,
+              duration = 125
+            },
+            {
+              tileid = 291,
+              duration = 125
+            },
+            {
+              tileid = 292,
+              duration = 125
+            },
+            {
+              tileid = 293,
+              duration = 125
+            },
+            {
+              tileid = 294,
+              duration = 125
+            },
+            {
+              tileid = 295,
+              duration = 125
+            },
+            {
+              tileid = 296,
+              duration = 125
+            },
+            {
+              tileid = 297,
+              duration = 125
+            },
+            {
+              tileid = 298,
+              duration = 125
+            },
+            {
+              tileid = 299,
+              duration = 125
+            },
+            {
+              tileid = 300,
+              duration = 125
+            },
+            {
+              tileid = 301,
+              duration = 125
+            },
+            {
+              tileid = 302,
+              duration = 125
+            },
+            {
+              tileid = 303,
+              duration = 125
+            },
+            {
+              tileid = 304,
+              duration = 125
+            },
+            {
+              tileid = 305,
+              duration = 125
+            },
+            {
+              tileid = 306,
+              duration = 125
+            },
+            {
+              tileid = 307,
+              duration = 125
+            },
+            {
+              tileid = 308,
+              duration = 125
+            },
+            {
+              tileid = 309,
+              duration = 125
+            },
+            {
+              tileid = 310,
+              duration = 125
+            },
+            {
+              tileid = 311,
+              duration = 125
+            }
+          }
+        },
+        {
+          id = 312,
+          animation = {
+            {
+              tileid = 312,
+              duration = 125
+            },
+            {
+              tileid = 313,
+              duration = 125
+            },
+            {
+              tileid = 314,
+              duration = 125
+            },
+            {
+              tileid = 315,
+              duration = 125
+            },
+            {
+              tileid = 316,
+              duration = 125
+            },
+            {
+              tileid = 317,
+              duration = 125
+            },
+            {
+              tileid = 318,
+              duration = 125
+            },
+            {
+              tileid = 319,
+              duration = 125
+            },
+            {
+              tileid = 320,
+              duration = 125
+            },
+            {
+              tileid = 321,
+              duration = 125
+            },
+            {
+              tileid = 322,
+              duration = 125
+            },
+            {
+              tileid = 323,
+              duration = 125
+            },
+            {
+              tileid = 324,
+              duration = 125
+            },
+            {
+              tileid = 325,
+              duration = 125
+            },
+            {
+              tileid = 326,
+              duration = 125
+            },
+            {
+              tileid = 327,
+              duration = 125
+            },
+            {
+              tileid = 328,
+              duration = 125
+            },
+            {
+              tileid = 329,
+              duration = 125
+            },
+            {
+              tileid = 330,
+              duration = 125
+            },
+            {
+              tileid = 331,
+              duration = 125
+            },
+            {
+              tileid = 332,
+              duration = 125
+            },
+            {
+              tileid = 333,
+              duration = 125
+            },
+            {
+              tileid = 334,
+              duration = 125
+            },
+            {
+              tileid = 335,
+              duration = 125
+            }
+          }
+        }
+      }
     }
   },
   layers = {
@@ -573,16 +2017,16 @@ return {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        367, 415, 343, 367, 319, 343, 295, 367, 415, 367, 415, 295, 367, 415, 391, 295, 391, 319, 391, 367, 319, 343, 319, 295, 319, 343, 415, 391, 295, 391, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        199, 175, 247, 199, 223, 103, 175, 103, 247, 103, 247, 271, 151, 103, 175, 247, 127, 103, 127, 175, 175, 223, 103, 127, 151, 103, 127, 271, 175, 247, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        127, 247, 175, 127, 151, 151, 103, 103, 199, 151, 199, 103, 127, 247, 175, 151, 103, 223, 127, 223, 127, 223, 271, 175, 247, 175, 103, 247, 223, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        247, 127, 175, 175, 271, 199, 223, 127, 199, 199, 127, 103, 103, 247, 247, 271, 223, 175, 127, 247, 175, 127, 247, 223, 223, 151, 199, 151, 199, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        103, 151, 199, 151, 127, 151, 103, 103, 103, 271, 175, 247, 199, 103, 223, 199, 151, 271, 199, 151, 127, 199, 127, 127, 247, 271, 151, 247, 151, 199, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        271, 223, 127, 103, 199, 151, 151, 127, 151, 175, 103, 175, 151, 271, 271, 247, 127, 151, 271, 199, 127, 103, 247, 199, 127, 199, 127, 175, 151, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        127, 271, 271, 103, 271, 103, 103, 223, 175, 271, 175, 223, 271, 175, 103, 127, 103, 247, 247, 127, 127, 175, 103, 151, 127, 127, 103, 223, 271, 271, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        103, 127, 223, 127, 223, 103, 271, 271, 151, 247, 271, 151, 127, 223, 175, 271, 151, 175, 175, 127, 127, 103, 127, 127, 127, 223, 127, 103, 271, 175, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        223, 127, 175, 103, 199, 175, 103, 271, 199, 103, 127, 247, 103, 199, 271, 223, 175, 103, 199, 151, 199, 103, 151, 223, 247, 103, 199, 127, 103, 223, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        271, 175, 247, 223, 271, 223, 247, 247, 175, 127, 199, 199, 271, 271, 271, 271, 247, 151, 223, 247, 103, 223, 127, 151, 223, 103, 175, 175, 223, 151, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
