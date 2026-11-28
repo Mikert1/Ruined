@@ -1,11 +1,46 @@
 local objectsManager = {}
 objectsManager.objects = {}
+objectsManager.trees = {}
 
 local worldManagement = require("src/gameplay/worldmanager")
 local file = require("src/system/data")
 
+-- Trees are tile objects on the "trees" object layer in Tiled (tileset trees.png).
+-- Their trunk collision comes from each tile's collision box in the tileset,
+-- which the STI bump plugin adds automatically. Here we only collect what to draw.
+local function loadTrees()
+    objectsManager.trees = {}
+    local layer = _G.currentWorld.layers["trees"]
+    if not layer or not layer.objects then
+        return
+    end
+    for _, object in ipairs(layer.objects) do
+        local tile = object.gid and _G.currentWorld.tiles[object.gid]
+        if tile then
+            local top = object.y - tile.height -- tile objects are anchored at their bottom-left corner
+            local baseY = object.y
+            local box = tile.objectGroup and tile.objectGroup.objects[1]
+            if box then
+                baseY = top + box.y + box.height -- bottom of the trunk collision box
+            end
+            table.insert(objectsManager.trees, {
+                image = _G.currentWorld.tilesets[tile.tileset].image,
+                quad = tile.quad,
+                x = object.x,
+                y = top,
+                width = tile.width,
+                baseY = baseY,
+                alpha = 1
+            })
+        end
+    end
+    -- trees further down are drawn later, so they overlap the ones behind them
+    table.sort(objectsManager.trees, function(a, b) return a.baseY < b.baseY end)
+end
+
 function loadObjectsForWorld(world)
     objectsManager.objects = {}
+    loadTrees()
     if world == "Snow" then
         objectsManager.objects.tent = {
             type = "static",
@@ -111,6 +146,15 @@ function loadObjectsForWorld(world)
 end
 
 function objectsManager.update(dt)
+    -- fade a tree out a bit while the player stands behind it, so the player stays visible
+    local px, py = player.x + 6, player.y - 6 -- middle of the player sprite
+    for _, tree in ipairs(objectsManager.trees) do
+        local behind = player.y < tree.baseY
+            and px > tree.x + 4 and px < tree.x + tree.width - 4
+            and py > tree.y + 2 and py < tree.baseY
+        local target = behind and 0.5 or 1
+        tree.alpha = tree.alpha + (target - tree.alpha) * math.min(1, dt * 8)
+    end
     for k, v in pairs(objectsManager.objects) do
         if v.type == "animation" then
             v.animation.timer = v.animation.timer + dt
@@ -232,6 +276,14 @@ function objectsManager.draw(drawLayer)
             end
         end
     end
+    -- trees: behind the player when their trunk base is above the player's feet, in front otherwise
+    for _, tree in ipairs(objectsManager.trees) do
+        if (drawLayer == 1 and tree.baseY < player.y) or (drawLayer == 2 and tree.baseY >= player.y) then
+            love.graphics.setColor(1, 1, 1, tree.alpha)
+            love.graphics.draw(tree.image, tree.quad, tree.x, tree.y)
+        end
+    end
+    love.graphics.setColor(1, 1, 1, 1)
 end
 
 return objectsManager

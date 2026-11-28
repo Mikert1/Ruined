@@ -1,5 +1,5 @@
 local dev = {}
 
-dev.skipTitlescreen = true
+dev.skipTitlescreen = false
 
 return dev

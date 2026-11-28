@@ -5,7 +5,7 @@ love.window.setIcon(love.image.newImageData("assets/textures/gui/title/logo1.png
 local f = {resizable = true, highdpi = true} -- flags
 
 love.window.setMode(800, 600, f)
-love._openConsole()
+-- love._openConsole()
 
 -- global variables
 local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager

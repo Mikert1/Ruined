@@ -156,6 +156,9 @@ function worldManagement.teleport(loc)
         if layer.name == "objective1wall" then
             currentWorld:bump_removeLayer("objective1wall")
         end
+        if layer.name == "trees" then
+            currentWorld:bump_removeLayer("trees")
+        end
         enemymanager:load()
     end
     if loc == "start" then
