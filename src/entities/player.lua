@@ -7,6 +7,53 @@ local player = {}
 local gui
 local sword = {}
 
+-- the 8 facing directions, in sprite sheet row order
+player.DIRS = {"down", "down_right", "right", "up_right", "up", "up_left", "left", "down_left"}
+local DIR_BY_OCTANT = {"right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right"}
+
+-- direction of a movement (or aim) vector, snapped to the nearest of the 8 directions (screen y points down)
+function player.dirFromVector(dx, dy)
+    local octant = math.floor(math.atan2(dy, dx) / (math.pi / 4) + 0.5) % 8
+    return DIR_BY_OCTANT[octant + 1]
+end
+
+function player.setDir(d)
+    player.dir = d
+    -- keep the old left/right and up/down flags in step (saves and LAN still send them)
+    if d:find("left") then player.isLeft = true elseif d:find("right") then player.isLeft = false end
+    if d:find("up") then player.isUp = true elseif d:find("down") then player.isUp = false end
+end
+
+-- standing, walking or swimming, facing player.dir
+function player.pickAnimation()
+    local kind = "idle_"
+    if player.isSwimming == true then
+        kind = "swim_"
+    elseif player.isMoving then
+        kind = "walk_"
+    end
+    local want = player.animations[kind .. player.dir]
+    if want ~= player.anim then
+        local old = player.anim
+        if (want.isWalk and old and old.isWalk) or (want.isSwim and old and old.isSwim) then
+            -- turning while walking/swimming: carry on with the same step
+            want.position, want.timer = old.position, old.timer
+        elseif want.isWalk then
+            -- starting to walk: always the left foot first
+            want:gotoFrame(1)
+        end
+        player.anim = want
+    end
+end
+
+-- turn towards an angle (used when attacking)
+function player.faceAngle(angle)
+    player.setDir(player.dirFromVector(math.cos(angle), math.sin(angle)))
+    if player.isDead == false and player.focusAnim == false then
+        player.pickAnimation()
+    end
+end
+
 function player.loadAssets()
     anim8 = require 'src/library/animations'
     bump = require 'src/library/bump'
@@ -34,20 +81,37 @@ function player.load()
     player.spriteSheetfocus = love.graphics.newImage("assets/textures/entities/player/playerfocus.png")
     player.shadow = love.graphics.newImage("assets/textures/entities/player/shadow.png")
     player.sheet = player.spriteSheet
-    player.grid = anim8.newGrid(19, 21, player.spriteSheet:getWidth(), player.spriteSheet:getHeight())
+    -- 32x32 frames, 8 columns x 14 rows (256x448). Rows 1-8: one per direction (player.DIRS order):
+    -- column 1 standing, columns 2-5 walking (left foot forward, pass, right foot forward, pass).
+    -- Rows 9-12: swimming, 4 frames per direction, two directions per row. Row 13 death, row 14 focus.
+    player.grid = anim8.newGrid(32, 32, player.spriteSheet:getWidth(), player.spriteSheet:getHeight())
     player.animations = {
-        downRight = anim8.newAnimation( player.grid('1-4', 1), 0.2 ),
-        downLeft  = anim8.newAnimation( player.grid('1-4', 1), 0.2 ),
-        upRight   = anim8.newAnimation( player.grid('1-3', 2), 0.2 ),
-        upLeft    = anim8.newAnimation( player.grid('1-3', 2), 0.2 ),
-        Swimming  = anim8.newAnimation( player.grid('1-2', 5), 0.2 ),
-        focus     = anim8.newAnimation( player.grid('1-5', 4), 0.3 ),
-        dead      = anim8.newAnimation( player.grid('1-2', 3), 0.3 )
+        focus = anim8.newAnimation( player.grid('1-5', 14), 0.3 ),
+        dead  = anim8.newAnimation( player.grid('1-4', 13), {0.12, 0.18, 0.2, 1}, 'pauseAtEnd' )
     }
-    player.anim = player.animations.downLeft
-    player.anim1 = player.animations.downLeft
+    for i, d in ipairs(player.DIRS) do
+        local idle = anim8.newAnimation( player.grid(1, i), 1 )
+        local walk = anim8.newAnimation( player.grid('2-5', i), 0.12 )
+        local col = ((i - 1) % 2) * 4
+        local swim = anim8.newAnimation( player.grid((col + 1) .. '-' .. (col + 4), 9 + math.floor((i - 1) / 2)), 0.2 )
+        walk.isWalk = true
+        swim.isSwim = true
+        player.animations["idle_" .. d] = idle
+        player.animations["walk_" .. d] = walk
+        player.animations["swim_" .. d] = swim
+    end
+    -- older names, still used by other code
+    player.animations.downRight = player.animations.walk_down_right
+    player.animations.downLeft  = player.animations.walk_down_left
+    player.animations.upRight   = player.animations.walk_up_right
+    player.animations.upLeft    = player.animations.walk_up_left
+    player.animations.idleFront = player.animations.idle_down
+    player.animations.idleBack  = player.animations.idle_up
+    player.animations.Swimming  = player.animations.swim_down
     player.isUp = false
     player.isLeft = false
+    player.setDir("down")
+    player.anim = player.animations.idle_down
     player.isSwimming = false
 
     player.noMove = false
@@ -108,6 +172,11 @@ function player.update(dt)
         end
     end
     if player.health <= 0 then
+        if player.isDead == false then
+            -- start the death animation from the beginning (it stops on its last frame)
+            player.animations.dead:gotoFrame(1)
+            player.animations.dead:resume()
+        end
         game.freeze = true
         player.isDead = true
         gui.barShow = false
@@ -147,15 +216,6 @@ function player.movement(dt)
                         player.dash.used = true
                     end
                 end
-                if player.isUp == false then
-                    player.anim = player.animations.downRight
-                else
-                    player.anim = player.animations.upRight
-                end
-                if player.isSwimming == true then
-                    player.anim = player.animations.Swimming
-                end
-                player.isLeft = false
                 player.isMoving = true
             end
             if love.keyboard.isDown("left", controls.keys.left) then
@@ -172,15 +232,6 @@ function player.movement(dt)
                         player.dash.used = true
                     end
                 end
-                if player.isUp == false then
-                    player.anim = player.animations.downLeft
-                else
-                    player.anim = player.animations.upLeft
-                end
-                if player.isSwimming == true then
-                    player.anim = player.animations.Swimming
-                end
-                player.isLeft = true
                 player.isMoving = true
             end
             if love.keyboard.isDown("up",controls.keys.up) then
@@ -197,15 +248,6 @@ function player.movement(dt)
                         player.dash.used = true
                     end
                 end
-                if player.isLeft == false then
-                    player.anim = player.animations.upRight
-                else
-                    player.anim = player.animations.upLeft
-                end
-                if player.isSwimming == true then
-                    player.anim = player.animations.Swimming
-                end
-                player.isUp = true
                 player.isMoving = true
             end
             if love.keyboard.isDown("down", controls.keys.down) then
@@ -222,15 +264,6 @@ function player.movement(dt)
                         player.dash.used = true
                     end
                 end
-                if player.isLeft == true then
-                    player.anim = player.animations.downRight
-                else
-                    player.anim = player.animations.downLeft
-                end
-                if player.isSwimming == true then
-                    player.anim = player.animations.Swimming
-                end
-                player.isUp = false
                 player.isMoving = true
             end
             if player.isSwimming == true then
@@ -243,63 +276,36 @@ function player.movement(dt)
         if player.noMove == false then
             if controller.joysticks:getGamepadAxis("leftx") > 0.1 then
                 dx = player.speed * dt * controller.joysticks:getGamepadAxis("leftx")
-                if player.isUp == false then
-                    player.anim = player.animations.downRight
-                else
-                    player.anim = player.animations.upRight
-                end
-                if player.isSwimming == true then
-                    player.anim = player.animations.Swimming
-                end
-                player.isLeft = false
                 player.isMoving = true
             elseif controller.joysticks:getGamepadAxis("leftx") < -0.1 then
                 dx = player.speed * dt * controller.joysticks:getGamepadAxis("leftx")
-                if player.isUp == false then
-                    player.anim = player.animations.downLeft
-                else
-                    player.anim = player.animations.upLeft
-                end
-                if player.isSwimming == true then
-                    player.anim = player.animations.Swimming
-                end
-                player.isLeft = true
                 player.isMoving = true
             end
             if controller.joysticks:getGamepadAxis("lefty") > 0.1 then
                 dy = player.speed * dt * (controller.joysticks:getGamepadAxis("lefty") * 0.8)
-                if player.isLeft == true then
-                    player.anim = player.animations.downRight
-                else
-                    player.anim = player.animations.downLeft
-                end
-                if player.isSwimming == true then
-                    player.anim = player.animations.Swimming
-                end
-                player.isUp = false
                 player.isMoving = true
             elseif controller.joysticks:getGamepadAxis("lefty") < -0.1 then
                 dy = player.speed * dt * (controller.joysticks:getGamepadAxis("lefty") * 0.8)
-                if player.isLeft == false then
-                    player.anim = player.animations.upRight
-                else
-                    player.anim = player.animations.upLeft
-                end
-                if player.isSwimming == true then
-                    player.anim = player.animations.Swimming
-                end
-                player.isUp = true
                 player.isMoving = true
             end
             player.x, player.y = world:move(player, player.x + dx, player.y + dy)
         end
+    end
+    -- face the way we move (8 directions), then stand, walk or swim that way
+    if player.isMoving and (dx ~= 0 or dy ~= 0) then
+        player.setDir(player.dirFromVector(dx, dy))
+    end
+    if player.isDead == false and player.focusAnim == false then
+        player.pickAnimation()
     end
     if (player.focusAnim == true or player.isMoving) == true and player.isDead == false then
         player.walkingOnGrass:play()
         player.anim:update(dt)
     else
         player.walkingOnGrass:stop()
-        player.anim:gotoFrame(1)
+        if player.isDead == false then
+            player.anim:update(dt)
+        end
         if player.speedMultiplier > 5 then
             player.speedMultiplier = 5
         end
@@ -324,7 +330,7 @@ function player.focusUpdate(dt)
             --gui.healthbar.anim = gui.healthbar.animations.focus
             player.sheet = player.spriteSheetfocus
             player.anim:gotoFrame(1)
-            player.anim = player.animations.downLeft
+            player.anim = player.animations["idle_" .. player.dir]
             weapon.equipment = 1
         end
     end
@@ -336,11 +342,9 @@ end
 
 function player:draw()
     love.graphics.draw(player.shadow, player.x, player.y)
-    if player.isLeft == false then
-        player.anim:draw(player.sheet, player.x + 6, player.y - 6, nil, 1, 1, 9.5, 10.5)
-    else
-        player.anim:draw(player.sheet, player.x + 6, player.y - 6, nil, -1, 1, 9.5, 10.5)
-    end
+    -- origin (16, 22.5): frame centre column, the feet (frame row 30) on the middle of the shadow.
+    -- All 8 directions are drawn in the sheet, so nothing is mirrored.
+    player.anim:draw(player.sheet, player.x + 6, player.y - 6, nil, 1, 1, 16, 22.5)
 end
 
 return player

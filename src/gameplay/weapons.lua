@@ -311,25 +311,8 @@ function weapon.sword.use()
         weapon.sword.slash.y = playerCenterY + imageDistance * math.sin(angle) - weapon.sword.collider.height / 2
         weapon.sword.slash.direction = angle - 1.5
 
-        if angle > 1.5 or angle < -1.5 then
-            player.isLeft = true
-            if angle > 0 then
-                player.isUp = false
-                player.anim = player.animations.downLeft
-            else
-                player.isUp = true
-                player.anim = player.animations.upLeft
-            end
-        else
-            player.isLeft = false
-            if angle > 0 then
-                player.isUp = false
-                player.anim = player.animations.downRight
-            else
-                player.isUp = true
-                player.anim = player.animations.upRight
-            end
-        end
+        -- turn towards the attack (one of the 8 directions)
+        player.faceAngle(angle)
 
         for i, enemy in ipairs(enemymanager.activeEnemies) do
             if checkCollision(weapon.sword.collider, enemy.collider) then

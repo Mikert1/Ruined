@@ -127,6 +127,9 @@ function love.update(dt)
                 player.update(dt)
                 player.movement(dt)
             end
+            if player.isDead then
+                player.anim:update(dt)   -- the game is frozen while dead, but the fall still plays
+            end
             playerCamera.follow(dt)
             if game.freeze == false then
                 player.focusUpdate(dt)

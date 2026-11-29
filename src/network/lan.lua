@@ -56,7 +56,8 @@ end
 
 function lan.sendData()
     if game.lanEnabled == true then
-        message = {x = player.x, y = player.y, world = worldManagement.thisWorld, isLeft = player.isLeft}
+        message = {x = player.x, y = player.y, world = worldManagement.thisWorld, isLeft = player.isLeft,
+                   dir = player.dir, moving = player.isMoving}
         message = json.encode(message)
         socket:send(message)
         
@@ -73,11 +74,16 @@ function lan.drawPlayer2()
     if game.lanEnabled == true then
         if lan.player.world == worldManagement.thisWorld then
             love.graphics.draw(player.shadow, lan.player.x, lan.player.y)
-            if lan.player.isLeft == false then
-                player.anim1:draw(player.sheet, lan.player.x + 6, lan.player.y - 6, nil, 1, 1, 9.5, 10.5)
-            else
-                player.anim1:draw(player.sheet, lan.player.x + 6, lan.player.y - 6, nil, -1, 1, 9.5, 10.5)
+            -- the other player's facing (older versions only send isLeft) and a walk frame from the clock,
+            -- drawn straight from the frames so our own animation isn't touched
+            local dir = lan.player.dir or (lan.player.isLeft and "down_left" or "down_right")
+            local anim = player.animations[(lan.player.moving and "walk_" or "idle_") .. dir] or player.animations.idle_down
+            local frames = anim.frames
+            local i = 1
+            if lan.player.moving then
+                i = math.floor(love.timer.getTime() / 0.12) % #frames + 1
             end
+            love.graphics.draw(player.sheet, frames[i], lan.player.x + 6, lan.player.y - 6, nil, 1, 1, 16, 22.5)
         end
     end
 end

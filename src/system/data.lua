@@ -30,6 +30,7 @@ function file.save()
     data.y = player.y
     data.isUp = player.isUp
     data.isLeft = player.isLeft
+    data.dir = player.dir
     data.world = worldManagement.thisWorld
     data.hearts = player.health
 
@@ -209,21 +210,15 @@ function file.load()
     -- rezet some values
     player.item = {}
     -- set the values
-    if data.isUp == true then
-        if data.isLeft == true then
-            player.anim = player.animations.upLeft
-        else
-            player.anim = player.animations.upRight
-        end
-    else
-        if data.isLeft == true then
-            player.anim = player.animations.downLeft
-        else
-            player.anim = player.animations.downRight
-        end
+    -- facing direction; saves from before the 8 directions only have the up/left flags
+    local dir = data.dir
+    if dir == nil then
+        dir = (data.isUp == true and "up_" or "down_") .. (data.isLeft == true and "left" or "right")
     end
     player.isUp = data.isUp
     player.isLeft = data.isLeft
+    player.setDir(dir)
+    player.anim = player.animations["idle_" .. dir]
     time.seconds = data.seconds
     time.minutes = data.minutes
     time.hours = data.hours
@@ -405,13 +400,16 @@ function file.settings.loadTexturePack()
     if love.filesystem.getInfo("player.png") then
         local imageData = love.filesystem.newFileData("player.png")
         local image = love.graphics.newImage(imageData)
-        player.spriteSheet = image
+        -- only use a saved skin made for the current 8-direction sheet layout (older 256x224 skins don't fit)
+        if image:getWidth() == 256 and image:getHeight() == 448 then
+            player.spriteSheet = image
+        end
     end
 end
 
 function file.settings.removeTexturePack()
     love.filesystem.remove("player.png")
-    player.spriteSheet = love.graphics.newImage("assets/textures/entities/player/entities/player.png")
+    player.spriteSheet = love.graphics.newImage("assets/textures/entities/player/player.png")
 end
 
 function file.update(dt)

@@ -253,13 +253,13 @@ function love.filedropped(droppedFile)
             local img = love.image.newImageData(fileData)
             file.settings.saveTexturePack(img)
             img = love.graphics.newImage(img)
-            if img:getWidth() == 95 and img:getHeight() == 105 then
+            if img:getWidth() == 256 and img:getHeight() == 448 then
                 print("[Info  ] dimentions are oke.")
                 player.spriteSheet = img
                 print("[Info  ] Succesfully changed your skin")
             else
                 print("[Warn  ] your file is" .. img:getWidth() .. "x" .. img:getHeight())
-                print("try a image whith the dimentions 95x105")
+                print("try a image whith the dimentions 256x448")
             end
         else
             print("[Warn  ] try a png file")
