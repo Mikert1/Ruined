@@ -1,0 +1,153 @@
+-- Moving water on the painted lakes.
+-- The lake floor tiles (the "Water" and "Deep water" colours of the "Grass" terrain set in Tiled)
+-- already show the still water. This draws what moves on top of every water cell, from water.png:
+-- ripples, the foam along the shores and the surge running up the banks. The rows it uses depend
+-- on which corners of the cell are water. It also tells whether a spot is in the water (swimming).
+local water = {}
+
+local T = 16
+local FRAMES = 24
+local FRAME_TIME = 0.125 -- seconds per frame
+
+-- water.png has one row per variant, grouped by shape. A shape is the cell's corners TL TR BR BL,
+-- G = land, W = water (deep water counts as water). Same order as the generator that builds it.
+local SHAPES = {
+    { "WWWW", 8 },
+    { "GGWW", 4 }, { "WWGG", 3 }, { "GWWG", 3 }, { "WGGW", 3 },
+    { "GGWG", 2 }, { "GGGW", 2 }, { "GWGG", 2 }, { "WGGG", 2 },
+    { "WWGW", 2 }, { "WWWG", 2 }, { "WGWW", 2 }, { "GWWW", 2 },
+    { "GWGW", 1 }, { "WGWG", 1 },
+}
+local ROWS = {}
+do
+    local row = 0
+    for _, shape in ipairs(SHAPES) do
+        ROWS[shape[1]] = { first = row, count = shape[2] }
+        row = row + shape[2]
+    end
+end
+
+local image = love.graphics.newImage("assets/textures/world/water.png")
+local quads = {} -- quads[row][frame]
+for row = 0, image:getHeight() / T - 1 do
+    quads[row] = {}
+    for frame = 0, FRAMES - 1 do
+        quads[row][frame] = love.graphics.newQuad(frame * T, row * T, T, T, image:getDimensions())
+    end
+end
+
+local cells = {}   -- every water cell: {x, y, row}
+local corners = {} -- corners[cx][cy] = {TL, TR, BR, BL}, true where the corner is water
+local batch
+local batchFrame = -1
+water.clock = 0
+
+-- which corners of each tile are water, read from the map's terrain set
+local function waterCorners(map)
+    for _, tileset in ipairs(map.tilesets) do
+        for _, set in ipairs(tileset.wangsets or {}) do
+            local wet = {}
+            for i, colour in ipairs(set.colors or {}) do
+                if colour.name == "Water" or colour.name == "Deep water" then
+                    wet[i] = true
+                end
+            end
+            if next(wet) then
+                local byGid = {}
+                for _, wangtile in ipairs(set.wangtiles) do
+                    -- wangid: top, top-right, right, bottom-right, bottom, bottom-left, left, top-left
+                    local w = wangtile.wangid
+                    local c = { wet[w[8]] == true, wet[w[2]] == true, wet[w[4]] == true, wet[w[6]] == true }
+                    if c[1] or c[2] or c[3] or c[4] then
+                        byGid[tileset.firstgid + wangtile.tileid] = c
+                    end
+                end
+                return byGid
+            end
+        end
+    end
+    return {}
+end
+
+-- the same variant pick as the preview tool: fixed per cell, so the water looks the same every time
+local function variant(cx, cy, count)
+    return (cx * 92821 + cy * 68917 + cx * cy * 31) % 1000003 % count
+end
+
+function water.load(map)
+    cells, corners, batchFrame = {}, {}, -1
+    local layer = map.layers["ground"]
+    if not layer or layer.type ~= "tilelayer" then
+        return
+    end
+    local byGid = waterCorners(map)
+    for y = 1, layer.height do
+        local lastShape, lastVariant
+        for x = 1, layer.width do
+            local tile = layer.data[y] and layer.data[y][x]
+            local c = tile and byGid[tile.gid]
+            if c then
+                local shape = (c[1] and "W" or "G") .. (c[2] and "W" or "G") .. (c[3] and "W" or "G") .. (c[4] and "W" or "G")
+                local rows = ROWS[shape]
+                local v = variant(x - 1, y - 1, rows.count)
+                if shape == lastShape and v == lastVariant then
+                    v = (v + 1) % rows.count -- never the same surge right next to each other
+                end
+                lastShape, lastVariant = shape, v
+                table.insert(cells, { x = (x - 1) * T, y = (y - 1) * T, row = rows.first + v })
+                corners[x - 1] = corners[x - 1] or {}
+                corners[x - 1][y - 1] = c
+            else
+                lastShape = nil
+            end
+        end
+    end
+    batch = love.graphics.newSpriteBatch(image, math.max(1, #cells), "stream")
+end
+
+function water.update(dt)
+    water.clock = water.clock + dt
+end
+
+function water.draw()
+    if #cells == 0 then
+        return
+    end
+    local frame = math.floor(water.clock / FRAME_TIME) % FRAMES
+    if frame ~= batchFrame then
+        batch:clear()
+        for _, cell in ipairs(cells) do
+            batch:add(quads[cell.row][frame], cell.x, cell.y)
+        end
+        batchFrame = frame
+    end
+    love.graphics.draw(batch)
+end
+
+local function cornerAt(c, left, top)
+    if top then
+        if left then return c[1] else return c[2] end
+    end
+    if left then return c[4] else return c[3] end
+end
+
+-- is the point (in map pixels) in the water? Each quarter of a cell belongs to its corner.
+function water.isWater(px, py)
+    local cx, cy = math.floor(px / T), math.floor(py / T)
+    local c = corners[cx] and corners[cx][cy]
+    if not c then
+        return false
+    end
+    local lx, ly = px - cx * T, py - cy * T
+    local left, top = lx < 8, ly < 8
+    if not cornerAt(c, left, top) then
+        return false
+    end
+    -- below grass the bank comes first (rows 8-13 of the cell); the water starts at its foot
+    if not top and not cornerAt(c, left, true) and ly < 12 then
+        return false
+    end
+    return true
+end
+
+return water

@@ -2,7 +2,7 @@ local worldManagement = {}
 
 -- load assets
 local sti, bump
-local camera, story, shader, gui, stone, boss, file, objectsManager
+local camera, story, shader, gui, stone, boss, file, objectsManager, water
 
 function worldManagement.loadAssets()
     bump = require 'src/library/bump'
@@ -15,6 +15,7 @@ function worldManagement.loadAssets()
     file = require("src/system/data")
     story = require("src/gameplay/story")
     objectsManager = require("src/gameplay/objects")
+    water = require("src/gameplay/water")
 end
 
 -- load variables
@@ -83,6 +84,11 @@ function drawLayer(name)
 end
 
 local function playerWalkingOn()
+    -- painted lakes: the water tiles under the player's feet
+    if water.isWater(player.x + player.width / 2, player.y + player.height / 2) then
+        return "water"
+    end
+    -- older maps: rectangles on the "water" and "stairs" object layers
     local layers = {
         "water",
         "stairs"
@@ -266,6 +272,7 @@ function worldManagement.teleport(loc)
         }
     end
     currentWorld:bump_init(world)
+    water.load(currentWorld)
     loadObjectsForWorld(worldManagement.thisWorld)
     worldManagement.spawn()
     playerCamera.cam:lookAt(player.x - 6, player.y - 8)
@@ -379,6 +386,7 @@ end
 
 function worldManagement.update(dt)
     currentWorld:update(dt)
+    water.update(dt)
     if worldManagement.thisWorld == "Forrest" then
         inDarkness(dt)
     end
@@ -403,6 +411,7 @@ function worldManagement:draw()
     if currentWorld.layers["ground"] then
         currentWorld:drawLayer(currentWorld.layers["ground"])
     end
+    water.draw() -- the moving part of the lakes, on top of their floor
     if currentWorld.layers["walls"] then
         currentWorld:drawLayer(currentWorld.layers["walls"])
     end

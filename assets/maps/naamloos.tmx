@@ -3,8 +3,8 @@
  <editorsettings>
   <export target="naamloos.lua" format="lua"/>
  </editorsettings>
- <tileset firstgid="1" name="world" tilewidth="16" tileheight="16" tilecount="100" columns="10">
-  <image source="../textures/world/world.png" width="160" height="160"/>
+ <tileset firstgid="1" name="world" tilewidth="16" tileheight="16" tilecount="150" columns="10">
+  <image source="../textures/world/world.png" width="160" height="240"/>
   <tile id="0" probability="1"/>
   <tile id="6" probability="0.7"/>
   <tile id="7" probability="0.7"/>
@@ -44,11 +44,57 @@
    </animation>
   </tile>
   <tile id="71" probability="1"/>
+  <tile id="100" probability="1"/>
+  <tile id="101" probability="1"/>
+  <tile id="102" probability="0.33"/>
+  <tile id="103" probability="1"/>
+  <tile id="104" probability="0.33"/>
+  <tile id="105" probability="0.33"/>
+  <tile id="106" probability="1"/>
+  <tile id="107" probability="1"/>
+  <tile id="108" probability="0.33"/>
+  <tile id="109" probability="0.33"/>
+  <tile id="110" probability="1"/>
+  <tile id="111" probability="1"/>
+  <tile id="112" probability="1"/>
+  <tile id="113" probability="1"/>
+  <tile id="114" probability="1"/>
+  <tile id="115" probability="1"/>
+  <tile id="116" probability="1"/>
+  <tile id="117" probability="1"/>
+  <tile id="118" probability="1"/>
+  <tile id="120" probability="1"/>
+  <tile id="121" probability="1"/>
+  <tile id="122" probability="1"/>
+  <tile id="123" probability="1"/>
+  <tile id="124" probability="1"/>
+  <tile id="125" probability="1"/>
+  <tile id="126" probability="1"/>
+  <tile id="127" probability="1"/>
+  <tile id="128" probability="1"/>
+  <tile id="129" probability="1"/>
+  <tile id="130" probability="1"/>
+  <tile id="131" probability="1"/>
+  <tile id="132" probability="1"/>
+  <tile id="133" probability="1"/>
+  <tile id="134" probability="1"/>
+  <tile id="135" probability="1"/>
+  <tile id="136" probability="1"/>
+  <tile id="137" probability="1"/>
+  <tile id="138" probability="1"/>
+  <tile id="140" probability="1"/>
+  <tile id="141" probability="1"/>
+  <tile id="142" probability="1"/>
+  <tile id="143" probability="1"/>
+  <tile id="144" probability="1"/>
+  <tile id="145" probability="1"/>
   <wangsets>
    <wangset name="Grass" type="corner" tile="20">
     <wangcolor name="Grass" color="#5ab033" tile="0" probability="1"/>
     <wangcolor name="Tall grass" color="#1c6e2a" tile="20" probability="1"/>
     <wangcolor name="Dirt path" color="#9a6b1f" tile="71" probability="1"/>
+    <wangcolor name="Water" color="#3f78d0" tile="100" probability="1"/>
+    <wangcolor name="Deep water" color="#1d3c8c" tile="106" probability="1"/>
     <wangtile tileid="0" wangid="0,1,0,1,0,1,0,1"/>
     <wangtile tileid="6" wangid="0,1,0,1,0,1,0,1"/>
     <wangtile tileid="7" wangid="0,1,0,1,0,1,0,1"/>
@@ -98,10 +144,54 @@
     <wangtile tileid="90" wangid="0,3,0,3,0,3,0,1"/>
     <wangtile tileid="91" wangid="0,1,0,3,0,1,0,3"/>
     <wangtile tileid="92" wangid="0,3,0,1,0,3,0,1"/>
+    <wangtile tileid="100" wangid="0,4,0,4,0,4,0,4"/>
+    <wangtile tileid="101" wangid="0,4,0,4,0,4,0,4"/>
+    <wangtile tileid="102" wangid="0,4,0,4,0,4,0,4"/>
+    <wangtile tileid="103" wangid="0,4,0,4,0,4,0,4"/>
+    <wangtile tileid="104" wangid="0,4,0,4,0,4,0,4"/>
+    <wangtile tileid="105" wangid="0,4,0,4,0,4,0,4"/>
+    <wangtile tileid="106" wangid="0,5,0,5,0,5,0,5"/>
+    <wangtile tileid="107" wangid="0,5,0,5,0,5,0,5"/>
+    <wangtile tileid="108" wangid="0,5,0,5,0,5,0,5"/>
+    <wangtile tileid="109" wangid="0,5,0,5,0,5,0,5"/>
+    <wangtile tileid="110" wangid="0,1,0,4,0,4,0,1"/>
+    <wangtile tileid="111" wangid="0,1,0,4,0,4,0,1"/>
+    <wangtile tileid="112" wangid="0,1,0,4,0,4,0,1"/>
+    <wangtile tileid="113" wangid="0,4,0,1,0,1,0,4"/>
+    <wangtile tileid="114" wangid="0,4,0,1,0,1,0,4"/>
+    <wangtile tileid="115" wangid="0,4,0,4,0,1,0,1"/>
+    <wangtile tileid="116" wangid="0,4,0,4,0,1,0,1"/>
+    <wangtile tileid="117" wangid="0,1,0,1,0,4,0,4"/>
+    <wangtile tileid="118" wangid="0,1,0,1,0,4,0,4"/>
+    <wangtile tileid="120" wangid="0,1,0,4,0,1,0,1"/>
+    <wangtile tileid="121" wangid="0,1,0,1,0,4,0,1"/>
+    <wangtile tileid="122" wangid="0,4,0,1,0,1,0,1"/>
+    <wangtile tileid="123" wangid="0,1,0,1,0,1,0,4"/>
+    <wangtile tileid="124" wangid="0,4,0,1,0,4,0,4"/>
+    <wangtile tileid="125" wangid="0,4,0,4,0,1,0,4"/>
+    <wangtile tileid="126" wangid="0,1,0,4,0,4,0,4"/>
+    <wangtile tileid="127" wangid="0,4,0,4,0,4,0,1"/>
+    <wangtile tileid="128" wangid="0,4,0,1,0,4,0,1"/>
+    <wangtile tileid="129" wangid="0,1,0,4,0,1,0,4"/>
+    <wangtile tileid="130" wangid="0,4,0,5,0,5,0,4"/>
+    <wangtile tileid="131" wangid="0,4,0,5,0,5,0,4"/>
+    <wangtile tileid="132" wangid="0,5,0,4,0,4,0,5"/>
+    <wangtile tileid="133" wangid="0,5,0,5,0,4,0,4"/>
+    <wangtile tileid="134" wangid="0,4,0,4,0,5,0,5"/>
+    <wangtile tileid="135" wangid="0,4,0,5,0,4,0,4"/>
+    <wangtile tileid="136" wangid="0,4,0,4,0,5,0,4"/>
+    <wangtile tileid="137" wangid="0,5,0,4,0,4,0,4"/>
+    <wangtile tileid="138" wangid="0,4,0,4,0,4,0,5"/>
+    <wangtile tileid="140" wangid="0,5,0,4,0,5,0,5"/>
+    <wangtile tileid="141" wangid="0,5,0,5,0,4,0,5"/>
+    <wangtile tileid="142" wangid="0,4,0,5,0,5,0,5"/>
+    <wangtile tileid="143" wangid="0,5,0,5,0,5,0,4"/>
+    <wangtile tileid="144" wangid="0,5,0,4,0,5,0,4"/>
+    <wangtile tileid="145" wangid="0,4,0,5,0,4,0,5"/>
    </wangset>
   </wangsets>
 </tileset>
- <tileset firstgid="101" name="trees" tilewidth="48" tileheight="64" tilecount="2" columns="2">
+ <tileset firstgid="151" name="trees" tilewidth="48" tileheight="64" tilecount="2" columns="2">
   <image source="../textures/world/trees.png" width="96" height="64"/>
   <tile id="0">
    <objectgroup draworder="index" id="2">
@@ -122,434 +212,6 @@
    </objectgroup>
   </tile>
  </tileset>
- <tileset firstgid="103" name="water" tilewidth="16" tileheight="16" tilecount="336" columns="24">
-  <image source="../textures/world/water.png" width="384" height="224"/>
-  <tile id="0" probability="1">
-   <animation>
-    <frame tileid="0" duration="125"/>
-    <frame tileid="1" duration="125"/>
-    <frame tileid="2" duration="125"/>
-    <frame tileid="3" duration="125"/>
-    <frame tileid="4" duration="125"/>
-    <frame tileid="5" duration="125"/>
-    <frame tileid="6" duration="125"/>
-    <frame tileid="7" duration="125"/>
-    <frame tileid="8" duration="125"/>
-    <frame tileid="9" duration="125"/>
-    <frame tileid="10" duration="125"/>
-    <frame tileid="11" duration="125"/>
-    <frame tileid="12" duration="125"/>
-    <frame tileid="13" duration="125"/>
-    <frame tileid="14" duration="125"/>
-    <frame tileid="15" duration="125"/>
-    <frame tileid="16" duration="125"/>
-    <frame tileid="17" duration="125"/>
-    <frame tileid="18" duration="125"/>
-    <frame tileid="19" duration="125"/>
-    <frame tileid="20" duration="125"/>
-    <frame tileid="21" duration="125"/>
-    <frame tileid="22" duration="125"/>
-    <frame tileid="23" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="24" probability="1">
-   <animation>
-    <frame tileid="24" duration="125"/>
-    <frame tileid="25" duration="125"/>
-    <frame tileid="26" duration="125"/>
-    <frame tileid="27" duration="125"/>
-    <frame tileid="28" duration="125"/>
-    <frame tileid="29" duration="125"/>
-    <frame tileid="30" duration="125"/>
-    <frame tileid="31" duration="125"/>
-    <frame tileid="32" duration="125"/>
-    <frame tileid="33" duration="125"/>
-    <frame tileid="34" duration="125"/>
-    <frame tileid="35" duration="125"/>
-    <frame tileid="36" duration="125"/>
-    <frame tileid="37" duration="125"/>
-    <frame tileid="38" duration="125"/>
-    <frame tileid="39" duration="125"/>
-    <frame tileid="40" duration="125"/>
-    <frame tileid="41" duration="125"/>
-    <frame tileid="42" duration="125"/>
-    <frame tileid="43" duration="125"/>
-    <frame tileid="44" duration="125"/>
-    <frame tileid="45" duration="125"/>
-    <frame tileid="46" duration="125"/>
-    <frame tileid="47" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="48" probability="1">
-   <animation>
-    <frame tileid="48" duration="125"/>
-    <frame tileid="49" duration="125"/>
-    <frame tileid="50" duration="125"/>
-    <frame tileid="51" duration="125"/>
-    <frame tileid="52" duration="125"/>
-    <frame tileid="53" duration="125"/>
-    <frame tileid="54" duration="125"/>
-    <frame tileid="55" duration="125"/>
-    <frame tileid="56" duration="125"/>
-    <frame tileid="57" duration="125"/>
-    <frame tileid="58" duration="125"/>
-    <frame tileid="59" duration="125"/>
-    <frame tileid="60" duration="125"/>
-    <frame tileid="61" duration="125"/>
-    <frame tileid="62" duration="125"/>
-    <frame tileid="63" duration="125"/>
-    <frame tileid="64" duration="125"/>
-    <frame tileid="65" duration="125"/>
-    <frame tileid="66" duration="125"/>
-    <frame tileid="67" duration="125"/>
-    <frame tileid="68" duration="125"/>
-    <frame tileid="69" duration="125"/>
-    <frame tileid="70" duration="125"/>
-    <frame tileid="71" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="72" probability="1">
-   <animation>
-    <frame tileid="72" duration="125"/>
-    <frame tileid="73" duration="125"/>
-    <frame tileid="74" duration="125"/>
-    <frame tileid="75" duration="125"/>
-    <frame tileid="76" duration="125"/>
-    <frame tileid="77" duration="125"/>
-    <frame tileid="78" duration="125"/>
-    <frame tileid="79" duration="125"/>
-    <frame tileid="80" duration="125"/>
-    <frame tileid="81" duration="125"/>
-    <frame tileid="82" duration="125"/>
-    <frame tileid="83" duration="125"/>
-    <frame tileid="84" duration="125"/>
-    <frame tileid="85" duration="125"/>
-    <frame tileid="86" duration="125"/>
-    <frame tileid="87" duration="125"/>
-    <frame tileid="88" duration="125"/>
-    <frame tileid="89" duration="125"/>
-    <frame tileid="90" duration="125"/>
-    <frame tileid="91" duration="125"/>
-    <frame tileid="92" duration="125"/>
-    <frame tileid="93" duration="125"/>
-    <frame tileid="94" duration="125"/>
-    <frame tileid="95" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="96" probability="1">
-   <animation>
-    <frame tileid="96" duration="125"/>
-    <frame tileid="97" duration="125"/>
-    <frame tileid="98" duration="125"/>
-    <frame tileid="99" duration="125"/>
-    <frame tileid="100" duration="125"/>
-    <frame tileid="101" duration="125"/>
-    <frame tileid="102" duration="125"/>
-    <frame tileid="103" duration="125"/>
-    <frame tileid="104" duration="125"/>
-    <frame tileid="105" duration="125"/>
-    <frame tileid="106" duration="125"/>
-    <frame tileid="107" duration="125"/>
-    <frame tileid="108" duration="125"/>
-    <frame tileid="109" duration="125"/>
-    <frame tileid="110" duration="125"/>
-    <frame tileid="111" duration="125"/>
-    <frame tileid="112" duration="125"/>
-    <frame tileid="113" duration="125"/>
-    <frame tileid="114" duration="125"/>
-    <frame tileid="115" duration="125"/>
-    <frame tileid="116" duration="125"/>
-    <frame tileid="117" duration="125"/>
-    <frame tileid="118" duration="125"/>
-    <frame tileid="119" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="120" probability="1">
-   <animation>
-    <frame tileid="120" duration="125"/>
-    <frame tileid="121" duration="125"/>
-    <frame tileid="122" duration="125"/>
-    <frame tileid="123" duration="125"/>
-    <frame tileid="124" duration="125"/>
-    <frame tileid="125" duration="125"/>
-    <frame tileid="126" duration="125"/>
-    <frame tileid="127" duration="125"/>
-    <frame tileid="128" duration="125"/>
-    <frame tileid="129" duration="125"/>
-    <frame tileid="130" duration="125"/>
-    <frame tileid="131" duration="125"/>
-    <frame tileid="132" duration="125"/>
-    <frame tileid="133" duration="125"/>
-    <frame tileid="134" duration="125"/>
-    <frame tileid="135" duration="125"/>
-    <frame tileid="136" duration="125"/>
-    <frame tileid="137" duration="125"/>
-    <frame tileid="138" duration="125"/>
-    <frame tileid="139" duration="125"/>
-    <frame tileid="140" duration="125"/>
-    <frame tileid="141" duration="125"/>
-    <frame tileid="142" duration="125"/>
-    <frame tileid="143" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="144" probability="1">
-   <animation>
-    <frame tileid="144" duration="125"/>
-    <frame tileid="145" duration="125"/>
-    <frame tileid="146" duration="125"/>
-    <frame tileid="147" duration="125"/>
-    <frame tileid="148" duration="125"/>
-    <frame tileid="149" duration="125"/>
-    <frame tileid="150" duration="125"/>
-    <frame tileid="151" duration="125"/>
-    <frame tileid="152" duration="125"/>
-    <frame tileid="153" duration="125"/>
-    <frame tileid="154" duration="125"/>
-    <frame tileid="155" duration="125"/>
-    <frame tileid="156" duration="125"/>
-    <frame tileid="157" duration="125"/>
-    <frame tileid="158" duration="125"/>
-    <frame tileid="159" duration="125"/>
-    <frame tileid="160" duration="125"/>
-    <frame tileid="161" duration="125"/>
-    <frame tileid="162" duration="125"/>
-    <frame tileid="163" duration="125"/>
-    <frame tileid="164" duration="125"/>
-    <frame tileid="165" duration="125"/>
-    <frame tileid="166" duration="125"/>
-    <frame tileid="167" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="168" probability="1">
-   <animation>
-    <frame tileid="168" duration="125"/>
-    <frame tileid="169" duration="125"/>
-    <frame tileid="170" duration="125"/>
-    <frame tileid="171" duration="125"/>
-    <frame tileid="172" duration="125"/>
-    <frame tileid="173" duration="125"/>
-    <frame tileid="174" duration="125"/>
-    <frame tileid="175" duration="125"/>
-    <frame tileid="176" duration="125"/>
-    <frame tileid="177" duration="125"/>
-    <frame tileid="178" duration="125"/>
-    <frame tileid="179" duration="125"/>
-    <frame tileid="180" duration="125"/>
-    <frame tileid="181" duration="125"/>
-    <frame tileid="182" duration="125"/>
-    <frame tileid="183" duration="125"/>
-    <frame tileid="184" duration="125"/>
-    <frame tileid="185" duration="125"/>
-    <frame tileid="186" duration="125"/>
-    <frame tileid="187" duration="125"/>
-    <frame tileid="188" duration="125"/>
-    <frame tileid="189" duration="125"/>
-    <frame tileid="190" duration="125"/>
-    <frame tileid="191" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="192" probability="1">
-   <animation>
-    <frame tileid="192" duration="125"/>
-    <frame tileid="193" duration="125"/>
-    <frame tileid="194" duration="125"/>
-    <frame tileid="195" duration="125"/>
-    <frame tileid="196" duration="125"/>
-    <frame tileid="197" duration="125"/>
-    <frame tileid="198" duration="125"/>
-    <frame tileid="199" duration="125"/>
-    <frame tileid="200" duration="125"/>
-    <frame tileid="201" duration="125"/>
-    <frame tileid="202" duration="125"/>
-    <frame tileid="203" duration="125"/>
-    <frame tileid="204" duration="125"/>
-    <frame tileid="205" duration="125"/>
-    <frame tileid="206" duration="125"/>
-    <frame tileid="207" duration="125"/>
-    <frame tileid="208" duration="125"/>
-    <frame tileid="209" duration="125"/>
-    <frame tileid="210" duration="125"/>
-    <frame tileid="211" duration="125"/>
-    <frame tileid="212" duration="125"/>
-    <frame tileid="213" duration="125"/>
-    <frame tileid="214" duration="125"/>
-    <frame tileid="215" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="216" probability="1">
-   <animation>
-    <frame tileid="216" duration="125"/>
-    <frame tileid="217" duration="125"/>
-    <frame tileid="218" duration="125"/>
-    <frame tileid="219" duration="125"/>
-    <frame tileid="220" duration="125"/>
-    <frame tileid="221" duration="125"/>
-    <frame tileid="222" duration="125"/>
-    <frame tileid="223" duration="125"/>
-    <frame tileid="224" duration="125"/>
-    <frame tileid="225" duration="125"/>
-    <frame tileid="226" duration="125"/>
-    <frame tileid="227" duration="125"/>
-    <frame tileid="228" duration="125"/>
-    <frame tileid="229" duration="125"/>
-    <frame tileid="230" duration="125"/>
-    <frame tileid="231" duration="125"/>
-    <frame tileid="232" duration="125"/>
-    <frame tileid="233" duration="125"/>
-    <frame tileid="234" duration="125"/>
-    <frame tileid="235" duration="125"/>
-    <frame tileid="236" duration="125"/>
-    <frame tileid="237" duration="125"/>
-    <frame tileid="238" duration="125"/>
-    <frame tileid="239" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="240" probability="1">
-   <animation>
-    <frame tileid="240" duration="125"/>
-    <frame tileid="241" duration="125"/>
-    <frame tileid="242" duration="125"/>
-    <frame tileid="243" duration="125"/>
-    <frame tileid="244" duration="125"/>
-    <frame tileid="245" duration="125"/>
-    <frame tileid="246" duration="125"/>
-    <frame tileid="247" duration="125"/>
-    <frame tileid="248" duration="125"/>
-    <frame tileid="249" duration="125"/>
-    <frame tileid="250" duration="125"/>
-    <frame tileid="251" duration="125"/>
-    <frame tileid="252" duration="125"/>
-    <frame tileid="253" duration="125"/>
-    <frame tileid="254" duration="125"/>
-    <frame tileid="255" duration="125"/>
-    <frame tileid="256" duration="125"/>
-    <frame tileid="257" duration="125"/>
-    <frame tileid="258" duration="125"/>
-    <frame tileid="259" duration="125"/>
-    <frame tileid="260" duration="125"/>
-    <frame tileid="261" duration="125"/>
-    <frame tileid="262" duration="125"/>
-    <frame tileid="263" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="264" probability="1">
-   <animation>
-    <frame tileid="264" duration="125"/>
-    <frame tileid="265" duration="125"/>
-    <frame tileid="266" duration="125"/>
-    <frame tileid="267" duration="125"/>
-    <frame tileid="268" duration="125"/>
-    <frame tileid="269" duration="125"/>
-    <frame tileid="270" duration="125"/>
-    <frame tileid="271" duration="125"/>
-    <frame tileid="272" duration="125"/>
-    <frame tileid="273" duration="125"/>
-    <frame tileid="274" duration="125"/>
-    <frame tileid="275" duration="125"/>
-    <frame tileid="276" duration="125"/>
-    <frame tileid="277" duration="125"/>
-    <frame tileid="278" duration="125"/>
-    <frame tileid="279" duration="125"/>
-    <frame tileid="280" duration="125"/>
-    <frame tileid="281" duration="125"/>
-    <frame tileid="282" duration="125"/>
-    <frame tileid="283" duration="125"/>
-    <frame tileid="284" duration="125"/>
-    <frame tileid="285" duration="125"/>
-    <frame tileid="286" duration="125"/>
-    <frame tileid="287" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="288" probability="1">
-   <animation>
-    <frame tileid="288" duration="125"/>
-    <frame tileid="289" duration="125"/>
-    <frame tileid="290" duration="125"/>
-    <frame tileid="291" duration="125"/>
-    <frame tileid="292" duration="125"/>
-    <frame tileid="293" duration="125"/>
-    <frame tileid="294" duration="125"/>
-    <frame tileid="295" duration="125"/>
-    <frame tileid="296" duration="125"/>
-    <frame tileid="297" duration="125"/>
-    <frame tileid="298" duration="125"/>
-    <frame tileid="299" duration="125"/>
-    <frame tileid="300" duration="125"/>
-    <frame tileid="301" duration="125"/>
-    <frame tileid="302" duration="125"/>
-    <frame tileid="303" duration="125"/>
-    <frame tileid="304" duration="125"/>
-    <frame tileid="305" duration="125"/>
-    <frame tileid="306" duration="125"/>
-    <frame tileid="307" duration="125"/>
-    <frame tileid="308" duration="125"/>
-    <frame tileid="309" duration="125"/>
-    <frame tileid="310" duration="125"/>
-    <frame tileid="311" duration="125"/>
-   </animation>
-  </tile>
-  <tile id="312" probability="1">
-   <animation>
-    <frame tileid="312" duration="125"/>
-    <frame tileid="313" duration="125"/>
-    <frame tileid="314" duration="125"/>
-    <frame tileid="315" duration="125"/>
-    <frame tileid="316" duration="125"/>
-    <frame tileid="317" duration="125"/>
-    <frame tileid="318" duration="125"/>
-    <frame tileid="319" duration="125"/>
-    <frame tileid="320" duration="125"/>
-    <frame tileid="321" duration="125"/>
-    <frame tileid="322" duration="125"/>
-    <frame tileid="323" duration="125"/>
-    <frame tileid="324" duration="125"/>
-    <frame tileid="325" duration="125"/>
-    <frame tileid="326" duration="125"/>
-    <frame tileid="327" duration="125"/>
-    <frame tileid="328" duration="125"/>
-    <frame tileid="329" duration="125"/>
-    <frame tileid="330" duration="125"/>
-    <frame tileid="331" duration="125"/>
-    <frame tileid="332" duration="125"/>
-    <frame tileid="333" duration="125"/>
-    <frame tileid="334" duration="125"/>
-    <frame tileid="335" duration="125"/>
-   </animation>
-  </tile>
- </tileset>
- <tileset firstgid="439" name="lake" tilewidth="16" tileheight="16" tilecount="30" columns="6">
-  <image source="../textures/world/lake.png" width="96" height="80"/>
-  <tile id="0" probability="1"/>
-  <tile id="1" probability="0.67"/>
-  <tile id="2" probability="0.67"/>
-  <tile id="3" probability="0.67"/>
-  <tile id="4" probability="0.67"/>
-  <tile id="5" probability="0.67"/>
-  <tile id="6" probability="1"/>
-  <tile id="7" probability="1"/>
-  <tile id="8" probability="1"/>
-  <tile id="9" probability="1"/>
-  <tile id="10" probability="1"/>
-  <tile id="11" probability="1"/>
-  <tile id="12" probability="1"/>
-  <tile id="13" probability="1"/>
-  <tile id="14" probability="0.33"/>
-  <tile id="15" probability="1"/>
-  <tile id="16" probability="0.33"/>
-  <tile id="17" probability="0.33"/>
-  <tile id="18" probability="1"/>
-  <tile id="19" probability="1"/>
-  <tile id="20" probability="1"/>
-  <tile id="21" probability="0.33"/>
-  <tile id="22" probability="0.33"/>
-  <tile id="23" probability="0.33"/>
-  <tile id="24" probability="1"/>
-  <tile id="25" probability="1"/>
-  <tile id="26" probability="1"/>
-  <tile id="27" probability="0.33"/>
-  <tile id="28" probability="1"/>
-  <tile id="29" probability="0.33"/>
- </tileset>
  <layer id="3" name="ground" width="60" height="40">
   <data encoding="csv">
 42,45,21,45,21,42,21,21,45,42,21,45,45,21,42,42,45,45,21,45,42,42,45,21,21,21,21,21,21,21,10,7,8,1,7,7,37,7,10,1,9,17,1,10,8,17,8,10,7,9,10,30,7,1,10,8,9,10,7,10,
@@ -559,18 +221,18 @@
 45,22,9,9,9,9,10,17,1,10,7,19,1,10,17,8,29,1,8,17,17,1,10,10,1,8,17,8,1,10,9,1,10,9,7,10,8,10,7,10,7,7,17,8,1,7,1,17,1,10,17,1,1,10,9,8,7,10,7,8,
 45,22,1,1,8,61,62,62,62,62,62,62,62,62,62,62,62,62,63,7,10,7,9,18,7,7,20,8,1,8,9,17,17,9,1,10,1,8,10,17,7,9,9,8,10,8,17,1,1,8,1,8,10,1,17,9,1,10,7,17,
 31,32,7,7,8,71,72,72,72,39,72,72,72,72,72,72,72,39,73,8,1,10,10,8,17,7,1,9,7,17,17,1,1,10,1,9,9,1,1,7,17,1,9,10,17,7,1,7,1,10,7,1,9,9,7,1,9,1,17,17,
-17,7,17,7,7,81,82,82,82,82,82,82,82,82,82,82,82,82,83,17,1,1,10,1,10,19,10,1,27,8,10,9,1,1,7,17,1,8,17,37,7,1,7,17,7,8,1,1,1,1,38,7,10,10,17,9,9,8,17,17,
-1,30,10,10,10,17,8,7,1,8,1,10,10,29,7,17,9,1,29,38,9,7,1,17,28,7,7,9,1,37,19,1,1,7,10,29,1,7,10,8,1,10,17,7,10,8,8,7,8,7,17,7,9,9,17,17,10,17,9,8,
-439,443,441,442,439,443,442,441,442,439,440,441,442,439,443,439,441,439,444,442,444,441,439,441,442,439,444,440,439,444,17,9,10,10,8,9,1,7,1,10,7,1,1,1,8,8,10,1,7,8,7,17,7,7,10,17,9,1,9,10,
-445,450,447,448,446,448,445,446,450,446,449,446,450,449,448,449,447,449,445,448,450,446,450,449,447,446,448,446,450,446,17,8,17,9,9,10,1,17,8,10,10,7,17,7,7,1,10,17,8,1,7,30,1,17,8,7,7,9,10,1,
-451,452,454,456,452,454,452,454,451,454,452,454,451,452,453,456,452,454,451,452,451,455,454,452,454,453,455,456,452,456,10,17,8,1,9,9,17,17,7,17,17,17,17,8,10,7,1,1,9,10,29,10,17,17,7,9,1,17,9,1,
-456,453,455,452,453,451,455,451,452,455,454,452,455,451,452,451,453,451,452,453,455,456,454,452,451,456,452,454,451,452,7,20,7,7,8,1,9,9,10,9,8,10,10,1,17,1,17,7,7,17,17,9,7,9,7,1,1,1,1,8,
-461,459,461,459,458,459,461,458,459,457,460,457,460,462,457,459,458,461,459,457,459,462,460,457,458,457,458,459,457,461,9,9,27,10,1,1,1,8,9,10,1,9,9,9,1,1,10,29,17,17,17,7,38,9,1,1,10,8,7,10,
-466,463,465,464,465,463,464,463,465,467,465,463,467,466,467,465,463,465,463,467,463,467,463,467,464,463,465,464,467,464,9,10,7,10,1,10,9,17,1,10,1,1,10,1,7,10,1,9,38,8,17,9,17,17,1,7,10,10,17,8,
-465,466,468,463,466,465,467,468,464,467,464,466,463,467,468,464,465,468,463,464,463,467,465,464,466,463,467,464,465,464,1,17,10,10,9,7,10,7,9,8,17,10,8,1,1,7,8,17,1,17,10,17,1,8,1,10,8,8,7,7,
-464,463,464,465,463,467,465,467,464,463,465,464,466,468,463,465,464,467,466,467,465,467,465,467,465,467,463,468,464,466,8,17,17,17,8,17,7,9,9,10,7,10,10,17,17,10,7,8,10,7,1,8,29,7,7,9,9,17,9,9,
-467,468,467,463,465,464,465,463,466,463,465,468,466,465,463,468,466,463,465,467,465,463,468,464,463,467,463,467,463,466,9,7,17,8,10,1,7,8,17,10,17,8,10,1,9,9,9,1,1,7,10,8,10,10,9,1,1,9,1,1,
-464,465,468,465,464,466,464,463,465,463,464,468,463,467,468,466,463,465,463,466,467,463,464,465,463,465,464,467,464,463,8,7,7,9,10,8,10,7,17,1,8,9,7,10,1,1,9,8,17,7,10,9,7,10,10,8,17,1,9,17,
+17,7,17,7,7,81,82,82,82,82,82,82,82,82,82,82,82,82,83,17,121,111,112,122,10,19,10,1,27,8,10,9,1,1,7,17,1,8,17,37,7,1,7,17,7,8,1,1,1,1,38,7,10,10,17,9,9,8,17,17,
+1,30,10,10,10,17,8,7,1,8,1,10,10,29,7,17,9,1,29,38,116,102,103,119,28,7,7,9,1,37,19,1,1,7,10,29,1,7,10,8,1,10,17,7,10,8,8,7,8,7,17,7,9,9,17,17,10,17,9,8,
+113,111,113,112,111,112,111,113,112,113,112,113,112,111,112,113,112,113,112,113,128,105,101,127,111,113,112,111,112,122,17,9,10,10,8,9,1,7,1,10,7,1,1,1,8,8,10,1,7,8,7,17,7,7,10,17,9,1,9,10,
+102,104,102,104,101,104,101,104,102,105,106,102,101,106,105,102,104,106,101,102,104,103,104,105,102,103,101,102,103,118,17,8,17,9,9,10,1,17,8,10,10,7,17,7,7,1,10,17,8,1,7,30,1,17,8,7,7,9,10,1,
+104,102,104,102,104,102,105,104,103,102,104,103,106,102,101,104,101,103,101,104,101,103,104,102,101,103,101,105,102,119,10,17,8,1,9,9,17,17,7,17,17,17,17,8,10,7,1,1,9,10,29,10,17,17,7,9,1,17,9,1,
+131,132,131,132,131,132,131,132,137,103,102,101,103,136,131,132,131,132,131,132,131,132,131,132,131,132,137,101,102,118,7,20,7,7,8,1,9,9,10,9,8,10,10,1,17,1,17,7,7,17,17,9,7,9,7,1,1,1,1,8,
+107,108,109,107,108,107,108,107,135,125,115,114,126,134,107,108,107,108,109,108,107,108,107,108,109,107,135,102,101,119,9,9,27,10,1,1,1,8,9,10,1,9,9,9,1,1,10,29,17,17,17,7,38,9,1,1,10,8,7,10,
+108,107,110,108,109,107,108,107,135,118,1,1,116,134,107,108,110,108,110,108,107,108,109,107,109,107,135,102,105,118,9,10,7,10,1,10,9,17,1,10,1,1,10,1,7,10,1,9,38,8,17,9,17,17,1,7,10,10,17,8,
+108,107,109,107,109,107,108,109,135,127,113,111,128,134,107,110,108,110,108,109,107,109,108,107,108,107,135,104,102,118,1,17,10,10,9,7,10,7,9,8,17,10,8,1,1,7,8,17,1,17,10,17,1,8,1,10,8,8,7,7,
+133,133,133,133,133,133,133,133,139,102,103,101,104,138,133,133,133,133,133,133,133,133,133,133,133,133,139,104,102,118,8,17,17,17,8,17,7,9,9,10,7,10,10,17,17,10,7,8,10,7,1,8,29,7,7,9,9,17,9,9,
+101,106,101,104,105,104,103,101,102,104,101,102,101,105,104,105,104,105,101,106,102,104,105,101,106,103,104,102,104,118,9,7,17,8,10,1,7,8,17,10,17,8,10,1,9,9,9,1,1,7,10,8,10,10,9,1,1,9,1,1,
+114,115,114,115,114,115,114,115,114,115,114,115,114,115,114,115,114,115,114,115,114,115,114,115,114,115,114,115,114,124,8,7,7,9,10,8,10,7,17,1,8,9,7,10,1,1,9,8,17,7,10,9,7,10,10,8,17,1,9,17,
 9,1,1,10,17,17,17,9,7,8,17,7,17,1,17,7,8,7,8,8,7,17,9,8,17,10,8,1,9,1,7,10,8,8,17,9,10,9,1,1,9,9,10,7,1,10,1,7,10,10,1,7,7,17,10,7,17,1,1,17,
 8,10,1,9,9,8,9,10,9,1,1,7,10,7,1,9,7,1,7,7,10,1,17,7,8,7,10,17,8,10,1,10,10,10,8,9,9,7,8,1,7,17,10,10,9,10,1,1,20,7,10,1,1,10,10,17,1,7,17,8,
 17,17,10,7,10,10,30,1,9,10,9,9,9,7,10,8,9,1,17,17,8,17,17,17,1,1,8,9,9,7,7,7,10,10,9,37,8,10,10,7,1,10,1,8,9,10,7,17,9,10,8,9,1,9,8,10,9,9,1,1,
@@ -605,16 +267,16 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-367,415,343,367,319,343,295,367,415,367,415,295,367,415,391,295,391,319,391,367,319,343,319,295,319,343,415,391,295,391,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-199,175,247,199,223,103,175,103,247,103,247,271,151,103,175,247,127,103,127,175,175,223,103,127,151,103,127,271,175,247,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-127,247,175,127,151,151,103,103,199,151,199,103,127,247,175,151,103,223,127,223,127,223,271,175,247,175,103,247,223,103,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-247,127,175,175,271,199,223,127,199,199,127,103,103,247,247,271,223,175,127,247,175,127,247,223,223,151,199,151,199,103,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-103,151,199,151,127,151,103,103,103,271,175,247,199,103,223,199,151,271,199,151,127,199,127,127,247,271,151,247,151,199,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-271,223,127,103,199,151,151,127,151,175,103,175,151,271,271,247,127,151,271,199,127,103,247,199,127,199,127,175,151,127,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-127,271,271,103,271,103,103,223,175,271,175,223,271,175,103,127,103,247,247,127,127,175,103,151,127,127,103,223,271,271,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-103,127,223,127,223,103,271,271,151,247,271,151,127,223,175,271,151,175,175,127,127,103,127,127,127,223,127,103,271,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-223,127,175,103,199,175,103,271,199,103,127,247,103,199,271,223,175,103,199,151,199,103,151,223,247,103,199,127,103,223,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-271,175,247,223,271,223,247,247,175,127,199,199,271,271,271,271,247,151,223,247,103,223,127,151,223,103,175,175,223,151,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -638,18 +300,12 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <objectgroup id="5" name="water">
-  <properties>
-   <property name="collidableSwim" type="bool" value="true"/>
-  </properties>
-  <object id="2" x="0" y="155" width="480" height="149"/>
- </objectgroup>
  <objectgroup id="6" name="trees">
-  <object id="3" gid="101" x="100" y="66" width="48" height="64"/>
-  <object id="4" gid="102" x="196" y="78" width="48" height="64"/>
-  <object id="5" gid="101" x="306" y="102" width="48" height="64"/>
-  <object id="6" gid="102" x="414" y="72" width="48" height="64"/>
-  <object id="7" gid="102" x="36" y="142" width="48" height="64"/>
+  <object id="3" gid="151" x="100" y="66" width="48" height="64"/>
+  <object id="4" gid="152" x="196" y="78" width="48" height="64"/>
+  <object id="5" gid="151" x="306" y="102" width="48" height="64"/>
+  <object id="6" gid="152" x="414" y="72" width="48" height="64"/>
+  <object id="7" gid="152" x="36" y="142" width="48" height="64"/>
  </objectgroup>
  <objectgroup id="7" name="wall">
   <properties>
