@@ -5,6 +5,31 @@ objectsManager.trees = {}
 local worldManagement = require("src/gameplay/worldmanager")
 local file = require("src/system/data")
 
+-- Save stone: savestone.png is one row of 34x46 frames. Frame 1 is the plain stone. Once it is
+-- activated, the next SAVESTONE_LIGHT_FRAMES frames light its runes up one by one, and the frames
+-- after those are a soft glow loop that plays while it stays lit.
+local SAVESTONE_LIGHT_FRAMES = 20
+local SAVESTONE_LIGHT_TIME = 0.12 -- seconds per light-up frame
+local SAVESTONE_LOOP_TIME = 0.18 -- seconds per glow-loop frame
+
+local function savestoneQuad(v)
+    if not v.active then
+        return v.quads[1]
+    end
+    local frame = math.floor(v.glowTime / SAVESTONE_LIGHT_TIME)
+    if frame < SAVESTONE_LIGHT_FRAMES then
+        return v.quads[2 + frame]
+    end
+    local loopFrames = #v.quads - 1 - SAVESTONE_LIGHT_FRAMES
+    local loopTime = v.glowTime - SAVESTONE_LIGHT_FRAMES * SAVESTONE_LIGHT_TIME
+    return v.quads[2 + SAVESTONE_LIGHT_FRAMES + math.floor(loopTime / SAVESTONE_LOOP_TIME) % loopFrames]
+end
+
+-- how far the runes have lit up (0 to 1); the ring around the stone fades in with them
+local function savestoneGlow(v)
+    return math.min(1, v.glowTime / (SAVESTONE_LIGHT_FRAMES * SAVESTONE_LIGHT_TIME))
+end
+
 -- Trees are tile objects on the "trees" object layer in Tiled (tileset trees.png).
 -- Their trunk collision comes from each tile's collision box in the tileset,
 -- which the STI bump plugin adds automatically. Here we only collect what to draw.
@@ -120,6 +145,11 @@ function loadObjectsForWorld(world)
         saveY = 0
         print("[Warn  ] saveStone not found")
     end
+    local sheet = love.graphics.newImage("assets/textures/world/structures/savestone/savestone.png")
+    local quads = {}
+    for i = 0, sheet:getWidth() / 34 - 1 do
+        quads[#quads + 1] = love.graphics.newQuad(i * 34, 0, 34, 46, sheet:getDimensions())
+    end
     objectsManager.objects.savestone = {
         type = "interactive",
         subType = "walk",
@@ -131,8 +161,9 @@ function loadObjectsForWorld(world)
         height = 32,
         active = false,
         timer = 0,
-        activeImage = love.graphics.newImage("assets/textures/world/structures/savestone/active.png"),
-        inactiveImage = love.graphics.newImage("assets/textures/world/structures/savestone/inactive.png"),
+        sheet = sheet,
+        quads = quads,
+        glowTime = 0, -- seconds since it was activated (drives the light-up animation)
         ellipseCut = 1.2,
         timer = 0
     }
@@ -182,6 +213,9 @@ function objectsManager.update(dt)
                     worldManagement.saved = false
                 end
             end
+            if v.active and v.glowTime then
+                v.glowTime = v.glowTime + dt
+            end
         end
     end
 end
@@ -221,19 +255,20 @@ function objectsManager.subDraw(drawLayer)
         if v.type == "interactive" and v.name == "save" and v.active then
             local ellipseCenterX = (v.x + v.width / 2) - v.radius / 2
             local ellipseCenterY = objectY
+            local glow = savestoneGlow(v)
             if drawLayer == 1 and objectY < player.y then
-            love.graphics.setColor(0, 1, 1, 0 + (-v.timer + 1) / 2)
+            love.graphics.setColor(0, 1, 1, (0 + (-v.timer + 1) / 2) * glow)
             if worldManagement.saved then
                 love.graphics.ellipse("line", ellipseCenterX, ellipseCenterY + (-v.timer * 12), v.radius, v.radius / v.ellipseCut)
             end
-            love.graphics.setColor(0, 1, 1, 0.5)
+            love.graphics.setColor(0, 1, 1, 0.5 * glow)
             love.graphics.ellipse("line", ellipseCenterX, ellipseCenterY, v.radius, v.radius / v.ellipseCut)
             elseif drawLayer == 2 and objectY >= player.y then
-            love.graphics.setColor(0, 1, 1, 0 + (-v.timer + 1) / 2)
+            love.graphics.setColor(0, 1, 1, (0 + (-v.timer + 1) / 2) * glow)
             if worldManagement.saved then
                 love.graphics.ellipse("line", ellipseCenterX, ellipseCenterY + (-v.timer * 12), v.radius, v.radius / v.ellipseCut)
             end
-            love.graphics.setColor(0, 1, 1, 0.5)
+            love.graphics.setColor(0, 1, 1, 0.5 * glow)
             love.graphics.ellipse("line", ellipseCenterX, ellipseCenterY, v.radius, v.radius / v.ellipseCut)
             end
             love.graphics.setColor(1, 1, 1, 1)
@@ -261,18 +296,8 @@ function objectsManager.draw(drawLayer)
                 love.graphics.draw(v.image[v.animation.order[v.animation.frame].frameNumber], v.x, v.y, 0, 1, 1, v.width / 2, v.height / 2)
             end
         elseif v.type == "interactive" then
-            if drawLayer == 1 and objectY < player.y then
-                if v.active then
-                    love.graphics.draw(v.activeImage, v.x, v.y, 0, 1, 1, v.width / 2, v.height / 2)
-                else
-                    love.graphics.draw(v.inactiveImage, v.x, v.y, 0, 1, 1, v.width / 2, v.height / 2)
-                end
-            elseif drawLayer == 2 and objectY >= player.y then
-                if v.active then
-                    love.graphics.draw(v.activeImage, v.x, v.y, 0, 1, 1, v.width / 2, v.height / 2)
-                else
-                    love.graphics.draw(v.inactiveImage, v.x, v.y, 0, 1, 1, v.width / 2, v.height / 2)
-                end
+            if (drawLayer == 1 and objectY < player.y) or (drawLayer == 2 and objectY >= player.y) then
+                love.graphics.draw(v.sheet, savestoneQuad(v), v.x, v.y, 0, 1, 1, v.width / 2, v.height / 2)
             end
         end
     end

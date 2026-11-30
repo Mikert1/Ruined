@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="60" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="7" nextobjectid="8">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="60" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="8" nextobjectid="10">
  <editorsettings>
   <export target="naamloos.lua" format="lua"/>
  </editorsettings>
@@ -650,5 +650,14 @@
   <object id="5" gid="101" x="306" y="102" width="48" height="64"/>
   <object id="6" gid="102" x="414" y="72" width="48" height="64"/>
   <object id="7" gid="102" x="36" y="142" width="48" height="64"/>
+ </objectgroup>
+ <objectgroup id="7" name="wall">
+  <properties>
+   <property name="collidable" type="bool" value="true"/>
+  </properties>
+  <object id="8" name="save" x="59.5" y="54">
+   <point/>
+  </object>
+  <object id="9" name="savestone" x="46" y="66" width="24" height="6"/>
  </objectgroup>
 </map>

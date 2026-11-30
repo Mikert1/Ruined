@@ -9,8 +9,8 @@ return {
   height = 40,
   tilewidth = 16,
   tileheight = 16,
-  nextlayerid = 7,
-  nextobjectid = 8,
+  nextlayerid = 8,
+  nextobjectid = 10,
   properties = {},
   tilesets = {
     {
@@ -2244,6 +2244,50 @@ return {
           height = 64,
           rotation = 0,
           gid = 102,
+          visible = true,
+          properties = {}
+        }
+      }
+    },
+    {
+      type = "objectgroup",
+      draworder = "topdown",
+      id = 7,
+      name = "wall",
+      class = "",
+      visible = true,
+      opacity = 1,
+      offsetx = 0,
+      offsety = 0,
+      parallaxx = 1,
+      parallaxy = 1,
+      properties = {
+        ["collidable"] = true
+      },
+      objects = {
+        {
+          id = 8,
+          name = "save",
+          type = "",
+          shape = "point",
+          x = 59.5,
+          y = 54,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 9,
+          name = "savestone",
+          type = "",
+          shape = "rectangle",
+          x = 46,
+          y = 66,
+          width = 24,
+          height = 6,
+          rotation = 0,
           visible = true,
           properties = {}
         }
