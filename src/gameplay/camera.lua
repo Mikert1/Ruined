@@ -16,10 +16,13 @@ end
 playerCamera.realScale = scaleCalculation()
 playerCamera.globalScale = playerCamera.realScale.y
 
+-- The world zoom is rounded up so one 16 px tile covers a whole number of screen pixels: with a tile 64.5
+-- screen pixels wide, every other tile edge falls in the middle of a screen pixel and shows a black stripe
+-- (see playerCamera.attach). Rounding up shows at most ~1.5% less, never more than the edge clamping expects.
 function love.resize(w, h)
     playerCamera.realScale = scaleCalculation()
     playerCamera.globalScale = playerCamera.realScale.y
-    playerCamera.cam:zoomTo(playerCamera.globalScale)
+    playerCamera.cam:zoomTo(math.ceil(playerCamera.globalScale * 16 - 0.0001) / 16)
 end
 
 function playerCamera.shake(intensity)
@@ -58,6 +61,25 @@ function playerCamera.shake(intensity)
         y = player.y - 8 + love.math.random(-intensity, intensity)
     end
     playerCamera.cam:lookAt(x, y)
+end
+
+-- The camera follows the player smoothly, so it almost never sits on a whole screen pixel. Drawn like that, a
+-- tile edge can fall exactly in the middle of a screen pixel, and that pixel then shows the neighbouring tile in
+-- the tileset image: black stripes along tiles whose neighbour in world.png is empty. So while the world is
+-- drawn, the camera moves to the nearest position where the map's pixels start on whole screen pixels, and
+-- afterwards it goes back, so the smooth following isn't affected.
+function playerCamera.attach()
+    local cam = playerCamera.cam
+    playerCamera.realX, playerCamera.realY = cam.x, cam.y
+    local halfW, halfH = love.graphics.getWidth() / 2, love.graphics.getHeight() / 2
+    cam.x = (math.floor(cam.x * cam.scale - halfW + 0.5) + halfW) / cam.scale
+    cam.y = (math.floor(cam.y * cam.scale - halfH + 0.5) + halfH) / cam.scale
+    cam:attach()
+end
+
+function playerCamera.detach()
+    playerCamera.cam:detach()
+    playerCamera.cam.x, playerCamera.cam.y = playerCamera.realX, playerCamera.realY
 end
 
 local function lerp(a, b, t)

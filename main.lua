@@ -173,7 +173,7 @@ function love.draw()
         else
             love.graphics.setShader()
         end
-        playerCamera.cam:attach()
+        playerCamera.attach()
             worldManagement:draw()
             debug.world:draw()
             story.npc:draw()
@@ -194,7 +194,7 @@ function love.draw()
             story.npc:draw2L()
             
             worldManagement:drawDarkness()
-        playerCamera.cam:detach()
+        playerCamera.detach()
             love.graphics.setColor(1, 1, 1)
             story.dialogue:draw()
             if game.esc == true then
