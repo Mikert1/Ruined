@@ -9,8 +9,8 @@ return {
   height = 40,
   tilewidth = 16,
   tileheight = 16,
-  nextlayerid = 8,
-  nextobjectid = 10,
+  nextlayerid = 9,
+  nextobjectid = 17,
   properties = {},
   tilesets = {
     {
@@ -695,6 +695,195 @@ return {
           }
         }
       }
+    },
+    {
+      name = "farmhouse",
+      firstgid = 153,
+      class = "",
+      tilewidth = 252,
+      tileheight = 216,
+      spacing = 0,
+      margin = 0,
+      columns = 1,
+      image = "../textures/world/structures/farmhouse/farmhouse.png",
+      imagewidth = 252,
+      imageheight = 216,
+      objectalignment = "unspecified",
+      tilerendersize = "tile",
+      fillmode = "stretch",
+      tileoffset = {
+        x = 0,
+        y = 0
+      },
+      grid = {
+        orientation = "orthogonal",
+        width = 252,
+        height = 216
+      },
+      properties = {},
+      wangsets = {},
+      tilecount = 1,
+      tiles = {
+        {
+          id = 0,
+          properties = {
+            ["skyline"] = "999,999,999,112,100,62,26,26,26,26,26,26,26,26,26,26,26,37,35,34,31,30,28,27,24,23,22,20,18,16,14,13,10,10,8,6,4,3,3,4,6,8,9,10,12,14,15,16,19,20,22,23,26,27,29,31,33,35,35,37,39,42,43,44,54,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,70,70,70,70,70,70,70,70,70,70,70,70,70,70,69,69,69,69,69,69,69,69,69,69,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,70,999",
+            ["smokeX"] = 23,
+            ["smokeY"] = 31
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "wing walls",
+                type = "",
+                shape = "rectangle",
+                x = 126,
+                y = 110,
+                width = 118,
+                height = 65,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 2,
+                name = "main walls",
+                type = "",
+                shape = "rectangle",
+                x = 33,
+                y = 120,
+                width = 93,
+                height = 71,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 3,
+                name = "chimney",
+                type = "",
+                shape = "rectangle",
+                x = 6,
+                y = 150,
+                width = 27,
+                height = 29,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 4,
+                name = "porch post left",
+                type = "",
+                shape = "rectangle",
+                x = 132,
+                y = 180,
+                width = 6,
+                height = 7,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 5,
+                name = "porch post right",
+                type = "",
+                shape = "rectangle",
+                x = 175,
+                y = 181,
+                width = 5,
+                height = 7,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 6,
+                name = "flower box",
+                type = "",
+                shape = "rectangle",
+                x = 183,
+                y = 175,
+                width = 34,
+                height = 13,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 7,
+                name = "bush",
+                type = "",
+                shape = "rectangle",
+                x = 220,
+                y = 175,
+                width = 25,
+                height = 13,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 8,
+                name = "crates",
+                type = "",
+                shape = "rectangle",
+                x = 64,
+                y = 190,
+                width = 33,
+                height = 17,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 9,
+                name = "wheelbarrow",
+                type = "",
+                shape = "rectangle",
+                x = 23,
+                y = 189,
+                width = 33,
+                height = 18,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   layers = {
@@ -899,6 +1088,36 @@ return {
           height = 64,
           rotation = 0,
           gid = 152,
+          visible = true,
+          properties = {}
+        }
+      }
+    },
+    {
+      type = "objectgroup",
+      draworder = "topdown",
+      id = 8,
+      name = "buildings",
+      class = "",
+      visible = true,
+      opacity = 1,
+      offsetx = 0,
+      offsety = 0,
+      parallaxx = 1,
+      parallaxy = 1,
+      properties = {},
+      objects = {
+        {
+          id = 16,
+          name = "farmhouse",
+          type = "",
+          shape = "rectangle",
+          x = 512,
+          y = 504,
+          width = 252,
+          height = 216,
+          rotation = 0,
+          gid = 153,
           visible = true,
           properties = {}
         }

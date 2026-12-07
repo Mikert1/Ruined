@@ -30,33 +30,70 @@ local function savestoneGlow(v)
     return math.min(1, v.glowTime / (SAVESTONE_LIGHT_FRAMES * SAVESTONE_LIGHT_TIME))
 end
 
--- Trees are tile objects on the "trees" object layer in Tiled (tileset trees.png).
--- Their trunk collision comes from each tile's collision box in the tileset,
--- which the STI bump plugin adds automatically. Here we only collect what to draw.
-local function loadTrees()
-    objectsManager.trees = {}
-    local layer = _G.currentWorld.layers["trees"]
-    if not layer or not layer.objects then
+-- Trees and buildings are tile objects on the "trees" and "buildings" object layers in Tiled
+-- (tilesets trees.png, house.png). Their collision (trunk, walls) comes from each tile's collision
+-- box in the tileset, which the STI bump plugin adds automatically. Here we only collect what to draw.
+local SORTED_LAYERS = { "trees", "buildings" }
+
+-- Chimney smoke: a building whose tile has the properties smokeX / smokeY (pixels inside the tile)
+-- puffs from there. Each puff rises, drifts with the wind, grows through smoke.png and fades out.
+local SMOKE_EVERY = { 0.45, 0.75 } -- seconds between puffs (random in this range)
+local SMOKE_LIFE = { 2.6, 3.2 }    -- seconds a puff lives
+local smokeImage, smokeQuads
+
+local function loadSmoke()
+    if smokeImage then
         return
     end
-    for _, object in ipairs(layer.objects) do
-        local tile = object.gid and _G.currentWorld.tiles[object.gid]
-        if tile then
-            local top = object.y - tile.height -- tile objects are anchored at their bottom-left corner
-            local baseY = object.y
-            local box = tile.objectGroup and tile.objectGroup.objects[1]
-            if box then
-                baseY = top + box.y + box.height -- bottom of the trunk collision box
+    smokeImage = love.graphics.newImage("assets/textures/world/structures/house/smoke.png")
+    smokeQuads = {}
+    for i = 0, smokeImage:getWidth() / 8 - 1 do
+        smokeQuads[i + 1] = love.graphics.newQuad(i * 8, 0, 8, 8, smokeImage:getDimensions())
+    end
+end
+
+local function loadTrees()
+    objectsManager.trees = {}
+    for _, name in ipairs(SORTED_LAYERS) do
+        local layer = _G.currentWorld.layers[name]
+        if layer and layer.objects then
+            for _, object in ipairs(layer.objects) do
+                local tile = object.gid and _G.currentWorld.tiles[object.gid]
+                if tile then
+                    local top = object.y - tile.height -- tile objects are anchored at their bottom-left corner
+                    local baseY = object.y
+                    local box = tile.objectGroup and tile.objectGroup.objects[1]
+                    if box then
+                        baseY = top + box.y + box.height -- bottom of the collision box (trunk, walls)
+                    end
+                    local smoke
+                    local props = tile.properties or {}
+                    if props.smokeX and props.smokeY then
+                        loadSmoke()
+                        smoke = { x = object.x + props.smokeX, y = top + props.smokeY, timer = 0, puffs = {} }
+                    end
+                    -- skyline: the top of the picture per 2 px column (buildings), so it only fades
+                    -- where it really covers the player, not when you stand beside it
+                    local skyline
+                    if props.skyline then
+                        skyline = {}
+                        for v in string.gmatch(props.skyline, "%d+") do
+                            table.insert(skyline, tonumber(v))
+                        end
+                    end
+                    table.insert(objectsManager.trees, {
+                        image = _G.currentWorld.tilesets[tile.tileset].image,
+                        quad = tile.quad,
+                        x = object.x,
+                        y = top,
+                        width = tile.width,
+                        baseY = baseY,
+                        alpha = 1,
+                        smoke = smoke,
+                        skyline = skyline
+                    })
+                end
             end
-            table.insert(objectsManager.trees, {
-                image = _G.currentWorld.tilesets[tile.tileset].image,
-                quad = tile.quad,
-                x = object.x,
-                y = top,
-                width = tile.width,
-                baseY = baseY,
-                alpha = 1
-            })
         end
     end
     -- trees further down are drawn later, so they overlap the ones behind them
@@ -180,11 +217,37 @@ function objectsManager.update(dt)
     -- fade a tree out a bit while the player stands behind it, so the player stays visible
     local px, py = player.x + 6, player.y - 6 -- middle of the player sprite
     for _, tree in ipairs(objectsManager.trees) do
-        local behind = player.y < tree.baseY
-            and px > tree.x + 4 and px < tree.x + tree.width - 4
-            and py > tree.y + 2 and py < tree.baseY
+        local behind
+        if tree.skyline then
+            -- covered: the player's feet are above the building's base and below its top here
+            local top = tree.skyline[math.floor((px - tree.x) / 2) + 1]
+            behind = player.y < tree.baseY and top ~= nil and player.y > tree.y + top + 4
+        else
+            behind = player.y < tree.baseY
+                and px > tree.x + 4 and px < tree.x + tree.width - 4
+                and py > tree.y + 2 and py < tree.baseY
+        end
         local target = behind and 0.5 or 1
         tree.alpha = tree.alpha + (target - tree.alpha) * math.min(1, dt * 8)
+        local smoke = tree.smoke
+        if smoke and not game.freeze then
+            smoke.timer = smoke.timer - dt
+            if smoke.timer <= 0 then
+                smoke.timer = SMOKE_EVERY[1] + math.random() * (SMOKE_EVERY[2] - SMOKE_EVERY[1])
+                table.insert(smoke.puffs, {
+                    x = smoke.x + math.random() * 2 - 1, y = smoke.y, age = 0,
+                    life = SMOKE_LIFE[1] + math.random() * (SMOKE_LIFE[2] - SMOKE_LIFE[1]),
+                    rise = 11 + math.random() * 3, drift = 2.5 + math.random() * 2, phase = math.random() * 6.28
+                })
+            end
+            for i = #smoke.puffs, 1, -1 do
+                local puff = smoke.puffs[i]
+                puff.age = puff.age + dt
+                if puff.age >= puff.life then
+                    table.remove(smoke.puffs, i)
+                end
+            end
+        end
     end
     for k, v in pairs(objectsManager.objects) do
         if v.type == "animation" then
@@ -301,11 +364,27 @@ function objectsManager.draw(drawLayer)
             end
         end
     end
-    -- trees: behind the player when their trunk base is above the player's feet, in front otherwise
+    -- trees: behind the player when their trunk base is above or at the player's feet, in front otherwise.
+    -- Feet exactly on the base line means the player walked up to the trunk or wall from the front (the
+    -- collision box stops him there), so he is in front of it.
     for _, tree in ipairs(objectsManager.trees) do
-        if (drawLayer == 1 and tree.baseY < player.y) or (drawLayer == 2 and tree.baseY >= player.y) then
+        if (drawLayer == 1 and tree.baseY <= player.y) or (drawLayer == 2 and tree.baseY > player.y) then
             love.graphics.setColor(1, 1, 1, tree.alpha)
             love.graphics.draw(tree.image, tree.quad, tree.x, tree.y)
+        end
+    end
+    -- chimney smoke is high up in the air: always on top
+    if drawLayer == 2 then
+        for _, tree in ipairs(objectsManager.trees) do
+            for _, puff in ipairs(tree.smoke and tree.smoke.puffs or {}) do
+                local t = puff.age / puff.life
+                local frame = math.min(#smokeQuads, 1 + math.floor(t * #smokeQuads))
+                local x = puff.x + puff.drift * puff.age + 1.2 * math.sin(puff.age * 1.7 + puff.phase)
+                local y = puff.y - puff.rise * puff.age * (1 - 0.12 * puff.age)
+                local alpha = math.min(1, puff.age / 0.2) * math.min(1, (puff.life - puff.age) / (puff.life * 0.4)) * 0.9
+                love.graphics.setColor(1, 1, 1, alpha)
+                love.graphics.draw(smokeImage, smokeQuads[frame], math.floor(x - 4), math.floor(y - 4))
+            end
         end
     end
     love.graphics.setColor(1, 1, 1, 1)
