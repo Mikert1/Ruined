@@ -25,7 +25,7 @@ game.freeze = true
 game.cursor = {
     x = 0,
     y = 0,
-    sprite = love.graphics.newImage("assets/textures/gui/gameplay/cursor.png"),
+    sprite = nil, -- loaded when it is first drawn: this file is read before the window opens (window.open)
     color = {1, 1, 1, 0.5},
     isHovering = false
 }
@@ -36,6 +36,7 @@ end
 
 function game.draw()
     if game.controlType == 0 then
+        game.cursor.sprite = game.cursor.sprite or love.graphics.newImage("assets/textures/gui/gameplay/cursor.png")
         love.graphics.setColor(game.cursor.color)
         love.graphics.draw(game.cursor.sprite, game.cursor.x, game.cursor.y, 0, playerCamera.globalScale, playerCamera.globalScale, 0, 0)
     end

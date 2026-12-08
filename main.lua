@@ -1,10 +1,9 @@
 local LOADTIMER = os.clock()
 local loadState = 1
 love.window.setTitle("Ruined | Title Screen")
+-- the one window, straight on the saved screen in the saved mode (conf.lua opens none, see window.lua)
+require("src/system/window").open()
 love.window.setIcon(love.image.newImageData("assets/textures/gui/title/logo1.png"))
-local f = {resizable = true, highdpi = true} -- flags
-
-love.window.setMode(800, 600, f)
 -- love._openConsole()
 
 -- global variables

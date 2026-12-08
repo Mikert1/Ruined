@@ -457,7 +457,7 @@ function button:action()
             love.window.setMode(x, y, f)
             savedSettings.resolution = 0
         end
-        love.resize(w, h)
+        love.resize(love.graphics.getDimensions())
         file.settings.save()
     elseif self.id == 23 then -- screen shake button
         if savedSettings.screenShake == false then

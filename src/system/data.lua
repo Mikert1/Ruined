@@ -342,36 +342,8 @@ function file.settings.load()
         savedSettings.gameSpeed = 1
     end
 
-    local x, y, _ = love.window.getPosition()
-    local f = {borderless = false, resizable = true, display = savedSettings.windowIndex}
-    love.window.setPosition(x, y, savedSettings.windowIndex)
-    w, h = love.window.getDesktopDimensions(savedSettings.windowIndex)
-    if savedSettings.window == 1 then
-        love.window.setMode(w, h, f)
-    else
-        print(savedSettings.resolution)
-        if savedSettings.resolution == 1 then
-            if (w > 800) and (h > 600) then
-                love.window.setMode(800, 600, f)
-            else
-                love.window.setMode(w, h, f)
-            end
-        elseif savedSettings.resolution == 2 then
-            if (w > 1024) and (h > 768) then
-                love.window.setMode(1024, 768, f)
-            else
-                love.window.setMode(w, h, f)
-            end
-        elseif savedSettings.resolution == 3 then
-            if (w > 1280) and (h > 720) then
-                love.window.setMode(1280, 720, f)
-            else
-                love.window.setMode(w, h, f)
-            end
-        elseif savedSettings.resolution == 0 then
-            love.window.setMode(w, h, f)
-        end
-    end
+    -- the window already opened in this mode at the start (window.open), so normally nothing changes here
+    require("src/system/window").apply(savedSettings)
 
     if savedSettings.devmode == true and savedSettings.console == true then
         if love.system.getOS() == "Windows" then love._openConsole() end
