@@ -83,7 +83,7 @@ function lan.drawPlayer2()
             if lan.player.moving then
                 i = math.floor(love.timer.getTime() / 0.12) % #frames + 1
             end
-            love.graphics.draw(player.sheet, frames[i], lan.player.x + 6, lan.player.y - 6, nil, 1, 1, 16, 22.5)
+            love.graphics.draw(player.sheet, frames[i], lan.player.x + 6, lan.player.y - 6, nil, 1, 1, 16, 30.5)
         end
     end
 end

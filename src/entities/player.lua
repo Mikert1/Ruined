@@ -81,10 +81,10 @@ function player.load()
     player.spriteSheetfocus = love.graphics.newImage("assets/textures/entities/player/playerfocus.png")
     player.shadow = love.graphics.newImage("assets/textures/entities/player/shadow.png")
     player.sheet = player.spriteSheet
-    -- 32x32 frames, 8 columns x 14 rows (256x448). Rows 1-8: one per direction (player.DIRS order):
+    -- 32x40 frames, 8 columns x 14 rows (256x560). Rows 1-8: one per direction (player.DIRS order):
     -- column 1 standing, columns 2-5 walking (left foot forward, pass, right foot forward, pass).
     -- Rows 9-12: swimming, 4 frames per direction, two directions per row. Row 13 death, row 14 focus.
-    player.grid = anim8.newGrid(32, 32, player.spriteSheet:getWidth(), player.spriteSheet:getHeight())
+    player.grid = anim8.newGrid(32, 40, player.spriteSheet:getWidth(), player.spriteSheet:getHeight())
     player.animations = {
         focus = anim8.newAnimation( player.grid('1-5', 14), 0.3 ),
         dead  = anim8.newAnimation( player.grid('1-4', 13), {0.12, 0.18, 0.2, 1}, 'pauseAtEnd' )
@@ -342,9 +342,9 @@ end
 
 function player:draw()
     love.graphics.draw(player.shadow, player.x, player.y)
-    -- origin (16, 22.5): frame centre column, the feet (frame row 30) on the middle of the shadow.
+    -- origin (16, 30.5): frame centre column, the feet (frame row 38) on the middle of the shadow.
     -- All 8 directions are drawn in the sheet, so nothing is mirrored.
-    player.anim:draw(player.sheet, player.x + 6, player.y - 6, nil, 1, 1, 16, 22.5)
+    player.anim:draw(player.sheet, player.x + 6, player.y - 6, nil, 1, 1, 16, 30.5)
 end
 
 return player

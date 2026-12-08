@@ -58,14 +58,14 @@ function settings.draw()
             love.graphics.print("Preview", love.graphics.getWidth() / 2 - (127 * playerCamera.globalScale),
                 love.graphics.getHeight() / 2 - (63 * playerCamera.globalScale), nil, playerCamera.globalScale * 0.5)
             love.graphics.setColor(1, 1, 1)
-            -- the 8 direction rows (standing + walking), scaled to the same size the old preview had
-            settings.previewQuad = settings.previewQuad or love.graphics.newQuad(0, 0, 256, 256, 256, 448)
+            -- the 8 direction rows (standing + walking), scaled to the same height the old preview had
+            settings.previewQuad = settings.previewQuad or love.graphics.newQuad(0, 0, 256, 320, 256, 560)
             love.graphics.draw(player.spriteSheet, settings.previewQuad, love.graphics.getWidth() / 2 - (127 * playerCamera.globalScale),
-                love.graphics.getHeight() / 2 - (52 * playerCamera.globalScale), nil, playerCamera.globalScale * 0.4375)
+                love.graphics.getHeight() / 2 - (52 * playerCamera.globalScale), nil, playerCamera.globalScale * 0.35)
             love.graphics.setColor(0.1, 0.1, 0.1)
             love.graphics.print("Drop your file here.", love.graphics.getWidth() / 2 - (127 * playerCamera.globalScale),
                 love.graphics.getHeight() / 2 - (0 * playerCamera.globalScale), nil, playerCamera.globalScale * 0.2)
-            love.graphics.print("Image 256x448 pixels (32x32 for every animation frame)",
+            love.graphics.print("Image 256x560 pixels (32x40 for every animation frame)",
                 love.graphics.getWidth() / 2 - (127 * playerCamera.globalScale),
                 love.graphics.getHeight() / 2 + (3 * playerCamera.globalScale), nil, playerCamera.globalScale * 0.2)
             love.graphics.setColor(1, 1, 1)
