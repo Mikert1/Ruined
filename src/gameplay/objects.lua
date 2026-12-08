@@ -72,13 +72,20 @@ local function loadTrees()
                         loadSmoke()
                         smoke = { x = object.x + props.smokeX, y = top + props.smokeY, timer = 0, puffs = {} }
                     end
-                    -- skyline: the top of the picture per 2 px column (buildings), so it only fades
-                    -- where it really covers the player, not when you stand beside it
-                    local skyline
+                    -- skyline: the top of the picture per 2 px column, so it only fades where it really
+                    -- covers the player, not when you stand beside it. bottomline (trees): the bottom of the
+                    -- picture per 2 px column, so standing beside a trunk under the crown's edge doesn't count
+                    local skyline, bottomline
                     if props.skyline then
                         skyline = {}
                         for v in string.gmatch(props.skyline, "%d+") do
                             table.insert(skyline, tonumber(v))
+                        end
+                    end
+                    if props.bottomline then
+                        bottomline = {}
+                        for v in string.gmatch(props.bottomline, "%d+") do
+                            table.insert(bottomline, tonumber(v))
                         end
                     end
                     table.insert(objectsManager.trees, {
@@ -90,7 +97,8 @@ local function loadTrees()
                         baseY = baseY,
                         alpha = 1,
                         smoke = smoke,
-                        skyline = skyline
+                        skyline = skyline,
+                        bottomline = bottomline
                     })
                 end
             end
@@ -219,9 +227,13 @@ function objectsManager.update(dt)
     for _, tree in ipairs(objectsManager.trees) do
         local behind
         if tree.skyline then
-            -- covered: the player's feet are above the building's base and below its top here
-            local top = tree.skyline[math.floor((px - tree.x) / 2) + 1]
+            -- covered: the player's feet are above the base and below the top here, and (with a bottomline)
+            -- the picture reaches down to his body here (his head is about 30 px above his feet)
+            local column = math.floor((px - tree.x) / 2) + 1
+            local top = tree.skyline[column]
+            local bottom = tree.bottomline and tree.bottomline[column]
             behind = player.y < tree.baseY and top ~= nil and player.y > tree.y + top + 4
+                and (bottom == nil or player.y - 24 < tree.y + bottom)
         else
             behind = player.y < tree.baseY
                 and px > tree.x + 4 and px < tree.x + tree.width - 4

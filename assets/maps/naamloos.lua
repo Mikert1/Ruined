@@ -10,7 +10,7 @@ return {
   tilewidth = 16,
   tileheight = 16,
   nextlayerid = 9,
-  nextobjectid = 17,
+  nextobjectid = 28,
   properties = {},
   tilesets = {
     {
@@ -602,14 +602,14 @@ return {
       name = "trees",
       firstgid = 151,
       class = "",
-      tilewidth = 48,
-      tileheight = 64,
+      tilewidth = 150,
+      tileheight = 142,
       spacing = 0,
       margin = 0,
-      columns = 2,
+      columns = 15,
       image = "../textures/world/trees.png",
-      imagewidth = 96,
-      imageheight = 64,
+      imagewidth = 2250,
+      imageheight = 142,
       objectalignment = "unspecified",
       tilerendersize = "tile",
       fillmode = "stretch",
@@ -619,15 +619,19 @@ return {
       },
       grid = {
         orientation = "orthogonal",
-        width = 48,
-        height = 64
+        width = 150,
+        height = 142
       },
       properties = {},
       wangsets = {},
-      tilecount = 2,
+      tilecount = 15,
       tiles = {
         {
           id = 0,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,92,104,105,106,107,110,114,132,134,133,133,134,134,134,134,134,131,131,131,132,133,133,133,114,112,111,111,110,107,96,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,88,85,76,75,74,73,70,68,65,64,64,65,65,65,65,64,63,64,64,65,67,67,68,68,70,76,77,78,86,89,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
           objectGroup = {
             type = "objectgroup",
             draworder = "index",
@@ -647,10 +651,10 @@ return {
                 name = "trunk",
                 type = "",
                 shape = "rectangle",
-                x = 17,
-                y = 54,
-                width = 14,
-                height = 4,
+                x = 67,
+                y = 127,
+                width = 16,
+                height = 5,
                 rotation = 0,
                 visible = true,
                 properties = {
@@ -662,6 +666,10 @@ return {
         },
         {
           id = 1,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,98,101,103,107,111,112,112,132,132,133,133,132,132,134,134,132,134,134,131,132,133,133,132,133,114,113,112,107,102,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,92,90,80,76,71,70,69,69,68,69,66,65,65,65,65,65,65,64,64,64,66,66,70,70,71,72,74,79,80,83,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
           objectGroup = {
             type = "objectgroup",
             draworder = "index",
@@ -681,9 +689,503 @@ return {
                 name = "trunk",
                 type = "",
                 shape = "rectangle",
-                x = 17,
-                y = 54,
-                width = 14,
+                x = 67,
+                y = 127,
+                width = 16,
+                height = 5,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 2,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,92,102,104,110,112,114,115,132,132,134,133,132,132,134,134,133,132,132,132,132,134,133,133,112,111,111,110,108,102,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,85,82,80,74,73,72,72,72,69,68,67,66,66,66,66,65,65,65,65,65,68,69,69,69,71,73,76,78,80,83,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 67,
+                y = 127,
+                width = 16,
+                height = 5,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 3,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,71,75,81,85,86,86,86,88,90,91,91,91,91,91,91,91,91,91,90,90,133,134,134,134,133,132,132,131,134,133,134,134,132,131,131,131,133,132,133,134,133,133,90,90,90,94,94,94,95,95,94,94,94,94,93,92,91,86,86,84,82,76,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,58,56,53,53,53,47,46,46,46,45,43,42,22,20,16,15,14,11,10,8,8,8,9,8,7,7,8,8,9,10,10,10,11,10,9,9,9,9,9,11,12,11,10,11,12,14,16,20,20,22,25,50,48,48,48,48,48,49,53,58,61,69,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 65,
+                y = 126,
+                width = 20,
+                height = 6,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 4,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,121,122,120,123,123,121,124,122,124,124,122,132,133,132,131,132,133,134,132,133,123,124,124,122,123,122,122,122,120,122,121,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,120,118,104,103,88,86,71,58,51,41,36,34,27,23,16,16,20,25,30,35,38,50,54,71,72,88,89,103,118,119,120,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
+                height = 4,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 5,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,122,122,122,122,121,123,122,132,134,133,131,131,131,132,134,132,122,123,122,123,123,121,121,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,117,106,104,90,76,73,62,57,54,48,42,42,45,50,57,59,63,73,90,92,105,107,118,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
+                height = 4,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 6,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,87,98,100,103,132,133,131,132,134,133,132,134,98,93,86,90,93,81,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,82,63,57,55,55,53,53,53,55,58,58,59,59,59,59,61,64,67,77,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
+                height = 4,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 7,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,83,89,101,99,105,99,104,133,132,133,133,131,131,132,132,97,100,93,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,77,68,66,62,61,57,55,55,54,54,54,55,56,57,60,60,62,69,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
+                height = 4,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 8,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,94,100,106,110,117,132,132,131,132,131,134,133,117,111,98,94,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,93,67,59,52,50,42,39,39,39,39,42,46,50,56,62,67,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
+                height = 4,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 9,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,97,104,109,116,132,134,131,133,131,133,132,112,105,89,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,72,63,52,47,43,39,38,38,39,45,45,50,58,73,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
+                height = 4,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 10,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,78,79,84,88,89,89,91,92,94,95,95,94,93,93,93,93,92,92,91,88,133,133,133,134,134,132,133,133,131,131,131,132,134,133,131,134,134,132,133,134,134,133,87,88,90,91,92,93,93,92,91,91,91,91,90,89,87,83,83,81,79,73,71,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,63,58,58,53,51,50,49,49,48,47,47,46,32,29,22,18,17,15,13,11,9,9,10,10,10,8,8,8,9,10,10,12,11,11,10,8,8,7,7,8,10,8,8,8,8,8,11,14,17,20,26,44,43,43,43,43,45,47,52,52,52,56,67,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 65,
+                y = 126,
+                width = 20,
+                height = 6,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 11,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,124,125,126,125,125,124,124,123,122,122,121,132,121,132,134,131,131,134,132,134,134,122,122,123,123,123,124,124,126,126,126,124,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,119,117,106,92,89,75,74,60,58,44,42,36,31,28,19,16,16,17,27,29,33,35,42,58,60,73,74,89,90,103,105,118,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
+                height = 4,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 12,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,123,124,125,125,124,123,123,122,121,134,133,131,131,132,133,132,133,122,123,123,125,125,126,125,123,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,118,117,104,94,92,79,67,59,55,54,44,43,43,43,49,55,59,65,67,80,92,93,106,118,121,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
+                height = 4,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 13,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,51,51,52,54,55,55,53,53,54,56,57,57,58,132,134,133,132,131,133,133,133,132,61,59,61,61,61,62,62,61,59,60,59,56,56,55,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,43,40,39,39,39,39,22,20,20,18,16,16,17,16,17,18,20,20,19,19,19,24,26,27,27,27,27,28,27,27,28,34,34,34,35,51,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
+                height = 4,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 14,
+          properties = {
+            ["bottomline"] = "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,58,58,58,61,62,62,62,61,61,60,59,60,134,132,134,132,134,131,131,132,134,133,60,60,60,57,55,55,55,53,52,52,50,50,50,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,53,52,35,31,30,29,28,28,28,28,28,28,23,22,22,19,18,18,18,17,17,18,18,18,18,18,18,20,40,40,39,40,40,40,41,46,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "trunk",
+                type = "",
+                shape = "rectangle",
+                x = 71,
+                y = 128,
+                width = 8,
                 height = 4,
                 rotation = 0,
                 visible = true,
@@ -698,7 +1200,7 @@ return {
     },
     {
       name = "farmhouse",
-      firstgid = 153,
+      firstgid = 166,
       class = "",
       tilewidth = 252,
       tileheight = 216,
@@ -1026,10 +1528,10 @@ return {
           name = "",
           type = "",
           shape = "rectangle",
-          x = 100,
-          y = 66,
-          width = 48,
-          height = 64,
+          x = 49,
+          y = 79,
+          width = 150,
+          height = 142,
           rotation = 0,
           gid = 151,
           visible = true,
@@ -1040,10 +1542,10 @@ return {
           name = "",
           type = "",
           shape = "rectangle",
-          x = 196,
-          y = 78,
-          width = 48,
-          height = 64,
+          x = 145,
+          y = 82,
+          width = 150,
+          height = 142,
           rotation = 0,
           gid = 152,
           visible = true,
@@ -1054,12 +1556,12 @@ return {
           name = "",
           type = "",
           shape = "rectangle",
-          x = 306,
-          y = 102,
-          width = 48,
-          height = 64,
+          x = 255,
+          y = 106,
+          width = 150,
+          height = 142,
           rotation = 0,
-          gid = 151,
+          gid = 163,
           visible = true,
           properties = {}
         },
@@ -1068,10 +1570,10 @@ return {
           name = "",
           type = "",
           shape = "rectangle",
-          x = 414,
-          y = 72,
-          width = 48,
-          height = 64,
+          x = 363,
+          y = 78,
+          width = 150,
+          height = 142,
           rotation = 0,
           gid = 152,
           visible = true,
@@ -1082,12 +1584,166 @@ return {
           name = "",
           type = "",
           shape = "rectangle",
-          x = 36,
-          y = 142,
-          width = 48,
-          height = 64,
+          x = -41,
+          y = 158,
+          width = 150,
+          height = 142,
           rotation = 0,
-          gid = 152,
+          gid = 157,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 17,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 101,
+          y = 252,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 158,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 18,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 345,
+          y = 150,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 157,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 19,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 395,
+          y = 142,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 155,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 20,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 440,
+          y = 110,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 156,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 21,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 525,
+          y = 240,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 154,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 22,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 611,
+          y = 355,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 159,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 23,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 641,
+          y = 353,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 160,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 24,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 671,
+          y = 356,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 159,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 25,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 640,
+          y = 210,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 162,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 26,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 720,
+          y = 210,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 155,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 27,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 800,
+          y = 210,
+          width = 150,
+          height = 142,
+          rotation = 0,
+          gid = 164,
           visible = true,
           properties = {}
         }
@@ -1117,7 +1773,7 @@ return {
           width = 252,
           height = 216,
           rotation = 0,
-          gid = 153,
+          gid = 166,
           visible = true,
           properties = {}
         }
