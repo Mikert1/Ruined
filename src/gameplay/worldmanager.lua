@@ -2,7 +2,7 @@ local worldManagement = {}
 
 -- load assets
 local sti, bump
-local camera, story, shader, gui, stone, boss, file, objectsManager, water
+local camera, story, shader, gui, stone, boss, file, objectsManager, water, cliffs
 
 function worldManagement.loadAssets()
     bump = require 'src/library/bump'
@@ -16,6 +16,7 @@ function worldManagement.loadAssets()
     story = require("src/gameplay/story")
     objectsManager = require("src/gameplay/objects")
     water = require("src/gameplay/water")
+    cliffs = require("src/gameplay/cliffs")
 end
 
 -- load variables
@@ -87,6 +88,10 @@ local function playerWalkingOn()
     -- painted lakes: the water tiles under the player's feet
     if water.isWater(player.x + player.width / 2, player.y + player.height / 2) then
         return "water"
+    end
+    -- stairs tiles on the cliff layers
+    if cliffs.isStairs(player.x + player.width / 2, player.y + player.height / 2) then
+        return "stairs"
     end
     -- older maps: rectangles on the "water" and "stairs" object layers
     local layers = {
@@ -167,6 +172,9 @@ function worldManagement.teleport(loc)
         end
         if layer.name == "buildings" then
             currentWorld:bump_removeLayer("buildings")
+        end
+        if cliffs.isCliffLayer(layer.name) then
+            currentWorld:bump_removeLayer(layer.name)
         end
         enemymanager:load()
     end
@@ -276,6 +284,7 @@ function worldManagement.teleport(loc)
     end
     currentWorld:bump_init(world)
     water.load(currentWorld)
+    cliffs.load(currentWorld)
     loadObjectsForWorld(worldManagement.thisWorld)
     worldManagement.spawn()
     playerCamera.cam:lookAt(player.x - 6, player.y - 8)
@@ -425,6 +434,7 @@ function worldManagement:draw()
         currentWorld:drawLayer(currentWorld.layers["objective1"])
     end
     love.graphics.setColor(1, 1, 1)
+    cliffs.draw() -- the cliff levels, interleaved per row (see cliffs.lua)
     objectsManager.draw(1)
 end
 
