@@ -36,8 +36,24 @@ for row = 0, image:getHeight() / T - 1 do
     end
 end
 
+-- water_mask.png: one tile per shape, in SHAPES order, solid where the tile shows still water
+-- (built by .claude/tools/water/water_mask.py from the same shapes as the lake tiles)
+local maskImage = love.graphics.newImage("assets/textures/world/water_mask.png")
+local maskQuads = {}
+for i, shape in ipairs(SHAPES) do
+    maskQuads[shape[1]] = love.graphics.newQuad((i - 1) * T, 0, T, T, maskImage:getDimensions())
+end
+-- drawn into a stencil, only the solid pixels of the mask count
+local maskShader = love.graphics.newShader([[
+    vec4 effect(vec4 color, Image tex, vec2 texture_coords, vec2 screen_coords) {
+        if (Texel(tex, texture_coords).a < 0.5) discard;
+        return vec4(1.0);
+    }
+]])
+
 local cells = {}   -- every water cell: {x, y, row}
 local corners = {} -- corners[cx][cy] = {TL, TR, BR, BL}, true where the corner is water
+local shapes = {}  -- shapes[cx][cy] = the cell's shape, e.g. "GGWW"
 local batch
 local batchFrame = -1
 water.clock = 0
@@ -75,7 +91,7 @@ local function variant(cx, cy, count)
 end
 
 function water.load(map)
-    cells, corners, batchFrame = {}, {}, -1
+    cells, corners, shapes, batchFrame = {}, {}, {}, -1
     local layer = map.layers["ground"]
     if not layer or layer.type ~= "tilelayer" then
         return
@@ -97,6 +113,8 @@ function water.load(map)
                 table.insert(cells, { x = (x - 1) * T, y = (y - 1) * T, row = rows.first + v })
                 corners[x - 1] = corners[x - 1] or {}
                 corners[x - 1][y - 1] = c
+                shapes[x - 1] = shapes[x - 1] or {}
+                shapes[x - 1][y - 1] = shape
             else
                 lastShape = nil
             end
@@ -122,6 +140,31 @@ function water.draw()
         batchFrame = frame
     end
     love.graphics.draw(batch)
+end
+
+-- runs draw() so that it only shows on the water, with the water's real outline (the shores' rounded corners,
+-- the banks): the mask tiles of the cells under the rectangle x0, y0 - x1, y1 (map pixels) go into the stencil
+-- first. Maps without painted lakes (the old ones) have no mask, so there everything is drawn.
+function water.clip(draw, x0, y0, x1, y1)
+    if #cells == 0 then
+        draw()
+        return
+    end
+    love.graphics.stencil(function()
+        love.graphics.setShader(maskShader)
+        for cx = math.floor(x0 / T), math.floor(x1 / T) do
+            for cy = math.floor(y0 / T), math.floor(y1 / T) do
+                local shape = shapes[cx] and shapes[cx][cy]
+                if shape then
+                    love.graphics.draw(maskImage, maskQuads[shape], cx * T, cy * T)
+                end
+            end
+        end
+        love.graphics.setShader()
+    end, "replace", 1)
+    love.graphics.setStencilTest("greater", 0)
+    draw()
+    love.graphics.setStencilTest()
 end
 
 local function cornerAt(c, left, top)

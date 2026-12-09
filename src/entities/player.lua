@@ -5,6 +5,7 @@ local worldManagement
 local weapon
 local player = {}
 local gui
+local water
 local sword = {}
 
 -- the 8 facing directions, in sprite sheet row order
@@ -62,6 +63,7 @@ function player.loadAssets()
     worldManagement = require("src/gameplay/worldmanager")
     weapon = require("src/gameplay/weapons")
     gui = require("src/gui/gui")
+    water = require("src/gameplay/water")
 end
 
 function player.load()
@@ -340,11 +342,45 @@ function player.focusUpdate(dt)
     end
 end
 
+-- The swim frames show the head above the water and a ring on the water around it. The ring is the light,
+-- see-through part of the frame: the head is solid, and the focus sheet's glow is see-through too but cyan (red
+-- 110 against the ring's 180 and 226). These two shaders draw a frame without its ring, or only its ring.
+local RING_TEST = "bool isRing(vec4 c) { return c.a < 0.99 && c.r > 0.6; }\n"
+local swimHead = love.graphics.newShader(RING_TEST .. [[
+    vec4 effect(vec4 color, Image tex, vec2 texture_coords, vec2 screen_coords) {
+        vec4 c = Texel(tex, texture_coords);
+        if (isRing(c)) discard;
+        return c * color;
+    }
+]])
+local swimRing = love.graphics.newShader(RING_TEST .. [[
+    vec4 effect(vec4 color, Image tex, vec2 texture_coords, vec2 screen_coords) {
+        vec4 c = Texel(tex, texture_coords);
+        if (!isRing(c)) discard;
+        return c * color;
+    }
+]])
+
 function player:draw()
-    love.graphics.draw(player.shadow, player.x, player.y)
     -- origin (16, 30.5): frame centre column, the feet (frame row 38) on the middle of the shadow.
     -- All 8 directions are drawn in the sheet, so nothing is mirrored.
-    player.anim:draw(player.sheet, player.x + 6, player.y - 6, nil, 1, 1, 16, 30.5)
+    local x, y = player.x + 6, player.y - 6
+    if not player.anim.isSwim then
+        love.graphics.draw(player.shadow, player.x, player.y)
+        player.anim:draw(player.sheet, x, y, nil, 1, 1, 16, 30.5)
+        return
+    end
+    -- swimming at the shore: the head as always, but the ring and the shadow under it only where there is water,
+    -- not on the grass or the bank. The ring is in the frame's bottom rows (33-39), around map y - 4 to y + 4.
+    local previous = love.graphics.getShader()
+    water.clip(function()
+        love.graphics.draw(player.shadow, player.x, player.y)
+        love.graphics.setShader(swimRing)
+        player.anim:draw(player.sheet, x, y, nil, 1, 1, 16, 30.5)
+    end, player.x - 10, player.y - 4, player.x + 22, player.y + 4)
+    love.graphics.setShader(swimHead)
+    player.anim:draw(player.sheet, x, y, nil, 1, 1, 16, 30.5)
+    love.graphics.setShader(previous)
 end
 
 return player
