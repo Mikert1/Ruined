@@ -2,7 +2,7 @@ local worldManagement = {}
 
 -- load assets
 local sti, bump
-local camera, story, shader, gui, stone, boss, file, objectsManager, water, cliffs
+local camera, story, shader, gui, stone, boss, file, objectsManager, water, cliffs, rain
 
 function worldManagement.loadAssets()
     bump = require 'src/library/bump'
@@ -17,6 +17,7 @@ function worldManagement.loadAssets()
     objectsManager = require("src/gameplay/objects")
     water = require("src/gameplay/water")
     cliffs = require("src/gameplay/cliffs")
+    rain = require("src/gameplay/rain")
 end
 
 -- load variables
@@ -285,6 +286,7 @@ function worldManagement.teleport(loc)
     currentWorld:bump_init(world)
     water.load(currentWorld)
     cliffs.load(currentWorld)
+    rain.load(currentWorld)
     loadObjectsForWorld(worldManagement.thisWorld)
     worldManagement.spawn()
     playerCamera.cam:lookAt(player.x - 6, player.y - 8)
@@ -435,6 +437,7 @@ function worldManagement:draw()
     end
     love.graphics.setColor(1, 1, 1)
     cliffs.draw() -- the cliff levels, interleaved per row (see cliffs.lua)
+    rain.drawGround() -- rings where the rain falls on the lakes
     objectsManager.draw(1)
 end
 

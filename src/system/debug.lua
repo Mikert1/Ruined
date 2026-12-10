@@ -4,6 +4,7 @@ local time = require("src/system/timer")
 local worldManagement = require("src/gameplay/worldmanager")
 local file = require("src/system/data")
 local title = require("src/gui/title")
+local rain = require("src/gameplay/rain")
 function debug.update()
     if keys.tab == true then
         debug.gameName = "" .. love.window.getTitle()
@@ -59,6 +60,7 @@ function debug:draw()
         else
             love.graphics.print("Time played: " .. string.sub(time.seconds, 0, 2) .. "sec ".. time.minutes .. "min " .. time.hours .. "hours", 2, 122)
         end
+        love.graphics.print(rain.status(), 2, 137)
 
         --right
         love.graphics.print(debug.gameName, love.graphics.getWidth() - font:getWidth(debug.gameName) - 2, 2)
@@ -82,7 +84,7 @@ function debug:draw()
         end
 
         -- left down
-        love.graphics.print("- use Tab to show/hide debugg mode\n\n- use F2 to remove walls\n- use F3 to Force save\n- use F4 to swap cam point\n- use F8 for a screen shake\n- use F9 spawn stone enemy\n- use F10 to open console\n- use F11 to force start savefile 1 (also in loading phase)\n- use F12 for a Force error", 2, love.graphics.getHeight() - (font:getHeight(debug.gameName) * 10) - 2)
+        love.graphics.print("- use Tab to show/hide debugg mode\n\n- use F2 to remove walls\n- use F3 to Force save\n- use F4 to swap cam point\n- use F7 to turn rain on/off\n- use F8 for a screen shake\n- use F9 spawn stone enemy\n- use F10 to open console\n- use F11 to force start savefile 1 (also in loading phase)\n- use F12 for a Force error", 2, love.graphics.getHeight() - (font:getHeight(debug.gameName) * 11) - 2)
     end
 end
 return debug

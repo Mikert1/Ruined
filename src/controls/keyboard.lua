@@ -11,6 +11,7 @@ local weapon = require("src/gameplay/weapons")
 local controls = require("src/controls/controls")
 local button = require("src/gui/button")
 local worldManagement = require("src/gameplay/worldmanager") -- if player is dead
+local rain = require("src/gameplay/rain")
 
 function love.keypressed(key)
     game.controlType = 0
@@ -171,6 +172,13 @@ function love.keypressed(key)
     if key == "f6" then
         gui.focusTime = 8
         gui.focusReady = true
+    end
+    if key == "f7" then
+        if rain.toggle() then
+            print("[Info  ] Rain on")
+        else
+            print("[Info  ] Rain off")
+        end
     end
     if key == "f11" then
         if savedSettings.window == 0 then

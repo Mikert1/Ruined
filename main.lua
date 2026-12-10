@@ -7,7 +7,7 @@ love.window.setIcon(love.image.newImageData("assets/textures/gui/title/logo1.png
 -- love._openConsole()
 
 -- global variables
-local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager
+local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain
 
 local function loader()
     if loadState > 1 then
@@ -45,6 +45,7 @@ local function loader()
         settings = require("src/gui/settings")
         particle = require("src/gameplay/particle")
         objectsManager = require("src/gameplay/objects")
+        rain = require("src/gameplay/rain")
         minigame = require("src/gameplay/minigame")
         
         story.loadAssets()
@@ -155,6 +156,7 @@ function love.update(dt)
         settings.update()
         button:UpdateAll(dt)
         objectsManager.update(dt)
+        rain.update(dt)
         particle.update(dt)
         minigame.update(dt)
     end
@@ -193,6 +195,7 @@ function love.draw()
             story.npc:draw2L()
             
             worldManagement:drawDarkness()
+            rain.draw() -- the rain's light, splashes and drops, over the whole world
         playerCamera.detach()
             love.graphics.setColor(1, 1, 1)
             story.dialogue:draw()
