@@ -6,9 +6,10 @@ shader.blue = love.graphics.newShader([[
         return vec4(grey, pixel.g + 0.5, pixel.b + 0.5, pixel.a);
     }
 ]])
+-- plain grey, for the HUD in focus mode (the world's focus look is in src/gameplay/focusview.lua)
 shader.focus = love.graphics.newShader([[
     vec4 effect(vec4 color, Image texture, vec2 texture_coords, vec2 screen_coords) {
-        vec4 pixel = Texel(texture, texture_coords);
+        vec4 pixel = Texel(texture, texture_coords) * color;
         float grey = dot(pixel.rgb, vec3(0.299, 0.587, 0.114));
         return vec4(grey, grey, grey, pixel.a);
     }

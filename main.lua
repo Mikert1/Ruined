@@ -7,7 +7,7 @@ love.window.setIcon(love.image.newImageData("assets/textures/gui/title/logo1.png
 -- love._openConsole()
 
 -- global variables
-local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain
+local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain, focusview
 
 local function loader()
     if loadState > 1 then
@@ -46,6 +46,7 @@ local function loader()
         particle = require("src/gameplay/particle")
         objectsManager = require("src/gameplay/objects")
         rain = require("src/gameplay/rain")
+        focusview = require("src/gameplay/focusview")
         minigame = require("src/gameplay/minigame")
         
         story.loadAssets()
@@ -157,6 +158,7 @@ function love.update(dt)
         button:UpdateAll(dt)
         objectsManager.update(dt)
         rain.update(dt)
+        focusview.update(dt)
         particle.update(dt)
         minigame.update(dt)
     end
@@ -169,12 +171,8 @@ end
 function love.draw()
     if loadState > 1 then
         love.graphics.setFont(font)
-        if player.focus == true then 
-            love.graphics.setShader(shader.focus)
-        else
-            love.graphics.setShader()
-        end
         playerCamera.attach()
+            focusview.begin() -- focus mode's look, or no shader (see focusview.lua)
             worldManagement:draw()
             debug.world:draw()
             story.npc:draw()
@@ -186,10 +184,8 @@ function love.draw()
             player:draw()
             lan.drawPlayer2()
             enemymanager:draw2L()
-            if player.focus == true then 
-                love.graphics.setShader(shader.focus)
-            end
-            
+            focusview.resume()
+
             worldManagement:draw2dLayer()
             weapon.draw2L()
             story.npc:draw2L()
@@ -197,6 +193,12 @@ function love.draw()
             worldManagement:drawDarkness()
             rain.draw() -- the rain's light, splashes and drops, over the whole world
         playerCamera.detach()
+            -- the HUD is plain grey in focus mode (gui.lua keeps the focus health bar in colour)
+            if player.focus == true then
+                love.graphics.setShader(shader.focus)
+            else
+                love.graphics.setShader()
+            end
             love.graphics.setColor(1, 1, 1)
             story.dialogue:draw()
             if game.esc == true then

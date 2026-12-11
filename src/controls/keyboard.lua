@@ -169,9 +169,18 @@ function love.keypressed(key)
             end
         end
     end
-    if key == "f6" then
-        gui.focusTime = 8
-        gui.focusReady = true
+    if key == "f6" and game.state == 0 then -- focus on or off
+        if player.focus == true or player.focusAnim == true then
+            player.focus = false
+            player.focusAnim = false
+            player.noMove = false
+            player.animations.focus:gotoFrame(1)
+        elseif player.isDead == false then
+            -- like Q with a full focus bar: the transformation plays, then focus starts
+            gui.focusTime = 8
+            gui.focusReady = true
+            player.focusAnim = true
+        end
     end
     if key == "f7" then
         if rain.toggle() then
