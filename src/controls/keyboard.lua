@@ -139,7 +139,7 @@ function love.keypressed(key)
         end
     end
     if key == "f2" then
-        local currentLayer = village.layers
+        local currentLayer = currentWorld.layers
         for _, layer in ipairs(currentLayer) do
             if layer.name == "wall" then
                 currentWorld:bump_removeLayer("wall")

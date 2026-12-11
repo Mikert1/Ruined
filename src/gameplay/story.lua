@@ -2,6 +2,9 @@ local file
 local worldManagement
 local story = {}
 story.npc = {}
+-- John stood on the snow map and the gambler on the mountains, which were removed on 2026-12-11. They are kept
+-- for later but not placed on a map (world = nil); give them a world (a map name, e.g. "naamloos") and a
+-- position on it to bring them back.
 story.npcs = {
     john = {
         image = love.graphics.newImage("assets/textures/npc/johnNpcWounded.png"),
@@ -10,7 +13,7 @@ story.npcs = {
             y = 332,
             width = 16,
             height = 16,
-            world = "Snow"
+            world = nil
         },
         color = {0, 0.8, 0},
         nextDialogue = {
@@ -28,7 +31,7 @@ story.npcs = {
             y = 332,
             width = 28,
             height = 24,
-            world = "Mountains"
+            world = nil
         },
         nextDialogue = {
             value = 1,

@@ -154,7 +154,7 @@ function rain.toggle()
 end
 
 -- the dirt path tiles, read from the map's terrain set (the "Dirt path" colour): "full" where all four corners
--- are dirt, "edge" where only some are. Maps without it (the old ones) get no puddles.
+-- are dirt, "edge" where only some are. Maps without it get no puddles.
 local function dirtTiles(map)
     local kinds = {}
     for _, tileset in ipairs(map.tilesets) do

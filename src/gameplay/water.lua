@@ -1,5 +1,5 @@
 -- Moving water on the painted lakes.
--- The lake floor tiles (the "Water" and "Deep water" colours of the "Grass" terrain set in Tiled)
+-- The lake floor tiles (the "Water" and "Deep water" colours of the "Ground" terrain set in Tiled)
 -- already show the still water. This draws what moves on top of every water cell, from water.png:
 -- ripples, the foam along the shores and the surge running up the banks. The rows it uses depend
 -- on which corners of the cell are water. It also tells whether a spot is in the water (swimming).
@@ -144,7 +144,7 @@ end
 
 -- runs draw() so that it only shows on the water, with the water's real outline (the shores' rounded corners,
 -- the banks): the mask tiles of the cells under the rectangle x0, y0 - x1, y1 (map pixels) go into the stencil
--- first. Maps without painted lakes (the old ones) have no mask, so there everything is drawn.
+-- first. Maps without painted lakes have no mask, so there everything is drawn.
 function water.clip(draw, x0, y0, x1, y1)
     if #cells == 0 then
         draw()

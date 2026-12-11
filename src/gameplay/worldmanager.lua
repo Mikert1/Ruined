@@ -20,6 +20,14 @@ function worldManagement.loadAssets()
     rain = require("src/gameplay/rain")
 end
 
+-- The maps, by the name saves use (data.world): the file, the window title and where the map sits on the
+-- minimap. The old maps (village, mountains, forrest, snow) were removed on 2026-12-11.
+local MAPS = {
+    naamloos = { file = "assets/maps/naamloos.lua", title = "Ruined | Overworld - TEST", minimap = { x = 100, y = 50 } },
+}
+-- new games, and saves from maps that no longer exist, start on this map at its spawn point
+local START_MAP = "naamloos"
+
 -- load variables
 local playerCircleRadius
 local lightPositions
@@ -28,12 +36,11 @@ function worldManagement.load()
     worldManagement.thisWorld = "Title"
     worldManagement.saved = false
     _G.world = bump.newWorld(16)
-    _G.village = sti("assets/maps/village.lua", { "bump" })
-    _G.mountains = sti("assets/maps/mountains.lua", { "bump" })
-    _G.forrest = sti("assets/maps/forrest.lua", { "bump" })
-    _G.snow = sti("assets/maps/snow.lua", { "bump" })
-    _G.naamloos = sti("assets/maps/naamloos.lua", { "bump" })
-    _G.currentWorld = village
+    worldManagement.maps = {}
+    for name, map in pairs(MAPS) do
+        worldManagement.maps[name] = sti(map.file, { "bump" })
+    end
+    _G.currentWorld = worldManagement.maps[START_MAP]
     currentWorld:bump_init(world)
 
     playerCircleRadius = 10
@@ -94,7 +101,7 @@ local function playerWalkingOn()
     if cliffs.isStairs(player.x + player.width / 2, player.y + player.height / 2) then
         return "stairs"
     end
-    -- older maps: rectangles on the "water" and "stairs" object layers
+    -- rectangles on "water" and "stairs" object layers (the old maps had those)
     local layers = {
         "water",
         "stairs"
@@ -111,40 +118,26 @@ local function playerWalkingOn()
     end
 end
 
-local function checkPortals()
-    local correctLayer = findLayer("portals")
+-- a map whose custom property "dark" is on (in Tiled: Map > Map Properties) is dark except for a light around the
+-- player (inDarkness, drawDarkness). The old forest map was dark like that.
+local function isDark()
+    return currentWorld.properties ~= nil and currentWorld.properties.dark == true
+end
 
-    if correctLayer then
-        for _, object in ipairs(correctLayer.objects) do
-            for property, value in pairs(object.properties) do
-                if property == "portalMountains" and value == true then
-                    if checkCollision(player, object) then
-                        worldManagement.teleport("mountains")
-                    end
-                elseif property == "portalMountainsWest" and value == true then
-                    if checkCollision(player, object) then
-                        worldManagement.teleport("mountainsWest")
-                    end
-                elseif property == "portalMountainsEast" and value == true then
-                    if checkCollision(player, object) then
-                        worldManagement.teleport("mountainsEast")
-                    end
-                elseif property == "portalVillage" and value == true then
-                    if checkCollision(player, object) then
-                        worldManagement.teleport("village")
-                    end
-                elseif property == "portalForrest" and value == true then
-                    if checkCollision(player, object) then
-                        worldManagement.teleport("forrest")
-                    end
-                elseif property == "portalSnow" and value == true then
-                    if checkCollision(player, object) then
-                        worldManagement.teleport("snow")
-                    end
+-- where new games and saves from removed maps start: the point object named "spawn" (on any object layer of the
+-- map, in Tiled) marks the middle of the player's feet
+local function spawnPoint()
+    for _, layer in ipairs(currentWorld.layers) do
+        if layer.type == "objectgroup" then
+            for _, object in ipairs(layer.objects) do
+                if object.name == "spawn" then
+                    return object.x - player.width / 2, object.y - player.height / 2
                 end
             end
         end
     end
+    print("[Warn  ] this map has no spawn point, starting in its middle")
+    return currentWorld.width * currentWorld.tilewidth / 2, currentWorld.height * currentWorld.tileheight / 2
 end
 
 -- load worldManagement functions
@@ -152,9 +145,6 @@ function worldManagement.teleport(loc)
     for _, layer in ipairs(_G.currentWorld.layers) do
         if layer.name == "wall" then
             currentWorld:bump_removeLayer("wall")
-        end
-        if layer.name == "portals" then
-            currentWorld:bump_removeLayer("portals")
         end
         if layer.name == "water" then
             currentWorld:bump_removeLayer("water")
@@ -180,108 +170,25 @@ function worldManagement.teleport(loc)
         enemymanager:load()
     end
     if loc == "start" then
-        if data.world == "Village" then
-            currentWorld = village
-            love.window.setTitle("Ruined | Overworld - The Village")
-            gui.mapWorld = {
-                x = 100,
-                y = 50
-            }
-        elseif data.world == "Mountains" then
-            currentWorld = mountains
-            love.window.setTitle("Ruined | Overworld - Mountains")
-            gui.mapWorld = {
-                x = 100,
-                y = 0
-            }
-        elseif data.world == "Forrest" then
-            currentWorld = forrest
-            love.window.setTitle("Ruined | Overworld - Forrest")
-            gui.mapWorld = {
-                x = 0,
-                y = 0
-            }
-        elseif data.world == "Snow" then
-            currentWorld = snow
-            love.window.setTitle("Ruined | Overworld - Snowy Mountains")
-            gui.mapWorld = {
-                x = 150,
-                y = 0
-            }
-        elseif data.world == "naamloos" then
-            currentWorld = naamloos
-            love.window.setTitle("Ruined | Overworld - TEST")
-            gui.mapWorld = {
-                x = 100,
-                y = 50
-            }
-        else
-            print("[Warn  ] world not found. spawning player in The Village")
-            currentWorld = village
-            gui.mapWorld = {
-                x = 0,
-                y = 0
-            }
+        -- the saved map; a new game (no map yet) or a save from a removed map starts at the spawn point
+        local name = data.world
+        local atSpawn = MAPS[name] == nil
+        if atSpawn then
+            if name ~= nil then
+                print("[Warn  ] the map \"" .. tostring(name) .. "\" no longer exists, starting at the spawn point")
+            end
+            name = START_MAP
         end
-        player.x, player.y = world:move(player, data.x, data.y)
-        worldManagement.thisWorld = data.world
-    end
-    if loc == "mountains" then
-        currentWorld = mountains
-        player.x, player.y = world:move(player, player.x, 795)
-        worldManagement.thisWorld = "Mountains"
-        love.window.setTitle("Ruined | Overworld - Mountains")
-        gui.mapWorld = {
-            x = 100,
-            y = 0
-        }
-    elseif loc == "mountainsWest" then
-        currentWorld = mountains
-        player.x, player.y = world:move(player, 2, player.y)
-        worldManagement.thisWorld = "Mountains"
-        love.window.setTitle("Ruined | Overworld - Mountains")
-        gui.mapWorld = {
-            x = 100,
-            y = 0
-        }
-    elseif loc == "mountainsEast" then
-        currentWorld = mountains
-        player.x, player.y = world:move(player, currentWorld.width * currentWorld.tilewidth - 14, player.y)
-        worldManagement.thisWorld = "Mountains"
-        love.window.setTitle("Ruined | Overworld - Mountains")
-        gui.mapWorld = {
-            x = 100,
-            y = 0
-        }
-    elseif loc == "village" then
-        currentWorld = village
-        player.x, player.y = world:move(player, player.x, 3)
-        worldManagement.thisWorld = "Village"
-        love.window.setTitle("Ruined | Overworld - The Village")
-        gui.mapWorld = {
-            x = 100,
-            y = 50
-        }
-    elseif loc == "forrest" then
+        currentWorld = worldManagement.maps[name]
+        love.window.setTitle(MAPS[name].title)
+        gui.mapWorld = { x = MAPS[name].minimap.x, y = MAPS[name].minimap.y }
+        local x, y = data.x, data.y
+        if atSpawn then
+            x, y = spawnPoint()
+        end
+        player.x, player.y = world:move(player, x, y)
+        worldManagement.thisWorld = name
         playerCircleRadius = 10
-        currentWorld = forrest
-        player.x, player.y = world:move(player, currentWorld.width * currentWorld.tilewidth - 13, player.y)
-        worldManagement.thisWorld = "Forrest"
-        love.window.setTitle("Ruined | Overworld - Forrest")
-        gui.mapWorld = {
-            x = 0,
-            y = 0
-        }
-    elseif loc == "snow" then
-        playerCircleRadius = 10
-        currentWorld = snow
-        player.x, player.y = world:move(player, 2, player.y)
-        worldManagement.thisWorld = "Snow"
-        love.window.setTitle("Ruined | Overworld - Snowy Mountains")
-        gui.mapWorld = {
-            x = 150,
-            y = 0
-        }
     end
     currentWorld:bump_init(world)
     water.load(currentWorld)
@@ -401,7 +308,7 @@ end
 function worldManagement.update(dt)
     currentWorld:update(dt)
     water.update(dt)
-    if worldManagement.thisWorld == "Forrest" then
+    if isDark() then
         inDarkness(dt)
     end
     local ground = playerWalkingOn()
@@ -409,14 +316,9 @@ function worldManagement.update(dt)
     if ground == "stairs" then
         player.speedMultiplier = 5
     elseif ground == "water" then
-        if worldManagement.thisWorld == "Snow" then
-            player.isSwimming = false
-        else
-            player.isSwimming = true
-        end
+        player.isSwimming = true
         player.speedMultiplier = 6,666666666666667
     end
-    checkPortals()
     checkNpc(dt)
 end
 
@@ -446,7 +348,7 @@ function worldManagement:draw2dLayer()
 end
 
 function worldManagement:drawDarkness()
-    if worldManagement.thisWorld == "Forrest" then
+    if isDark() then
         love.graphics.setShader(shader.light)
         love.graphics.setColor(0, 0, 0)
         love.graphics.rectangle("fill", 0, 0, currentWorld.width * currentWorld.tilewidth, currentWorld.height * currentWorld.tileheight)

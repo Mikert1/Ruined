@@ -108,68 +108,75 @@ local function loadTrees()
     table.sort(objectsManager.trees, function(a, b) return a.baseY < b.baseY end)
 end
 
-function loadObjectsForWorld(world)
-    objectsManager.objects = {}
-    loadTrees()
-    if world == "Snow" then
-        objectsManager.objects.tent = {
-            type = "static",
-            x = 167,
-            y = 286,
-            width = 46,
-            height = 61,
-            image = love.graphics.newImage("assets/textures/world/structures/tent/a.png"),
-            imageBackground = love.graphics.newImage("assets/textures/world/structures/tent/b.png")
-        }
-    elseif world == "Mountains" then
-        objectsManager.objects.cryonium = {
-            type = "animation",
-            x = 30,
-            y = 100,
-            width = 15,
-            height = 20,
-            image = {},
-            animation = {
-                frame = 1,
-                timer = 0,
-                count = 2,
-                order = {
-                    {
-                        frameNumber = 1,
-                        timeOnFrame = 0.2
-                    },
-                    {
-                        frameNumber = 2,
-                        timeOnFrame = 0.3
-                    },
-                    {
-                        frameNumber = 1,
-                        timeOnFrame = 0.1
-                    },
-                    {
-                        frameNumber = 2,
-                        timeOnFrame = 0.4
-                    },
-                    {
-                        frameNumber = 1,
-                        timeOnFrame = 0.1
-                    },
-                    {
-                        frameNumber = 2,
-                        timeOnFrame = 0.7
-                    },
-                    {
-                        frameNumber = 1,
-                        timeOnFrame = 0.1
-                    },
-                    {
-                        frameNumber = 2,
-                        timeOnFrame = 0.2
-                    }
+-- Objects that stood on the old maps (removed on 2026-12-11), kept for later: the tent on the snow map at (167, 286)
+-- and the cryonium on the mountains at (30, 100). To put one on a map, add it in loadObjectsForWorld, e.g.
+-- objectsManager.objects.tent = tent(x, y). Keep the key "cryonium": an animation loads its frames from
+-- structures/<key>/a1.png, a2.png, ...
+local function tent(x, y)
+    return {
+        type = "static",
+        x = x,
+        y = y,
+        width = 46,
+        height = 61,
+        image = love.graphics.newImage("assets/textures/world/structures/tent/a.png"),
+        imageBackground = love.graphics.newImage("assets/textures/world/structures/tent/b.png")
+    }
+end
+
+local function cryonium(x, y)
+    return {
+        type = "animation",
+        x = x,
+        y = y,
+        width = 15,
+        height = 20,
+        image = {},
+        animation = {
+            frame = 1,
+            timer = 0,
+            count = 2,
+            order = {
+                {
+                    frameNumber = 1,
+                    timeOnFrame = 0.2
+                },
+                {
+                    frameNumber = 2,
+                    timeOnFrame = 0.3
+                },
+                {
+                    frameNumber = 1,
+                    timeOnFrame = 0.1
+                },
+                {
+                    frameNumber = 2,
+                    timeOnFrame = 0.4
+                },
+                {
+                    frameNumber = 1,
+                    timeOnFrame = 0.1
+                },
+                {
+                    frameNumber = 2,
+                    timeOnFrame = 0.7
+                },
+                {
+                    frameNumber = 1,
+                    timeOnFrame = 0.1
+                },
+                {
+                    frameNumber = 2,
+                    timeOnFrame = 0.2
                 }
             }
         }
-    end
+    }
+end
+
+function loadObjectsForWorld(world)
+    objectsManager.objects = {}
+    loadTrees()
     local saveX, saveY = 0, 0
     for _, layer in ipairs(_G.currentWorld.layers) do
         if layer.name == "wall" then

@@ -65,7 +65,7 @@ end
 
 -- The camera follows the player smoothly, so it almost never sits on a whole screen pixel. Drawn like that, a
 -- tile edge can fall exactly in the middle of a screen pixel, and that pixel then shows the neighbouring tile in
--- the tileset image: black stripes along tiles whose neighbour in world.png is empty. So while the world is
+-- the tileset image: black stripes along tiles whose neighbour in the tileset image (ground.png) is empty. So while the world is
 -- drawn, the camera moves to the nearest position where the map's pixels start on whole screen pixels, and
 -- afterwards it goes back, so the smooth following isn't affected.
 function playerCamera.attach()

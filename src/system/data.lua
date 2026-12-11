@@ -106,9 +106,8 @@ function file.load()
                 error("Oops! The save file (savegame1.json) failed to decode, this means the file was (probably) corrupted.")
             end
         else
+            -- a new game: no map and position yet, so it starts at the spawn point (worldManagement.teleport)
             data = {
-                x = 233,
-                y = 157,
                 seconds = 0,
                 minutes = 0,
                 hours = 0,
@@ -118,7 +117,6 @@ function file.load()
                 },
                 isUp = false,
                 isLeft = true,
-                world = "Village",
                 hearts = 8,
                 storyTold = {
                     john1 = false
@@ -142,9 +140,8 @@ function file.load()
                 error("Oops! The save file (savegame2.json) failed to decode, this means the file was (probably) corrupted.")
             end
         else
+            -- a new game: no map and position yet, so it starts at the spawn point (worldManagement.teleport)
             data = {
-                x = 233,
-                y = 157,
                 seconds = 0,
                 minutes = 0,
                 hours = 0,
@@ -154,7 +151,6 @@ function file.load()
                 },
                 isUp = false,
                 isLeft = true,
-                world = "Village",
                 hearts = 8,
                 storyTold = {
                     john1 = false
@@ -178,9 +174,8 @@ function file.load()
                 error("Oops! The save file (savegame3.json) failed to decode, this means the file was (probably) corrupted.")
             end
         else
+            -- a new game: no map and position yet, so it starts at the spawn point (worldManagement.teleport)
             data = {
-                x = 233,
-                y = 157,
                 seconds = 0,
                 minutes = 0,
                 hours = 0,
@@ -190,7 +185,6 @@ function file.load()
                 },
                 isUp = false,
                 isLeft = true,
-                world = "Village",
                 hearts = 8,
                 storyTold = {
                     john1 = false
@@ -200,9 +194,6 @@ function file.load()
                     gambler = 0
                 }
             }
-            if game.chapter == 2 then
-                data.world = "naamloos"
-            end
             game.state = 2.3
             scene.welcome()
         end
