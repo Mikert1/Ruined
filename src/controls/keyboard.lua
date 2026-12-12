@@ -13,6 +13,7 @@ local controls = require("src/controls/controls")
 local button = require("src/gui/button")
 local worldManagement = require("src/gameplay/worldmanager") -- if player is dead
 local rain = require("src/gameplay/rain")
+local objectsManager = require("src/gameplay/objects")
 
 function love.keypressed(key)
     game.controlType = 0
@@ -97,6 +98,11 @@ function love.keypressed(key)
         end
         if key == "k" then
             minigame.addCardToHand(minigame.hand.player)
+        end
+        if key == "t" and game.freeze == false then -- dev: throw the nearest rock with the stone's power (rockthrow.lua)
+            if not objectsManager.throwNearestRock() then
+                print("[Info  ] no rock to throw nearby")
+            end
         end
         if story.npc.interaction == true then
             if key == "right" or key == controls.keys.interact then

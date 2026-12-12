@@ -4,6 +4,7 @@ objectsManager.trees = {}
 
 local worldManagement = require("src/gameplay/worldmanager")
 local file = require("src/system/data")
+local rockthrow = require("src/gameplay/rockthrow")
 
 -- Save stone: savestone.png is one row of 34x46 frames. Frame 1 is the plain stone. Once it is
 -- activated, the next SAVESTONE_LIGHT_FRAMES frames light its runes up one by one, and the frames
@@ -95,7 +96,7 @@ local function loadTrees()
                             table.insert(bottomline, tonumber(v))
                         end
                     end
-                    table.insert(objectsManager.trees, {
+                    local entry = {
                         image = _G.currentWorld.tilesets[tile.tileset].image,
                         quad = tile.quad,
                         x = object.x,
@@ -107,7 +108,23 @@ local function loadTrees()
                         smoke = smoke,
                         skyline = skyline,
                         bottomline = bottomline
-                    })
+                    }
+                    -- a rock (the rocks tileset) can be thrown (rockthrow.lua): its kind is its box's name, and its
+                    -- shadow's ellipse (cx, cy, rx, ry in the tile) lets it draw the shadow shrinking under it
+                    if box and _G.currentWorld.tilesets[tile.tileset].name == "rocks" then
+                        entry.rock = box.name
+                        entry.tile = tile.id
+                        entry.layer = layer
+                        entry.box = { x = box.x, y = box.y, w = box.width, h = box.height }
+                        if props.shadow then
+                            local e = {}
+                            for v in string.gmatch(string.match(props.shadow, "[^;]+"), "[%d%.]+") do
+                                table.insert(e, tonumber(v))
+                            end
+                            entry.shadow = e
+                        end
+                    end
+                    table.insert(objectsManager.trees, entry)
                 end
             end
         end
@@ -220,8 +237,54 @@ local function cryonium(x, y)
     }
 end
 
+-- a thrown rock that came to rest is a normal rock again, sorted in with the others
+rockthrow.onRest = function(entry)
+    local at = #objectsManager.trees + 1
+    for i, tree in ipairs(objectsManager.trees) do
+        if tree.baseY > entry.baseY then
+            at = i
+            break
+        end
+    end
+    table.insert(objectsManager.trees, at, entry)
+end
+
+-- dev key (T): the nearest rock the stone's power can throw (not the rubble heaps) within rockthrow.RANGE of the
+-- player's feet is lifted and blasted away from him (see rockthrow.lua). False if there is none.
+function objectsManager.throwNearestRock()
+    local fx, fy = player.x + 6, player.y + 1
+    local best, bestD
+    for i, tree in ipairs(objectsManager.trees) do
+        if tree.rock and rockthrow.canThrow(tree.rock) then
+            local cx, cy = tree.x + tree.box.x + tree.box.w / 2, tree.y + tree.box.y + tree.box.h / 2
+            local d = (cx - fx) ^ 2 + (cy - fy) ^ 2
+            if not bestD or d < bestD then
+                best, bestD = i, d
+            end
+        end
+    end
+    if not best or bestD > rockthrow.RANGE ^ 2 then
+        return false
+    end
+    local entry = table.remove(objectsManager.trees, best)
+    -- its collider: the STI bump plugin made one per collidable box of the tile (the rock has one, its footprint)
+    if not entry.item then
+        local x, y = entry.x + entry.box.x, entry.y + entry.box.y
+        for _, item in ipairs(_G.currentWorld.bump_collidables or {}) do
+            if item.layer == entry.layer and math.abs(item.x - x) < 0.01 and math.abs(item.y - y) < 0.01
+                and item.width == entry.box.w and item.height == entry.box.h then
+                entry.item = item
+                break
+            end
+        end
+    end
+    rockthrow.start(entry)
+    return true
+end
+
 function loadObjectsForWorld(world)
     objectsManager.objects = {}
+    rockthrow.load()
     loadTrees()
     local saveX, saveY = 0, 0
     for _, layer in ipairs(_G.currentWorld.layers) do
@@ -275,6 +338,9 @@ function loadObjectsForWorld(world)
 end
 
 function objectsManager.update(dt)
+    if game.state == 0 and not game.freeze then
+        rockthrow.update(dt)
+    end
     -- fade a tree out a bit while the player stands behind it, so the player stays visible
     local px, py = player.x + 6, player.y - 6 -- middle of the player sprite
     for _, tree in ipairs(objectsManager.trees) do
@@ -405,6 +471,9 @@ function objectsManager.subDraw(drawLayer)
 end
 
 function objectsManager.draw(drawLayer)
+    if drawLayer == 1 then
+        rockthrow.drawGround() -- what thrown rocks left on the ground, their shadows, the rings of power
+    end
     objectsManager.subDraw(drawLayer)
     for k, v in pairs(objectsManager.objects) do
         local objectY = v.y + v.height / 2
@@ -441,13 +510,34 @@ function objectsManager.draw(drawLayer)
         x1, y1 = playerCamera.cam:worldCoords(w, h)
         x0, y0, x1, y1 = x0 - 16, y0 - 16, x1 + 16, y1 + 16
     end
+    -- rocks being thrown are sorted in by their foot on the ground, like everything else here
+    local flying = rockthrow.sorted()
+    local f = 1
+    local function inLayer(baseY)
+        return (drawLayer == 1 and baseY <= player.y) or (drawLayer == 2 and baseY > player.y)
+    end
     for _, tree in ipairs(objectsManager.trees) do
-        if (drawLayer == 1 and tree.baseY <= player.y) or (drawLayer == 2 and tree.baseY > player.y) then
+        while flying[f] and flying[f].entry.baseY < tree.baseY do
+            if inLayer(flying[f].entry.baseY) then
+                rockthrow.drawRock(flying[f])
+            end
+            f = f + 1
+        end
+        if inLayer(tree.baseY) then
             if tree.x < x1 and tree.x + tree.width > x0 and tree.y < y1 and tree.y + tree.height > y0 then
                 love.graphics.setColor(1, 1, 1, tree.alpha)
                 love.graphics.draw(tree.image, tree.quad, tree.x, tree.y)
             end
         end
+    end
+    for i = f, #flying do
+        if inLayer(flying[i].entry.baseY) then
+            rockthrow.drawRock(flying[i])
+        end
+    end
+    love.graphics.setColor(1, 1, 1, 1)
+    if drawLayer == 2 then
+        rockthrow.drawAir() -- dust, chips, spray and the power's motes, over everything
     end
     -- chimney smoke is high up in the air: always on top
     if drawLayer == 2 then
