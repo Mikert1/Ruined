@@ -8215,6 +8215,406 @@ return {
           }
         }
       }
+    },
+    {
+      name = "rocks",
+      firstgid = 287,
+      class = "",
+      tilewidth = 48,
+      tileheight = 48,
+      spacing = 0,
+      margin = 0,
+      columns = 10,
+      image = "../textures/world/rocks.png",
+      imagewidth = 480,
+      imageheight = 48,
+      objectalignment = "unspecified",
+      tilerendersize = "tile",
+      fillmode = "stretch",
+      tileoffset = {
+        x = 0,
+        y = 0
+      },
+      grid = {
+        orientation = "orthogonal",
+        width = 48,
+        height = 48
+      },
+      properties = {},
+      wangsets = {},
+      tilecount = 10,
+      tiles = {
+        {
+          id = 0,
+          properties = {
+            ["skyline"] = "999,999,999,43,34,30,26,25,24,24,23,22,22,21,22,22,24,26,28,31,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "boulder",
+                type = "",
+                shape = "rectangle",
+                x = 10,
+                y = 34,
+                width = 29,
+                height = 10,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 1,
+          properties = {
+            ["skyline"] = "999,999,999,44,31,27,26,25,24,23,23,22,22,23,24,25,26,27,28,31,43,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "boulder",
+                type = "",
+                shape = "rectangle",
+                x = 10,
+                y = 34,
+                width = 28,
+                height = 10,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 2,
+          properties = {
+            ["skyline"] = "999,999,999,999,999,29,25,23,20,19,19,19,20,20,21,22,23,26,31,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "boulder",
+                type = "",
+                shape = "rectangle",
+                x = 12,
+                y = 33,
+                width = 24,
+                height = 11,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 3,
+          properties = {
+            ["skyline"] = "999,999,999,999,999,999,999,35,33,32,30,30,30,30,31,33,36,44,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "rock_m",
+                type = "",
+                shape = "rectangle",
+                x = 16,
+                y = 38,
+                width = 16,
+                height = 6,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 4,
+          properties = {
+            ["skyline"] = "999,999,999,999,999,999,999,44,36,32,31,31,31,31,32,34,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "rock_m",
+                type = "",
+                shape = "rectangle",
+                x = 18,
+                y = 38,
+                width = 12,
+                height = 6,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 5,
+          properties = {
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,37,36,36,36,999,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "rock_s",
+                type = "",
+                shape = "rectangle",
+                x = 21,
+                y = 41,
+                width = 6,
+                height = 3,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 6,
+          properties = {
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,999,37,37,37,37,38,44,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "rock_s",
+                type = "",
+                shape = "rectangle",
+                x = 21,
+                y = 41,
+                width = 7,
+                height = 3,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 7,
+          properties = {
+            ["skyline"] = "999,999,999,999,999,999,999,999,999,44,38,37,37,37,44,999,999,999,999,999,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "rock_s",
+                type = "",
+                shape = "rectangle",
+                x = 21,
+                y = 41,
+                width = 6,
+                height = 3,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 8,
+          properties = {
+            ["skyline"] = "999,999,999,46,39,38,39,40,36,35,35,34,33,33,37,36,36,36,43,45,42,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "rubble",
+                type = "",
+                shape = "rectangle",
+                x = 10,
+                y = 35,
+                width = 25,
+                height = 10,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        },
+        {
+          id = 9,
+          properties = {
+            ["skyline"] = "999,999,999,999,44,39,39,38,34,33,34,34,34,33,32,33,39,38,38,45,999,999,999,999"
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "rubble",
+                type = "",
+                shape = "rectangle",
+                x = 12,
+                y = 36,
+                width = 25,
+                height = 9,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   layers = {
@@ -21576,7 +21976,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 295,
           visible = true,
           properties = {}
         },
@@ -21590,7 +21990,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 296,
           visible = true,
           properties = {}
         },
@@ -21604,7 +22004,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 293,
           visible = true,
           properties = {}
         },
@@ -21618,7 +22018,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 291,
           visible = true,
           properties = {}
         },
@@ -21632,7 +22032,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 292,
           visible = true,
           properties = {}
         },
@@ -21646,7 +22046,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 295,
           visible = true,
           properties = {}
         },
@@ -21660,7 +22060,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 290,
           visible = true,
           properties = {}
         },
@@ -21856,7 +22256,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 294,
           visible = true,
           properties = {}
         },
@@ -21870,7 +22270,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 296,
           visible = true,
           properties = {}
         },
@@ -21884,7 +22284,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 172,
+          gid = 287,
           visible = true,
           properties = {}
         },
@@ -21898,7 +22298,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 291,
           visible = true,
           properties = {}
         },
@@ -21912,7 +22312,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 296,
           visible = true,
           properties = {}
         },
@@ -21926,7 +22326,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 292,
           visible = true,
           properties = {}
         },
@@ -21940,7 +22340,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 172,
+          gid = 288,
           visible = true,
           properties = {}
         },
@@ -21954,7 +22354,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 291,
           visible = true,
           properties = {}
         },
@@ -21968,7 +22368,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 296,
           visible = true,
           properties = {}
         },
@@ -21982,7 +22382,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 292,
           visible = true,
           properties = {}
         },
@@ -21996,7 +22396,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 295,
           visible = true,
           properties = {}
         },
@@ -22010,7 +22410,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 290,
           visible = true,
           properties = {}
         },
@@ -22024,7 +22424,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 291,
           visible = true,
           properties = {}
         },
@@ -22038,7 +22438,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 172,
+          gid = 289,
           visible = true,
           properties = {}
         },
@@ -22052,7 +22452,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 295,
           visible = true,
           properties = {}
         },
@@ -22066,7 +22466,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 292,
           visible = true,
           properties = {}
         },
@@ -22080,7 +22480,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 172,
+          gid = 287,
           visible = true,
           properties = {}
         },
@@ -22094,7 +22494,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 291,
           visible = true,
           properties = {}
         },
@@ -22108,7 +22508,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 296,
           visible = true,
           properties = {}
         },
@@ -22122,7 +22522,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 294,
           visible = true,
           properties = {}
         },
@@ -22136,7 +22536,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 290,
           visible = true,
           properties = {}
         },
@@ -22150,7 +22550,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 296,
           visible = true,
           properties = {}
         },
@@ -22164,7 +22564,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 293,
           visible = true,
           properties = {}
         },
@@ -22192,7 +22592,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 172,
+          gid = 289,
           visible = true,
           properties = {}
         },
@@ -22206,7 +22606,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 291,
           visible = true,
           properties = {}
         },
@@ -22220,7 +22620,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 293,
           visible = true,
           properties = {}
         },
@@ -22374,7 +22774,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 172,
+          gid = 288,
           visible = true,
           properties = {}
         },
@@ -22388,7 +22788,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 172,
+          gid = 288,
           visible = true,
           properties = {}
         },
@@ -22402,7 +22802,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 292,
           visible = true,
           properties = {}
         },
@@ -22416,7 +22816,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 172,
+          gid = 287,
           visible = true,
           properties = {}
         },
@@ -22430,7 +22830,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 290,
           visible = true,
           properties = {}
         },
@@ -22444,7 +22844,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 172,
+          gid = 289,
           visible = true,
           properties = {}
         },
@@ -22458,7 +22858,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 170,
+          gid = 292,
           visible = true,
           properties = {}
         },
@@ -22472,7 +22872,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 173,
+          gid = 295,
           visible = true,
           properties = {}
         },
@@ -22486,7 +22886,7 @@ return {
           width = 48,
           height = 48,
           rotation = 0,
-          gid = 171,
+          gid = 291,
           visible = true,
           properties = {}
         },
