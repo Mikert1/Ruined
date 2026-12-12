@@ -1,6 +1,7 @@
 local keys = {}
 keys.tab = false
 keys.f4 = 0
+keys.f5 = false -- place names on the map (worldManagement:drawLabels)
 local gui = require("src/gui/gui")
 local story = require("src/gameplay/story")
 local title = require("src/gui/title") -- remove after easter egg remove
@@ -168,6 +169,9 @@ function love.keypressed(key)
                 end
             end
         end
+    end
+    if key == "f5" then -- place names on or off
+        keys.f5 = not keys.f5
     end
     if key == "f6" and game.state == 0 then -- focus on or off
         if player.focus == true or player.focusAnim == true then

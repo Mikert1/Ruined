@@ -21,12 +21,17 @@ function worldManagement.loadAssets()
 end
 
 -- The maps, by the name saves use (data.world): the file, the window title and where the map sits on the
--- minimap. The old maps (village, mountains, forrest, snow) were removed on 2026-12-11.
+-- minimap. The old maps (village, mountains, forrest, snow) were removed on 2026-12-11. prototype is the map of the
+-- prototype story (Kane's village, the hills, the master's place); until 2026-12-12 it was called naamloos.
 local MAPS = {
-    naamloos = { file = "assets/maps/naamloos.lua", title = "Ruined | Overworld - TEST", minimap = { x = 100, y = 50 } },
+    prototype = { file = "assets/maps/prototype.lua", title = "Ruined | Prototype", minimap = { x = 100, y = 50 } },
+}
+-- maps that were renamed, by their old name: a save made there loads on the new name at its own place
+local RENAMED = {
+    naamloos = "prototype",
 }
 -- new games, and saves from maps that no longer exist, start on this map at its spawn point
-local START_MAP = "naamloos"
+local START_MAP = "prototype"
 
 -- load variables
 local playerCircleRadius
@@ -140,44 +145,35 @@ local function spawnPoint()
     return currentWorld.width * currentWorld.tilewidth / 2, currentWorld.height * currentWorld.tileheight / 2
 end
 
+-- the map's layout number (the int property "layout" in Tiled). Saves remember it: a save made on another layout
+-- starts at the spawn point, so a rebuilt map never puts the player inside a house or in the river.
+function worldManagement.layout(map)
+    map = map or currentWorld
+    return map.properties and map.properties.layout
+end
+
 -- load worldManagement functions
 function worldManagement.teleport(loc)
-    for _, layer in ipairs(_G.currentWorld.layers) do
-        if layer.name == "wall" then
-            currentWorld:bump_removeLayer("wall")
-        end
-        if layer.name == "water" then
-            currentWorld:bump_removeLayer("water")
-        end
-        if layer.name == "npc" then
-            currentWorld:bump_removeLayer("npc")
-        end
-        if layer.name == "stairs" then
-            currentWorld:bump_removeLayer("stairs")
-        end
-        if layer.name == "objective1wall" then
-            currentWorld:bump_removeLayer("objective1wall")
-        end
-        if layer.name == "trees" then
-            currentWorld:bump_removeLayer("trees")
-        end
-        if layer.name == "buildings" then
-            currentWorld:bump_removeLayer("buildings")
-        end
-        if cliffs.isCliffLayer(layer.name) then
+    -- the colliders of every layer of the map we leave (bump_init adds the next map's)
+    if currentWorld.bump_collidables then
+        for _, layer in ipairs(_G.currentWorld.layers) do
             currentWorld:bump_removeLayer(layer.name)
         end
-        enemymanager:load()
     end
+    enemymanager:load()
     if loc == "start" then
-        -- the saved map; a new game (no map yet) or a save from a removed map starts at the spawn point
-        local name = data.world
+        -- the saved map; a new game (no map yet), a save from a removed map or from an older layout of the map starts
+        -- at the spawn point
+        local name = RENAMED[data.world] or data.world
         local atSpawn = MAPS[name] == nil
         if atSpawn then
             if name ~= nil then
                 print("[Warn  ] the map \"" .. tostring(name) .. "\" no longer exists, starting at the spawn point")
             end
             name = START_MAP
+        elseif data.layout ~= worldManagement.layout(worldManagement.maps[name]) then
+            print("[Info  ] the map \"" .. name .. "\" was rebuilt since this save, starting at the spawn point")
+            atSpawn = true
         end
         currentWorld = worldManagement.maps[name]
         love.window.setTitle(MAPS[name].title)
@@ -340,7 +336,34 @@ function worldManagement:draw()
     love.graphics.setColor(1, 1, 1)
     cliffs.draw() -- the cliff levels, interleaved per row (see cliffs.lua)
     rain.drawGround() -- rings where the rain falls on the lakes
+    -- things lying flat on the ground or the water (the bridge): under everything that stands
+    if currentWorld.layers["flat"] then
+        currentWorld:drawLayer(currentWorld.layers["flat"])
+    end
     objectsManager.draw(1)
+end
+
+-- place names (F5): the point objects of the "labels" layer, named after the place. Drawn on the screen after the
+-- camera is detached, so they stay sharp and readable at any zoom.
+function worldManagement:drawLabels()
+    local layer = currentWorld.layers["labels"]
+    if not keys.f5 or not layer or not layer.objects then
+        return
+    end
+    local w, h = love.graphics.getWidth(), love.graphics.getHeight()
+    for _, object in ipairs(layer.objects) do
+        local x, y = playerCamera.cam:cameraCoords(object.x, object.y)
+        local text = object.name or ""
+        local tw, th = font:getWidth(text), font:getHeight()
+        if x > -tw and x < w + tw and y > -th and y < h + th then
+            x, y = math.floor(x - tw / 2), math.floor(y - th / 2)
+            love.graphics.setColor(0.08, 0.08, 0.1, 0.75)
+            love.graphics.rectangle("fill", x - 4, y - 2, tw + 8, th + 4)
+            love.graphics.setColor(1, 0.94, 0.78)
+            love.graphics.print(text, x, y)
+        end
+    end
+    love.graphics.setColor(1, 1, 1)
 end
 
 function worldManagement:draw2dLayer()

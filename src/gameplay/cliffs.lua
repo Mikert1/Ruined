@@ -1,4 +1,5 @@
--- Cliffs: the tall 16x32 tiles on the tile layers "cliffs", "cliffs2", "cliffs3" (one layer per height level).
+-- Cliffs: the tall 16x32 tiles on the tile layers "cliffs", "cliffs2", "cliffs3", ... (one layer per height level;
+-- the sketch map has four, up to "cliffs4").
 -- A cliff tile hangs from its cell like every tall tile in Tiled: its bottom is the bottom of the cell and its
 -- top half reaches into the cell above. A level's face can stand right behind a lower level's face, so the
 -- layers are drawn interleaved per row (row 1 of every level, then row 2, ...): a lower face in front then

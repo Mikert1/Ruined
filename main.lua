@@ -193,6 +193,7 @@ function love.draw()
             worldManagement:drawDarkness()
             rain.draw() -- the rain's light, splashes and drops, over the whole world
         playerCamera.detach()
+            worldManagement:drawLabels() -- place names (F5)
             -- the HUD is plain grey in focus mode (gui.lua keeps the focus health bar in colour)
             if player.focus == true then
                 love.graphics.setShader(shader.focus)

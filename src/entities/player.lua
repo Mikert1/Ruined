@@ -186,6 +186,16 @@ function player.update(dt)
     end
 end
 
+-- walk towards (x, y) through the bump world, but never off the map: the goal is kept inside its edges
+-- (the feet box stays on the map, and his head too: he is about 30 px tall)
+local function moveWithinMap(x, y)
+    local mapW = currentWorld.width * currentWorld.tilewidth
+    local mapH = currentWorld.height * currentWorld.tileheight
+    x = math.max(0, math.min(mapW - player.width, x))
+    y = math.max(30, math.min(mapH - player.height, y))
+    player.x, player.y = world:move(player, x, y)
+end
+
 function player.movement(dt)
     if player.speedMultiplier > 10 then
         player.speedMultiplier = 10
@@ -272,7 +282,7 @@ function player.movement(dt)
                 --player.focus = false
                 -- only hot water dammage
             end
-            player.x, player.y = world:move(player, player.x + dx, player.y + dy)
+            moveWithinMap(player.x + dx, player.y + dy)
         end
     else
         if player.noMove == false then
@@ -290,7 +300,7 @@ function player.movement(dt)
                 dy = player.speed * dt * (controller.joysticks:getGamepadAxis("lefty") * 0.8)
                 player.isMoving = true
             end
-            player.x, player.y = world:move(player, player.x + dx, player.y + dy)
+            moveWithinMap(player.x + dx, player.y + dy)
         end
     end
     -- face the way we move (8 directions), then stand, walk or swim that way

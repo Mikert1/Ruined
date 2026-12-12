@@ -3,7 +3,7 @@ local worldManagement
 local story = {}
 story.npc = {}
 -- John stood on the snow map and the gambler on the mountains, which were removed on 2026-12-11. They are kept
--- for later but not placed on a map (world = nil); give them a world (a map name, e.g. "naamloos") and a
+-- for later but not placed on a map (world = nil); give them a world (a map name, e.g. "prototype") and a
 -- position on it to bring them back.
 story.npcs = {
     john = {

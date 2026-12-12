@@ -51,6 +51,7 @@ local maskShader = love.graphics.newShader([[
     }
 ]])
 
+local dry = {}     -- rectangles over the water that you walk on (bridges), see water.load
 local cells = {}   -- every water cell: {x, y, row}
 local corners = {} -- corners[cx][cy] = {TL, TR, BR, BL}, true where the corner is water
 local shapes = {}  -- shapes[cx][cy] = the cell's shape, e.g. "GGWW"
@@ -91,7 +92,16 @@ local function variant(cx, cy, count)
 end
 
 function water.load(map)
-    cells, corners, shapes, batchFrame = {}, {}, {}, -1
+    cells, corners, shapes, batchFrame, dry = {}, {}, {}, -1, {}
+    -- tile objects on the "flat" layer whose tile has the property dry (the bridge) are no water to swim in
+    local flat = map.layers["flat"]
+    for _, object in ipairs(flat and flat.objects or {}) do
+        local tile = object.gid and map.tiles[object.gid]
+        if tile and tile.properties and tile.properties.dry then
+            -- tile objects hang from their bottom-left corner
+            table.insert(dry, { x = object.x, y = object.y - tile.height, width = tile.width, height = tile.height })
+        end
+    end
     local layer = map.layers["ground"]
     if not layer or layer.type ~= "tilelayer" then
         return
@@ -180,6 +190,11 @@ function water.isWater(px, py)
     local c = corners[cx] and corners[cx][cy]
     if not c then
         return false
+    end
+    for _, r in ipairs(dry) do
+        if px >= r.x and px < r.x + r.width and py >= r.y and py < r.y + r.height then
+            return false
+        end
     end
     local lx, ly = px - cx * T, py - cy * T
     local left, top = lx < 8, ly < 8

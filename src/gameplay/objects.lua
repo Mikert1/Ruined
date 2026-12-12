@@ -30,10 +30,17 @@ local function savestoneGlow(v)
     return math.min(1, v.glowTime / (SAVESTONE_LIGHT_FRAMES * SAVESTONE_LIGHT_TIME))
 end
 
--- Trees and buildings are tile objects on the "trees" and "buildings" object layers in Tiled
--- (tilesets trees.png, house.png). Their collision (trunk, walls) comes from each tile's collision
--- box in the tileset, which the STI bump plugin adds automatically. Here we only collect what to draw.
-local SORTED_LAYERS = { "trees", "buildings" }
+-- Trees, buildings and props are tile objects on the "trees", "buildings" and "props" object layers in
+-- Tiled. Their collision (trunk, walls) comes from each tile's collision boxes with collidable = true,
+-- which the STI bump plugin adds automatically. Here we only collect what to draw. The first box (solid
+-- or not) is what they are sorted by: the placeholder people on "props" have a box under their feet
+-- that isn't solid, so they sort like the player but don't block him.
+local SORTED_LAYERS = { "trees", "buildings", "props" }
+-- Tile layers whose tiles stand up like objects: the stone wall and the wooden fences, painted in Tiled with the
+-- Walls and Fences edge terrains.
+-- Each of their tiles is sorted with the player like a tree, by its first collision box (the bump plugin adds
+-- the boxes for collision like on any tile layer). The world doesn't draw these layers itself.
+local SORTED_TILE_LAYERS = { "stonewall", "fences" }
 
 -- Chimney smoke: a building whose tile has the properties smokeX / smokeY (pixels inside the tile)
 -- puffs from there. Each puff rises, drifts with the wind, grows through smoke.png and fades out.
@@ -94,12 +101,51 @@ local function loadTrees()
                         x = object.x,
                         y = top,
                         width = tile.width,
+                        height = tile.height,
                         baseY = baseY,
                         alpha = 1,
                         smoke = smoke,
                         skyline = skyline,
                         bottomline = bottomline
                     })
+                end
+            end
+        end
+    end
+    for _, name in ipairs(SORTED_TILE_LAYERS) do
+        local layer = _G.currentWorld.layers[name]
+        if layer and layer.type == "tilelayer" then
+            local th = _G.currentWorld.tileheight
+            for y = 1, layer.height do
+                local row = layer.data[y]
+                for x = 1, layer.width do
+                    local tile = row and row[x]
+                    if tile then
+                        local tileset = _G.currentWorld.tilesets[tile.tileset]
+                        -- tall tiles hang from the bottom of their cell, like in Tiled
+                        local left = (x - 1) * _G.currentWorld.tilewidth
+                        local top = y * th - tileset.tileheight
+                        local box = tile.objectGroup and tile.objectGroup.objects[1]
+                        local skyline
+                        if tile.properties and tile.properties.skyline then
+                            skyline = {}
+                            for v in string.gmatch(tile.properties.skyline, "%d+") do
+                                table.insert(skyline, tonumber(v))
+                            end
+                        end
+                        table.insert(objectsManager.trees, {
+                            image = tileset.image,
+                            quad = tile.quad,
+                            x = left,
+                            y = top,
+                            width = tileset.tilewidth,
+                            height = tileset.tileheight,
+                            baseY = box and top + box.y + box.height or y * th,
+                            alpha = 1,
+                            skyline = skyline,
+                            fade = false -- low enough that the player's head always shows over it
+                        })
+                    end
                 end
             end
         end
@@ -246,7 +292,7 @@ function objectsManager.update(dt)
                 and px > tree.x + 4 and px < tree.x + tree.width - 4
                 and py > tree.y + 2 and py < tree.baseY
         end
-        local target = behind and 0.5 or 1
+        local target = (behind and tree.fade ~= false) and 0.5 or 1
         tree.alpha = tree.alpha + (target - tree.alpha) * math.min(1, dt * 8)
         local smoke = tree.smoke
         if smoke and not game.freeze then
@@ -386,10 +432,21 @@ function objectsManager.draw(drawLayer)
     -- trees: behind the player when their trunk base is above or at the player's feet, in front otherwise.
     -- Feet exactly on the base line means the player walked up to the trunk or wall from the front (the
     -- collision box stops him there), so he is in front of it.
+    -- Only what is in view: the camera's view in map pixels, with a margin (objectsManager.drawAll draws
+    -- everything, for pictures of the whole map).
+    local x0, y0, x1, y1 = -math.huge, -math.huge, math.huge, math.huge
+    if not objectsManager.drawAll and playerCamera and playerCamera.cam then
+        local w, h = love.graphics.getDimensions()
+        x0, y0 = playerCamera.cam:worldCoords(0, 0)
+        x1, y1 = playerCamera.cam:worldCoords(w, h)
+        x0, y0, x1, y1 = x0 - 16, y0 - 16, x1 + 16, y1 + 16
+    end
     for _, tree in ipairs(objectsManager.trees) do
         if (drawLayer == 1 and tree.baseY <= player.y) or (drawLayer == 2 and tree.baseY > player.y) then
-            love.graphics.setColor(1, 1, 1, tree.alpha)
-            love.graphics.draw(tree.image, tree.quad, tree.x, tree.y)
+            if tree.x < x1 and tree.x + tree.width > x0 and tree.y < y1 and tree.y + tree.height > y0 then
+                love.graphics.setColor(1, 1, 1, tree.alpha)
+                love.graphics.draw(tree.image, tree.quad, tree.x, tree.y)
+            end
         end
     end
     -- chimney smoke is high up in the air: always on top

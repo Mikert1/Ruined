@@ -32,6 +32,7 @@ function file.save()
     data.isLeft = player.isLeft
     data.dir = player.dir
     data.world = worldManagement.thisWorld
+    data.layout = worldManagement.layout() -- a save from another layout of the map starts at its spawn point
     data.hearts = player.health
 
     data.item = {}
