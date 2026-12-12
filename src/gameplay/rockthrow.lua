@@ -8,17 +8,24 @@
 --         trail of afterimages and streaks
 --   then  it lands, bounces once, skids to a stop in a cloud of dust and is a normal rock again (it can be thrown
 --         again). It stops at anything solid (chips fly off) and sinks in water.
+-- Cliffs: a rock knows the level of the ground under it (cliffs.levelAt) and its height above it. It flies off the
+-- edges of the plateau it is on and falls to the ground below; a cliff only stops it from below, and only while it
+-- flies lower than the cliff's top (see solid and relevel).
 -- The rock's parts come from rocks_parts.png (rocks_build.py): per tile the stone alone (body), what stays on the
 -- ground (tufts, pebbles), the hollow it leaves (scar) and its glow mask (cracks and pits), one row each.
+-- Sound: assets/audio/rock_*.ogg (rock_sound.py), see play. Every sound comes from where it happens.
 -- Everything here is cosmetic: nothing is hurt yet. Thrown rocks go back to their places when the map is loaded again.
 local rockthrow = {}
 
+local cliffs = require("src/gameplay/cliffs")
+
 local RANGE = 160                 -- the furthest a rock can be from the player's feet (px)
 -- per kind: how high it lifts (px), how fast it leaves (px/s), how heavy it feels (dust, shake)
+-- and its sounds' pitch and loudness (a boulder deeper and louder, a small stone higher and softer)
 local KINDS = {
-    boulder = { lift = 14, speed = 640, weight = 1.0 },
-    rock_m  = { lift = 18, speed = 760, weight = 0.6 },
-    rock_s  = { lift = 22, speed = 880, weight = 0.35 },
+    boulder = { lift = 14, speed = 640, weight = 1.0, pitch = 0.86, volume = 1.0 },
+    rock_m  = { lift = 18, speed = 760, weight = 0.6, pitch = 1.0, volume = 0.8 },
+    rock_s  = { lift = 22, speed = 880, weight = 0.35, pitch = 1.2, volume = 0.62 },
 }
 local GRIP_TIME, LIFT_TIME, HOLD_TIME = 0.22, 0.55, 0.32
 local HIT_STOP = 0.06             -- the rock hangs still for a moment when it is blasted away (with the flash)
@@ -29,9 +36,13 @@ local PULL_BACK = 3               -- px it pulls back towards the player while t
 local DRAG = 2.6                  -- in the air the speed falls by e^(-DRAG t)
 local GRAVITY = 380
 local LAUNCH_UP = 40              -- px/s upwards when it leaves, so it flies a low arc
-local BOUNCE = 0.28               -- of the landing speed it bounces back up with (only the first, hard landing)
+local BOUNCE = 0.28               -- of the landing speed it bounces back up with (only on a hard landing)
 local FRICTION = 900              -- px/s^2 while it skids
 local CELL, FOOT_Y = 48, 44       -- rocks.png cells; the rock's foot row in its cell
+local STEP = 4                    -- px: it moves in steps no longer than this, so it never skips over a cliff's edge
+local HARD_LANDING = 100          -- px/s down: a landing at least this hard bounces it
+-- low walls and fences: a rock flying at least this high (px) passes over them
+local LOW_WALLS = { stonewall = 15, fences = 12 }
 
 local GLOW = { 110 / 255, 245 / 255, 1 }   -- the focus glow's cyan (the stone's power)
 local SHADOW = { 38 / 255, 37 / 255, 37 / 255, 85 / 255 }
@@ -48,7 +59,39 @@ local DIRS = {
     up = { 0, -1 }, up_left = { -0.7071, -0.7071 }, left = { -1, 0 }, down_left = { -0.7071, 0.7071 },
 }
 
-local partsImage, partsQuads, smokeImage, smokeQuads, silhouette
+-- the sounds (assets/audio/rock_<file>.ogg, mono, built by rock_sound.py): how many variants each has, and how loud
+-- it plays at most. charge must stay at pitch 1: it peaks HOLD_TIME after it starts, right at the launch. rip
+-- tears free GRIP_TIME after it starts, so it is only pitched by the square root of the kind's pitch (a boulder's
+-- break comes 0.017 s late, a small stone's 0.02 s early).
+local SOUNDS = {
+    rip = { files = { "rip" }, volume = 0.9 },        -- the grip starts: the ground strains, it tears free as it lifts
+    charge = { files = { "charge" }, volume = 0.9 },  -- the hold starts: the power gathers
+    launch = { files = { "launch" }, volume = 1.0 },  -- the blast
+    land = { files = { "land1", "land2", "land3" }, volume = 0.85 }, -- a hard landing (it bounces)
+    skid = { files = { "skid" }, volume = 0.9 },      -- a soft landing, skidding through the grass
+    stone = { files = { "stone" }, volume = 0.9 },    -- it strikes a cliff, a wall, a building, a rock
+    wood = { files = { "wood" }, volume = 0.9 },      -- it strikes a tree
+    plank = { files = { "plank" }, volume = 0.9 },    -- it strikes planks: a fence, a barrel, a crate, a cart, a stall
+    soft = { files = { "soft" }, volume = 0.9 },      -- it strikes something soft: hay, a bush, sacks
+    splash = { files = { "splash" }, volume = 0.9 },  -- it falls into water
+}
+-- What the things on the map are made of, for the sound a rock makes striking them: whole tilesets, else by the name
+-- of the collision box (the names in the tilesets). Everything else is stone (cliffs, walls, buildings, rocks).
+local TILESET_STUFF = { trees = "wood", sketch_fences = "plank", sketch_ropebridge = "plank", sketch_footbridge = "plank",
+    sketch_pier = "plank" }
+local BOX_STUFF = {
+    barrel = "plank", bench = "plank", cart = "plank", crate = "plank", crates = "plank", lumber = "plank", post = "plank",
+    stall = "plank", wood = "plank", line = "plank", trough = "plank", wheel = "plank", wheelbarrow = "plank",
+    ["flower box"] = "plank", ["porch post left"] = "plank", ["porch post right"] = "plank",
+    bush = "soft", hay = "soft", sacks = "soft", bed = "soft",
+}
+local HEAR = 420 -- px from the player where a sound is half as loud (it never goes quite silent on screen)
+-- all of them together: at 0.5 the blast is about 18 dB louder than the rain (a boom, not a fright). Turn this up or
+-- down to taste
+local VOLUME = 0.5
+
+local partsImage, partsQuads, smokeImage, smokeQuads, silhouette, sounds
+local stuff, stuffMap -- what each collision box is made of (by its properties table, which its collider shares), per map
 local rocks = {}   -- rocks being thrown (grip ... skid, sink)
 local beds = {}    -- what lifted rocks left on the ground: tufts, pebbles, the hollow
 local resting = {} -- thrown rocks lying somewhere new: their shadow is drawn here, the rest by objects.lua
@@ -72,6 +115,13 @@ function rockthrow.load()
         smokeQuads = {}
         for i = 0, smokeImage:getWidth() / 8 - 1 do
             smokeQuads[i + 1] = love.graphics.newQuad(i * 8, 0, 8, 8, smokeImage:getDimensions())
+        end
+        sounds = {}
+        for name, sound in pairs(SOUNDS) do
+            sounds[name] = {}
+            for i, file in ipairs(sound.files) do
+                sounds[name][i] = love.audio.newSource("assets/audio/rock_" .. file .. ".ogg", "static")
+            end
         end
         -- draws a sprite as one flat colour (its alpha kept): the glow outline, the afterimages, the flash
         silhouette = love.graphics.newShader([[
@@ -192,6 +242,46 @@ local function footCentre(r)
     return r.x + b.x + b.w / 2, r.y + b.y + b.h / 2
 end
 
+-- Plays a sound where (x, y) is on the map: quieter further from the player, panned to the side it is on (a mono
+-- source placed round the listener: in front of him, turned towards that side). volume 0..1 of the sound's own
+-- loudness, pitch 1 = as built (a little random each time, so no two sound quite the same).
+local function play(name, x, y, volume, pitch)
+    if not sounds or not player then
+        return
+    end
+    local list = sounds[name]
+    local source = list[love.math.random(#list)]:clone()
+    local dx, dy = x - (player.x + 6), y - player.y
+    local near = 1 / (1 + (dx * dx + dy * dy) / (HEAR * HEAR))
+    local pan = math.max(-1, math.min(1, dx / 320)) * 0.7
+    source:setRelative(true)
+    source:setPosition(pan, 0, -math.sqrt(1 - pan * pan))
+    source:setVolume(math.max(0, math.min(1, VOLUME * SOUNDS[name].volume * volume * near)))
+    if pitch ~= 1 then
+        pitch = pitch * (1 + (love.math.random() - 0.5) * 0.06)
+    end
+    source:setPitch(pitch)
+    source:play()
+end
+
+-- what a collider on the map is made of: "wood" (a tree), "plank", "soft" or "stone"
+local function stuffOf(other)
+    if stuffMap ~= currentWorld then
+        stuff, stuffMap = {}, currentWorld
+        for _, tileset in ipairs(currentWorld.tilesets) do
+            for _, tile in ipairs(tileset.tiles or {}) do
+                for _, object in ipairs(tile.objectGroup and tile.objectGroup.objects or {}) do
+                    local kind = TILESET_STUFF[tileset.name] or BOX_STUFF[object.name]
+                    if kind and object.properties then
+                        stuff[object.properties] = kind
+                    end
+                end
+            end
+        end
+    end
+    return stuff[other.properties] or "stone"
+end
+
 -- ------------------------------------------------------------------ effects
 local function dust(x, y, vx, vy, life, size)
     fx[#fx + 1] = { kind = "dust", x = x, y = y, z = rand(0, 2), vx = vx, vy = vy, rise = rand(4, 10),
@@ -252,7 +342,27 @@ function rockthrow.start(entry)
         end
     end
     local cx, cy = footCentre(r)
+    r.level = cliffs.levelAt(cx, cy)
+    -- a rock lying right on a cliff's edge, its foot a little way down the face (like the one on the hills' south
+    -- edge), is up on top: its place on the ground moves up onto the top and its height up by as much (zBase), so it
+    -- is drawn where it lay
+    r.zBase = 0
+    local edge = r.level + 1
+    if cliffs.stateAt(edge, cx, cy) == "face" and cliffs.stateAt(edge, cx, cy - cliffs.HEIGHT / 2) == "top" then
+        local d = 1
+        while cliffs.stateAt(edge, cx, cy - d) == "face" do
+            d = d + 1
+        end
+        r.level, r.y, r.z, r.zBase = edge, r.y - d, d, d
+        cy = cy - d
+        if r.item and world:hasItem(r.item) then
+            r.item.y = r.item.y - d
+            world:update(r.item, r.item.x, r.item.y)
+        end
+    end
     ring(cx, cy, entry.box.w / 2 + 1, entry.box.w / 2 + 16, 0.45, 0.45, GLOW, 0.85)
+    -- the ground strains while it trembles and it tears free as it lifts; a rock thrown before only lay on the grass
+    play("rip", cx, cy, kind.volume * (r.bed and 1 or 0.6), math.sqrt(kind.pitch))
     for side = -1, 1, 2 do
         dust(cx + side * (entry.box.w / 2), cy + 1, side * rand(6, 12), rand(-2, 2), rand(0.4, 0.6))
     end
@@ -271,7 +381,7 @@ local function startLift(r)
     for _ = 1, 3 + math.floor(3 * r.kind.weight) do
         local px, py = cx + rand(-w / 2 - 5, w / 2 + 5), cy + rand(0, 4)
         r.floaters[#r.floaters + 1] = bit(px, py, 0, 0, 0, 0, pick(PEBBLES), 99,
-            { hover = rand(3, 9), phase = rand(0, 6.28), held = true })
+            { hover = rand(3, 9), phase = rand(0, 6.28), held = true, level = r.level })
     end
 end
 
@@ -310,6 +420,7 @@ local function launch(r)
     end
     r.floaters = {}
     shake(0.3 + 0.3 * r.kind.weight)
+    play("launch", cx, cy, 0.75 + 0.25 * r.kind.volume, r.kind.pitch)
 end
 
 local function sink(r)
@@ -328,6 +439,7 @@ local function sink(r)
     end
     r.vx, r.vy = 0, 0
     shake(0.1 + 0.15 * r.kind.weight)
+    play("splash", cx, cy, r.kind.volume, r.kind.pitch)
 end
 
 -- the rock is still: it is a normal rock again where it lies
@@ -368,35 +480,123 @@ local function sunk(r)
     ring(cx + 2, cy, 1, 6, 0.5, 0.45, SPRAY[1], 0.5, 0.35)
 end
 
--- only what is solid on the map stops a rock (not the player or the enemies, it has no effect on them yet)
+-- What stops a rock: only what is solid on the map (not the player or the enemies, it has no effect on them yet). A
+-- cliff (a collision box of a tile on the layer of level N) stops it only from below: while it is on lower ground and
+-- flies lower than that cliff's top, (N - its level) * HEIGHT. So a rock on a plateau flies off all its edges, and a
+-- rock high enough flies over a lower plateau. The low walls and fences only stop what flies lower than they are high.
+-- What it already overlaps when a step starts never stops it (it fell next to a wall or dropped onto a cliff's
+-- foot), so it can't get stuck in it.
+local moving = { level = 0, z = 0, inside = {} }
+
 local function solid(item, other)
-    if type(other) == "table" and other.layer ~= nil and other.properties ~= nil then
-        return "touch"
+    if type(other) ~= "table" or other.layer == nil or other.properties == nil or moving.inside[other] then
+        return nil
     end
-    return nil
+    local name = other.layer.name
+    local level = cliffs.levelOf(name)
+    if level then
+        if moving.level >= level or moving.z >= (level - moving.level) * cliffs.HEIGHT then
+            return nil
+        end
+    elseif LOW_WALLS[name] and moving.z >= LOW_WALLS[name] then
+        return nil
+    end
+    return "touch"
 end
 
--- move the rock over the ground; the collision when it hit something (or the map's edge)
+-- a few crumbs of soil and pebbles go over the edge with a rock that slid off it (x, y on the ground below)
+local function edgeCrumbs(r, x, y, z, edgeY)
+    local w = r.entry.box.w
+    for _ = 1, 3 + math.floor(4 * r.kind.weight) do
+        bit(x + rand(-w / 2, w / 2), y + rand(-1, 1), z + rand(0, 3), r.vx * rand(0.2, 0.5) + rand(-6, 6),
+            r.vy * rand(0.2, 0.5) + rand(-3, 3), rand(0, 20), pick(rand(0, 1) < 0.6 and SOIL or PEBBLES), rand(0.9, 1.3),
+            { bounce = 0.25 })
+    end
+    dust(x, edgeY, r.vx * 0.1, r.vy * 0.05 - 4, rand(0.4, 0.6))
+end
+
+-- After a step: did the rock go over an edge of its ground, or up onto higher ground? The map draws higher ground
+-- shifted up by its height, so over a south face or a side edge, the ground right under the rock is HEIGHT further down
+-- the map one level lower: its position on the ground moves down by HEIGHT and its height above the ground goes up by
+-- as much, and it is drawn exactly where it was. Its shadow drops onto the low ground and it falls the whole drop.
+-- Over a north edge (a face we never see, which the map leaves out) only its level changes. Flying high enough over a
+-- lower plateau's face or side it goes up onto it the same way, and a rock that slid up the stairs is on the higher
+-- level once it is on the top. px, py: the middle of its footprint before the step.
+local function relevel(r, px, py)
+    local H = cliffs.HEIGHT
+    local b = r.entry.box
+    local cx, cy = footCentre(r)
+    local level, y0 = r.level, r.y
+    if level > 0 and cliffs.stateAt(level, cx, cy) ~= "top" then
+        local north = cy < py and cliffs.stateAt(level, cx, py) == "top"
+        if north then
+            r.level = math.min(level - 1, cliffs.levelAt(cx, cy))
+        else
+            local low = r.z < 3
+            repeat
+                r.level = r.level - 1
+                r.y, r.z, cy = r.y + H, r.z + H, cy + H
+            until r.level == 0 or cliffs.stateAt(r.level, cx, cy) == "top"
+            if low then
+                edgeCrumbs(r, cx, cy, r.z, py)
+            end
+        end
+        if r.phase == "skid" then
+            r.phase, r.vz = "fly", 0
+        end
+    end
+    while r.z >= H and cliffs.stateAt(r.level + 1, cx, cy - H) == "top" do
+        r.level = r.level + 1
+        r.y, r.z, cy = r.y - H, r.z - H, cy - H
+    end
+    while r.z < H and cliffs.stateAt(r.level + 1, cx, cy) == "top" do
+        r.level = r.level + 1
+    end
+    if r.y ~= y0 and r.item and world:hasItem(r.item) then
+        r.item.x, r.item.y = r.x + b.x, r.y + b.y
+        world:update(r.item, r.item.x, r.item.y)
+    end
+end
+
+-- the map items a rock's collision box overlaps now
+local function overlapping(item)
+    local set = {}
+    local x, y, w, h = world:getRect(item)
+    local items, n = world:queryRect(x, y, w, h)
+    for i = 1, n do
+        set[items[i]] = true
+    end
+    return set
+end
+
+-- move the rock over the ground, in short steps; the collision when it hit something (or the map's edge)
 local function move(r, dt)
     local b = r.entry.box
     local mapW = currentWorld.width * currentWorld.tilewidth
     local mapH = currentWorld.height * currentWorld.tileheight
-    local wx, wy = r.x + b.x + r.vx * dt, r.y + b.y + r.vy * dt
-    local gx, gy = math.max(0, math.min(mapW - b.w, wx)), math.max(0, math.min(mapH - b.h, wy))
-    local ax, ay, cols, len = gx, gy, nil, 0
-    if r.item and world:hasItem(r.item) then
-        ax, ay, cols, len = world:move(r.item, gx, gy, solid)
-        r.item.x, r.item.y = ax, ay
-    end
-    r.x, r.y = ax - b.x, ay - b.y
-    r.entry.baseY = r.y + b.y + b.h
-    if len > 0 then
-        return cols[1]
-    end
-    if gx ~= wx or gy ~= wy then
-        local nx = gx == wx and 0 or (wx < gx and 1 or -1)
-        local ny = gy == wy and 0 or (wy < gy and 1 or -1)
-        return { normal = { x = nx, y = ny } }
+    local steps = math.max(1, math.ceil(math.max(math.abs(r.vx), math.abs(r.vy)) * dt / STEP))
+    local step = dt / steps
+    for _ = 1, steps do
+        local px, py = footCentre(r)
+        local wx, wy = r.x + b.x + r.vx * step, r.y + b.y + r.vy * step
+        local gx, gy = math.max(0, math.min(mapW - b.w, wx)), math.max(0, math.min(mapH - b.h, wy))
+        local ax, ay, cols, len = gx, gy, nil, 0
+        if r.item and world:hasItem(r.item) then
+            moving.level, moving.z, moving.inside = r.level, r.z, overlapping(r.item)
+            ax, ay, cols, len = world:move(r.item, gx, gy, solid)
+            r.item.x, r.item.y = ax, ay
+        end
+        r.x, r.y = ax - b.x, ay - b.y
+        relevel(r, px, py)
+        r.entry.baseY = r.y + b.y + b.h
+        if len > 0 then
+            return cols[1]
+        end
+        if gx ~= wx or gy ~= wy then
+            local nx = gx == wx and 0 or (wx < gx and 1 or -1)
+            local ny = gy == wy and 0 or (wy < gy and 1 or -1)
+            return { normal = { x = nx, y = ny } }
+        end
     end
 end
 
@@ -428,6 +628,10 @@ local function hit(r, col)
             end
         end
         shake(math.min(0.7, 0.15 + speed / 900 * (0.4 + 0.6 * r.kind.weight)))
+        -- the map's edge has nothing to strike (no sound)
+        if type(other) == "table" then
+            play(stuffOf(other), hx, hy, r.kind.volume * math.min(1, 0.35 + speed / 600), r.kind.pitch)
+        end
     end
 end
 
@@ -441,19 +645,24 @@ local function land(r)
     local down = -r.vz
     r.z = 0
     r.landed = r.landed + 1
-    if down > 70 and r.landed == 1 then
+    if down > HARD_LANDING then
+        -- how hard: about 1 for the landing after a throw, more after a fall off a cliff
+        local hard = math.min(2, down / 130)
         r.vz = down * BOUNCE
         r.vx, r.vy = r.vx * 0.55, r.vy * 0.55
-        for _ = 1, 3 + math.floor(6 * r.kind.weight) do
+        for _ = 1, math.floor((3 + 6 * r.kind.weight) * hard) do
             local a = rand(0, math.pi * 2)
-            dust(cx + math.cos(a) * w / 2, cy + math.sin(a) * 2, math.cos(a) * rand(15, 35) + r.vx * 0.15,
-                math.sin(a) * rand(6, 12) + r.vy * 0.15, rand(0.5, 0.85), r.kind.weight > 0.8 and 1 or 0)
+            dust(cx + math.cos(a) * w / 2, cy + math.sin(a) * 2, (math.cos(a) * rand(15, 35)) * hard + r.vx * 0.15,
+                math.sin(a) * rand(6, 12) * hard + r.vy * 0.15, rand(0.5, 0.85), (r.kind.weight > 0.8 or hard > 1.3) and 1 or 0)
         end
-        chips(cx, cy, 2, 2 + math.floor(3 * r.kind.weight), r.dirx, r.diry, 90)
-        shake(0.12 + 0.3 * r.kind.weight)
+        chips(cx, cy, 2, math.floor((2 + 3 * r.kind.weight) * hard), r.dirx, r.diry, 90 * hard)
+        shake(math.min(0.8, (0.12 + 0.3 * r.kind.weight) * hard))
+        play("land", cx, cy, r.kind.volume * math.min(1, 0.7 * hard), r.kind.pitch * (1.05 - 0.05 * hard))
     else
         r.vz = 0
         r.phase = "skid"
+        local speed = math.sqrt(r.vx * r.vx + r.vy * r.vy)
+        play("skid", cx, cy, r.kind.volume * math.min(1, 0.3 + speed / 250), r.kind.pitch)
         for side = -1, 1, 2 do
             dust(cx + side * w / 2, cy, side * rand(10, 20), rand(-3, 3))
         end
@@ -485,9 +694,9 @@ local function updateRock(r, dt)
     elseif r.phase == "lift" then
         local time = LIFT_TIME + 0.15 * r.kind.weight
         local p = math.min(1, r.t / time)
-        r.z = r.kind.lift * easeOutBack(p)
+        r.z = r.zBase + r.kind.lift * easeOutBack(p)
         if r.bed then
-            r.bed.scar = math.min(1, r.z / 4)
+            r.bed.scar = math.min(1, (r.z - r.zBase) / 4)
         end
         -- crumbs of soil fall from its underside
         r.dust = r.dust + dt * (10 + 12 * r.kind.weight)
@@ -498,9 +707,10 @@ local function updateRock(r, dt)
         end
         if p >= 1 then
             r.phase, r.t = "hold", 0
+            play("charge", cx, cy, 0.7 + 0.3 * r.kind.volume, 1)
         end
     elseif r.phase == "hold" then
-        r.z = r.kind.lift + math.sin(r.t * 11) * 0.8
+        r.z = r.zBase + r.kind.lift + math.sin(r.t * 11) * 0.8
         -- the power gathers: motes fly into the rock from all round
         r.dust = r.dust + dt * 44
         while r.dust >= 1 do
@@ -597,7 +807,20 @@ local function updateFx(dt)
                 f.drawZ = f.z + math.sin(f.age * 5 + f.phase) * 0.7
             else
                 f.drawZ = nil
+                local py = f.y
                 f.x, f.y = f.x + f.vx * dt, f.y + f.vy * dt
+                -- the pebbles blown away with a rock fall off a cliff's edge like it (see relevel)
+                if f.level and f.level > 0 and cliffs.stateAt(f.level, f.x, f.y) ~= "top" then
+                    if f.y < py and cliffs.stateAt(f.level, f.x, py) == "top" then
+                        f.level = math.min(f.level - 1, cliffs.levelAt(f.x, f.y))
+                    else
+                        repeat
+                            f.level = f.level - 1
+                            f.y, f.z = f.y + cliffs.HEIGHT, f.z + cliffs.HEIGHT
+                        until f.level == 0 or cliffs.stateAt(f.level, f.x, f.y) == "top"
+                        f.life = f.life + 0.4 -- time to fall
+                    end
+                end
                 if f.sway and f.z > 0 then -- a leaf: it rocks from side to side as it comes down
                     f.x = f.x + math.sin(f.age * 5 + f.sway) * 10 * dt
                 end
