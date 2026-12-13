@@ -1,8 +1,8 @@
--- Footsteps (since 2026-12-13): one sound per footfall, when a foot comes down in the walk animation (frames 1 and 3,
--- every 0.24 s), by what is under the player's feet: grass, tall grass and wheat, the dirt paths, ploughed soil,
--- planks (the pier, the footbridge, the rope bridge), stone (the stone bridge, the cliff stairs). Swimming strokes,
--- wading in and stepping out of the water. In the rain a wet layer goes over each step, as loud as the ground is wet,
--- and on the path a foot in a puddle splashes.
+-- Footsteps (since 2026-12-13): one sound per footfall, when a foot comes down in the walk animation (the frames in
+-- its `steps`: 1 and 4 of the 6-frame walk, every 0.24 s), by what is under the player's feet: grass, tall grass and
+-- wheat, the dirt paths, ploughed soil, planks (the pier, the footbridge, the rope bridge), stone (the stone bridge,
+-- the cliff stairs). Swimming strokes, wading in and stepping out of the water. In the rain a wet layer goes over
+-- each step, as loud as the ground is wet, and on the path a foot in a puddle splashes.
 --
 -- The sounds are sheets (assets/audio/step_<sheet>.ogg) built by .claude/tools/steps/step_sound.py: each holds its
 -- variants one after another, each in a slot of SLOT seconds, starting PAD into it. Keep SHEETS and PAD in step with
@@ -262,7 +262,7 @@ function footsteps.update(dt)
     local anim = player.anim
     local frame = (anim.isWalk or anim.isSwim) and anim.position or nil
     if frame and frame ~= lastFrame then
-        if anim.isWalk and (frame == 1 or frame == 3) then
+        if anim.isWalk and anim.steps[frame] then
             step(x, y)
         elseif anim.isSwim and strokeHold <= 0 then
             -- a stroke with each arm while he swims, one soft one a cycle while he treads water

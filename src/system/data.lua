@@ -374,6 +374,7 @@ end
 function file.settings.removeTexturePack()
     love.filesystem.remove("player.png")
     player.spriteSheet = love.graphics.newImage("assets/textures/entities/player/player.png")
+    player.makeWalk()
 end
 
 function file.update(dt)

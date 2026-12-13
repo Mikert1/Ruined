@@ -81,7 +81,7 @@ function lan.drawPlayer2()
             local frames = anim.frames
             local i = 1
             if lan.player.moving then
-                i = math.floor(love.timer.getTime() / 0.12) % #frames + 1
+                i = math.floor(love.timer.getTime() / anim.durations[1]) % #frames + 1
             end
             love.graphics.draw(player.sheet, frames[i], lan.player.x + 6, lan.player.y - 6, nil, 1, 1, 16, 30.5)
         end

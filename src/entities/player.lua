@@ -47,6 +47,45 @@ function player.pickAnimation()
     end
 end
 
+-- The walk: 6 frames per direction in columns 2-7, 0.08 s each (a 0.48 s cycle): 1 his left foot comes down in
+-- front, 2 his weight sinks onto it, 3 the right foot passes under him, 4-6 the same with the right foot. The body
+-- dips on 1-2 and 4-5, the arms swing against the legs. `steps` are the frames a foot comes down on (footsteps.lua).
+-- A skin drawn for the old 4-frame walk (columns 2-5, 0.12 s each, nothing in column 7) keeps that walk.
+-- imageData: the skin's pixels; nil for the game's own sheet.
+function player.makeWalk(imageData)
+    local six = true
+    if imageData then
+        six = false
+        for y = 0, 8 * 40 - 1 do
+            for x = 6 * 32, 7 * 32 - 1 do
+                local _, _, _, a = imageData:getPixel(x, y)
+                if a > 0 then
+                    six = true
+                    break
+                end
+            end
+            if six then break end
+        end
+    end
+    for i, d in ipairs(player.DIRS) do
+        local walk
+        if six then
+            walk = anim8.newAnimation( player.grid('2-7', i), 0.08 )
+            walk.steps = { [1] = true, [4] = true }
+        else
+            walk = anim8.newAnimation( player.grid('2-5', i), 0.12 )
+            walk.steps = { [1] = true, [3] = true }
+        end
+        walk.isWalk = true
+        player.animations["walk_" .. d] = walk
+    end
+    -- older names, still used by other code
+    player.animations.downRight = player.animations.walk_down_right
+    player.animations.downLeft  = player.animations.walk_down_left
+    player.animations.upRight   = player.animations.walk_up_right
+    player.animations.upLeft    = player.animations.walk_up_left
+end
+
 -- turn towards an angle (used when attacking)
 function player.faceAngle(angle)
     player.setDir(player.dirFromVector(math.cos(angle), math.sin(angle)))
@@ -84,7 +123,7 @@ function player.load()
     player.shadow = love.graphics.newImage("assets/textures/entities/player/shadow.png")
     player.sheet = player.spriteSheet
     -- 32x40 frames, 8 columns x 14 rows (256x560). Rows 1-8: one per direction (player.DIRS order):
-    -- column 1 standing, columns 2-5 walking (left foot forward, pass, right foot forward, pass).
+    -- column 1 standing, columns 2-7 walking (see player.makeWalk).
     -- Rows 9-12: swimming, 4 frames per direction, two directions per row. Row 13 death, row 14 focus.
     player.grid = anim8.newGrid(32, 40, player.spriteSheet:getWidth(), player.spriteSheet:getHeight())
     player.animations = {
@@ -93,20 +132,14 @@ function player.load()
     }
     for i, d in ipairs(player.DIRS) do
         local idle = anim8.newAnimation( player.grid(1, i), 1 )
-        local walk = anim8.newAnimation( player.grid('2-5', i), 0.12 )
         local col = ((i - 1) % 2) * 4
         local swim = anim8.newAnimation( player.grid((col + 1) .. '-' .. (col + 4), 9 + math.floor((i - 1) / 2)), 0.2 )
-        walk.isWalk = true
         swim.isSwim = true
         player.animations["idle_" .. d] = idle
-        player.animations["walk_" .. d] = walk
         player.animations["swim_" .. d] = swim
     end
+    player.makeWalk()
     -- older names, still used by other code
-    player.animations.downRight = player.animations.walk_down_right
-    player.animations.downLeft  = player.animations.walk_down_left
-    player.animations.upRight   = player.animations.walk_up_right
-    player.animations.upLeft    = player.animations.walk_up_left
     player.animations.idleFront = player.animations.idle_down
     player.animations.idleBack  = player.animations.idle_up
     player.animations.Swimming  = player.animations.swim_down
