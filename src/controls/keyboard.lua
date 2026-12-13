@@ -54,7 +54,6 @@ function love.keypressed(key)
             love.mouse.setGrabbed(not game.esc)
             if game.esc then
                 gui.map = false
-                player.walkingOnGrass:stop()
             end
         end
         if key == controls.keys.map then

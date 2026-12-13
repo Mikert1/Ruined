@@ -128,9 +128,6 @@ function player.load()
 
     player.item = {}
     player.item.sword = false
-    player.walkingOnGrass = love.audio.newSource("assets/audio/grass.wav", "static")
-    player.walkingOnGrass:setVolume(0.3)
-    player.walkingOnGrass:setLooping(true)
     
     player.dash = {
         timer = 1,
@@ -311,10 +308,8 @@ function player.movement(dt)
         player.pickAnimation()
     end
     if (player.focusAnim == true or player.isMoving) == true and player.isDead == false then
-        player.walkingOnGrass:play()
-        player.anim:update(dt)
+        player.anim:update(dt) -- the footsteps follow its frames (footsteps.lua)
     else
-        player.walkingOnGrass:stop()
         if player.isDead == false then
             player.anim:update(dt)
         end

@@ -239,6 +239,11 @@ local function puddleAtSpot(x, y)
     return a > 0.5 and p or nil
 end
 
+-- is there a puddle's water at the spot (map px)? (the footsteps splash in it)
+function rain.puddleAt(x, y)
+    return puddleAtSpot(x, y) ~= nil
+end
+
 -- how much rain falls at a spot right now: slow curtains of heavier rain drift across with the wind
 local function curtain(x, y)
     return 0.55 + 0.45 * love.math.noise(x / 180 - clock * 0.35, y / 140, 1.7)

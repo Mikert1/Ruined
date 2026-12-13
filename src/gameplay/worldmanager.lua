@@ -2,7 +2,7 @@ local worldManagement = {}
 
 -- load assets
 local sti, bump
-local camera, story, shader, gui, stone, boss, file, objectsManager, water, cliffs, rain
+local camera, story, shader, gui, stone, boss, file, objectsManager, water, cliffs, rain, footsteps
 
 function worldManagement.loadAssets()
     bump = require 'src/library/bump'
@@ -18,6 +18,7 @@ function worldManagement.loadAssets()
     water = require("src/gameplay/water")
     cliffs = require("src/gameplay/cliffs")
     rain = require("src/gameplay/rain")
+    footsteps = require("src/gameplay/footsteps")
 end
 
 -- The maps, by the name saves use (data.world): the file, the window title and where the map sits on the
@@ -190,6 +191,7 @@ function worldManagement.teleport(loc)
     water.load(currentWorld)
     cliffs.load(currentWorld)
     rain.load(currentWorld)
+    footsteps.load(currentWorld)
     loadObjectsForWorld(worldManagement.thisWorld)
     worldManagement.spawn()
     playerCamera.cam:lookAt(player.x - 6, player.y - 8)

@@ -89,7 +89,6 @@ function love.gamepadreleased(joystick, _button)
             button.loadAll()
             if game.esc then
                 gui.map = false
-                player.walkingOnGrass:stop()
             end
         end
     elseif _button == "back" then

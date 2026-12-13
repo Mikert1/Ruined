@@ -6,6 +6,7 @@ local file = require("src/system/data")
 local title = require("src/gui/title")
 local rain = require("src/gameplay/rain")
 local rockthrow = require("src/gameplay/rockthrow")
+local footsteps = require("src/gameplay/footsteps")
 function debug.update()
     if keys.tab == true then
         debug.gameName = "" .. love.window.getTitle()
@@ -63,6 +64,7 @@ function debug:draw()
         end
         love.graphics.print(rain.status(), 2, 137)
         love.graphics.print(rockthrow.status(), 2, 152)
+        love.graphics.print(footsteps.status(), 2, 167)
 
         --right
         love.graphics.print(debug.gameName, love.graphics.getWidth() - font:getWidth(debug.gameName) - 2, 2)

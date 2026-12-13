@@ -7,7 +7,7 @@ love.window.setIcon(love.image.newImageData("assets/textures/gui/title/logo1.png
 -- love._openConsole()
 
 -- global variables
-local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain, focusview
+local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain, focusview, footsteps
 
 local function loader()
     if loadState > 1 then
@@ -46,6 +46,7 @@ local function loader()
         particle = require("src/gameplay/particle")
         objectsManager = require("src/gameplay/objects")
         rain = require("src/gameplay/rain")
+        footsteps = require("src/gameplay/footsteps")
         focusview = require("src/gameplay/focusview")
         minigame = require("src/gameplay/minigame")
         
@@ -135,6 +136,7 @@ function love.update(dt)
             if game.freeze == false then
                 player.focusUpdate(dt)
                 worldManagement.update(dt)
+                footsteps.update(dt) -- after the world: it knows whether he swims
                 time.update(dt)
                 weapon.update(dt)
                 enemymanager:update(dt)
