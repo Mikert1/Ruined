@@ -7,7 +7,7 @@ love.window.setIcon(love.image.newImageData("assets/textures/gui/title/logo1.png
 -- love._openConsole()
 
 -- global variables
-local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain, focusview, footsteps
+local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain, focusview, footsteps, chase
 
 local function loader()
     if loadState > 1 then
@@ -49,7 +49,8 @@ local function loader()
         footsteps = require("src/gameplay/footsteps")
         focusview = require("src/gameplay/focusview")
         minigame = require("src/gameplay/minigame")
-        
+        chase = require("src/gameplay/chase")
+
         story.loadAssets()
         worldManagement.loadAssets()
         player.loadAssets()
@@ -119,6 +120,8 @@ end
 function love.update(dt)
     if loadState > 1 then
         dt = dt * savedSettings.gameSpeed
+        local realDt = dt
+        dt = dt * game.timeScale -- slow motion in a scene (chase.lua)
         game.update(dt)
         lan.receiveData()
         lan.sendData()
@@ -126,6 +129,7 @@ function love.update(dt)
         file.update(dt)
         if game.state == 0 then
             if game.freeze == false then
+                chase.update(dt, realDt) -- the chase scene, while it plays: before the player, it may move him
                 player.update(dt)
                 player.movement(dt)
             end
@@ -140,7 +144,7 @@ function love.update(dt)
                 time.update(dt)
                 weapon.update(dt)
                 enemymanager:update(dt)
-                gui.barShow = true
+                gui.barShow = not chase.active -- no HUD in the scene
             end
             gui.update(dt)
         elseif game.state == 1 then
@@ -196,6 +200,7 @@ function love.draw()
             rain.draw() -- the rain's light, splashes and drops, over the whole world
         playerCamera.detach()
             worldManagement:drawLabels() -- place names (F5)
+            chase.drawScreen() -- the scene's lines over the speaker's head, its fades
             -- the HUD is plain grey in focus mode (gui.lua keeps the focus health bar in colour)
             if player.focus == true then
                 love.graphics.setShader(shader.focus)

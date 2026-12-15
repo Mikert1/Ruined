@@ -227,6 +227,9 @@ local function moveWithinMap(x, y)
 end
 
 function player.movement(dt)
+    if player.scripted then
+        return -- a scene moves him and picks his animation itself (chase.lua)
+    end
     if player.speedMultiplier > 10 then
         player.speedMultiplier = 10
     else
@@ -403,6 +406,19 @@ function player:draw()
     -- origin (16, 30.5): frame centre column, the feet (frame row 38) on the middle of the shadow.
     -- All 8 directions are drawn in the sheet, so nothing is mirrored.
     local x, y = player.x + 6, player.y - 6
+    -- a pose of a scene's own (chase.lua): {image, quad, r (rotation), ox, oy (origin), dx, dy (offset)}, or parts
+    -- = {{quad, dx, dy}, ...} drawn one over the other (a crouch: the body lower, the boots where they were)
+    local pose = player.pose
+    if pose then
+        if not pose.noShadow then
+            love.graphics.draw(player.shadow, player.x, player.y)
+        end
+        for _, part in ipairs(pose.parts or { pose }) do
+            love.graphics.draw(pose.image, part.quad or pose.quad, math.floor(x + (part.dx or 0) + 0.5),
+                math.floor(y + (part.dy or 0) + 0.5), pose.r or 0, 1, 1, part.ox or pose.ox or 16, part.oy or pose.oy or 30.5)
+        end
+        return
+    end
     if not player.anim.isSwim then
         love.graphics.draw(player.shadow, player.x, player.y)
         player.anim:draw(player.sheet, x, y, nil, 1, 1, 16, 30.5)

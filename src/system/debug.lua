@@ -65,6 +65,7 @@ function debug:draw()
         love.graphics.print(rain.status(), 2, 137)
         love.graphics.print(rockthrow.status(), 2, 152)
         love.graphics.print(footsteps.status(), 2, 167)
+        love.graphics.print(require("src/gameplay/chase").status(), 2, 182)
 
         --right
         love.graphics.print(debug.gameName, love.graphics.getWidth() - font:getWidth(debug.gameName) - 2, 2)
@@ -88,7 +89,7 @@ function debug:draw()
         end
 
         -- left down
-        love.graphics.print("- use Tab to show/hide debugg mode\n\n- use F2 to remove walls\n- use F3 to Force save\n- use F4 to swap cam point\n- use F5 to show place names\n- use F6 to turn focus on/off\n- use F7 to turn rain on/off\n- use F8 for a screen shake\n- use F9 spawn stone enemy\n- use F10 to open console\n- use F11 to force start savefile 1 (also in loading phase)\n- use F12 for a Force error\n- use T to throw the nearest rock", 2, love.graphics.getHeight() - (font:getHeight(debug.gameName) * 14) - 2)
+        love.graphics.print("- use Tab to show/hide debugg mode\n\n- use F1 to play the chase (shift: from RUN!, ctrl: stop)\n- use F2 to remove walls\n- use F3 to Force save\n- use F4 to swap cam point\n- use F5 to show place names\n- use F6 to turn focus on/off\n- use F7 to turn rain on/off\n- use F8 for a screen shake\n- use F9 spawn stone enemy\n- use F10 to open console\n- use F11 to force start savefile 1 (also in loading phase)\n- use F12 for a Force error\n- use T to throw the nearest rock", 2, love.graphics.getHeight() - (font:getHeight(debug.gameName) * 15) - 2)
     end
 end
 return debug

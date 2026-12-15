@@ -103,6 +103,17 @@ function love.keypressed(key)
                 print("[Info  ] no rock to throw nearby")
             end
         end
+        if key == "f1" and game.freeze == false then -- dev: the chase's opening (chase.lua)
+            local chase = require("src/gameplay/chase")
+            if love.keyboard.isDown("lctrl") or love.keyboard.isDown("rctrl") then
+                if chase.active then
+                    chase.stop() -- ctrl + F1: stop it
+                end
+            else
+                -- F1 from the start, shift + F1 from "RUN!"
+                chase.start(love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift"))
+            end
+        end
         if story.npc.interaction == true then
             if key == "right" or key == controls.keys.interact then
                 if story.dialogue.length < story.dialogue.position then

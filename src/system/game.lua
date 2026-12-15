@@ -21,6 +21,8 @@ game.controlType = 0
 -- 1 = controller
 -- 2 = touchpad or phone
 game.freeze = true
+-- slow motion: love.update multiplies the game's time by this (a scene sets it, e.g. chase.lua; 1 = normal)
+game.timeScale = 1
 
 game.cursor = {
     x = 0,

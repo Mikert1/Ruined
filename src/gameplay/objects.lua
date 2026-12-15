@@ -107,7 +107,8 @@ local function loadTrees()
                         alpha = 1,
                         smoke = smoke,
                         skyline = skyline,
-                        bottomline = bottomline
+                        bottomline = bottomline,
+                        name = object.name -- e.g. "master": a scene can take a prop off the map (chase.lua)
                     }
                     -- a rock (the rocks tileset) can be thrown (rockthrow.lua): its kind is its box's name, and its
                     -- shadow's ellipse (cx, cy, rx, ry in the tile) lets it draw the shadow shrinking under it
@@ -160,7 +161,8 @@ local function loadTrees()
                             baseY = box and top + box.y + box.height or y * th,
                             alpha = 1,
                             skyline = skyline,
-                            fade = false -- low enough that the player's head always shows over it
+                            fade = false, -- low enough that the player's head always shows over it
+                            layerName = name, cellX = x - 1, cellY = y - 1, tileId = tile.id -- for a wall that breaks
                         })
                     end
                 end
@@ -249,10 +251,15 @@ rockthrow.onRest = function(entry)
     table.insert(objectsManager.trees, at, entry)
 end
 
--- dev key (T): the nearest rock the stone's power can throw (not the rubble heaps) within rockthrow.RANGE of the
--- player's feet is lifted and blasted away from him (see rockthrow.lua). False if there is none.
-function objectsManager.throwNearestRock()
-    local fx, fy = player.x + 6, player.y + 1
+-- Things a scene puts on the map (chase.lua): {baseY, draw = function(self)}, sorted in with the trees, buildings,
+-- props and walls by baseY like the player (hidden = true skips one). objectsManager.onGround(): a scene's drawing on
+-- the ground, under everything that stands on it (rubble).
+objectsManager.actors = {}
+objectsManager.onGround = nil
+
+-- Takes the rock the stone's power can throw (not the rubble heaps) nearest to (fx, fy) and within range off the map's
+-- props, with its collider: the entry for rockthrow.start, or nil if there is none.
+function objectsManager.takeRock(fx, fy, range)
     local best, bestD
     for i, tree in ipairs(objectsManager.trees) do
         if tree.rock and rockthrow.canThrow(tree.rock) then
@@ -263,8 +270,8 @@ function objectsManager.throwNearestRock()
             end
         end
     end
-    if not best or bestD > rockthrow.RANGE ^ 2 then
-        return false
+    if not best or bestD > range ^ 2 then
+        return nil
     end
     local entry = table.remove(objectsManager.trees, best)
     -- its collider: the STI bump plugin made one per collidable box of the tile (the rock has one, its footprint)
@@ -277,6 +284,16 @@ function objectsManager.throwNearestRock()
                 break
             end
         end
+    end
+    return entry
+end
+
+-- dev key (T): the nearest rock the stone's power can throw (not the rubble heaps) within rockthrow.RANGE of the
+-- player's feet is lifted and blasted away from him (see rockthrow.lua). False if there is none.
+function objectsManager.throwNearestRock()
+    local entry = objectsManager.takeRock(player.x + 6, player.y + 1, rockthrow.RANGE)
+    if not entry then
+        return false
     end
     rockthrow.start(entry)
     return true
@@ -473,6 +490,9 @@ end
 function objectsManager.draw(drawLayer)
     if drawLayer == 1 then
         rockthrow.drawGround() -- what thrown rocks left on the ground, their shadows, the rings of power
+        if objectsManager.onGround then
+            objectsManager.onGround()
+        end
     end
     objectsManager.subDraw(drawLayer)
     for k, v in pairs(objectsManager.objects) do
@@ -510,17 +530,34 @@ function objectsManager.draw(drawLayer)
         x1, y1 = playerCamera.cam:worldCoords(w, h)
         x0, y0, x1, y1 = x0 - 16, y0 - 16, x1 + 16, y1 + 16
     end
-    -- rocks being thrown are sorted in by their foot on the ground, like everything else here
-    local flying = rockthrow.sorted()
+    -- rocks being thrown and a scene's actors are sorted in by their foot on the ground, like everything else here
+    local moving = {}
+    for _, r in ipairs(rockthrow.sorted()) do
+        moving[#moving + 1] = { baseY = r.entry.baseY, rock = r }
+    end
+    for _, a in ipairs(objectsManager.actors) do
+        if not a.hidden then
+            moving[#moving + 1] = { baseY = a.baseY, actor = a }
+        end
+    end
+    table.sort(moving, function(a, b) return a.baseY < b.baseY end)
     local f = 1
     local function inLayer(baseY)
         return (drawLayer == 1 and baseY <= player.y) or (drawLayer == 2 and baseY > player.y)
     end
-    for _, tree in ipairs(objectsManager.trees) do
-        while flying[f] and flying[f].entry.baseY < tree.baseY do
-            if inLayer(flying[f].entry.baseY) then
-                rockthrow.drawRock(flying[f])
+    local function drawMoving(m)
+        if inLayer(m.baseY) then
+            if m.rock then
+                rockthrow.drawRock(m.rock)
+            else
+                love.graphics.setColor(1, 1, 1, 1)
+                m.actor:draw()
             end
+        end
+    end
+    for _, tree in ipairs(objectsManager.trees) do
+        while moving[f] and moving[f].baseY < tree.baseY do
+            drawMoving(moving[f])
             f = f + 1
         end
         if inLayer(tree.baseY) then
@@ -530,10 +567,8 @@ function objectsManager.draw(drawLayer)
             end
         end
     end
-    for i = f, #flying do
-        if inLayer(flying[i].entry.baseY) then
-            rockthrow.drawRock(flying[i])
-        end
+    for i = f, #moving do
+        drawMoving(moving[i])
     end
     love.graphics.setColor(1, 1, 1, 1)
     if drawLayer == 2 then

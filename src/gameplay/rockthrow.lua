@@ -321,12 +321,35 @@ local function chips(x, y, z, n, dirx, diry, speed)
     end
 end
 
+-- something falls into the water at (cx, cy): rings, spray, a shake and the sound. w: its width, (vx, vy): how fast it
+-- went (the spray goes along a little), weight 0..1, volume and pitch of the sound
+local function splash(cx, cy, w, vx, vy, weight, volume, pitch)
+    ring(cx, cy, w / 2, w / 2 + 20, 0.5, 0.55, SPRAY[1], 0.9)
+    ring(cx, cy, w / 2, w / 2 + 12, 0.5, 0.5, SPRAY[2], 0.7, 0.18)
+    for _ = 1, 10 + math.floor(10 * weight) do
+        local a = rand(0, math.pi * 2)
+        local s = rand(20, 80)
+        bit(cx + math.cos(a) * w / 3, cy, rand(0, 3), math.cos(a) * s + vx * 0.15, math.sin(a) * s * 0.5 + vy * 0.15,
+            rand(60, 150), pick(SPRAY), 2, { splash = true })
+    end
+    shake(0.1 + 0.15 * weight)
+    play("splash", cx, cy, volume, pitch)
+end
+
+-- for scenes (chase.lua): the same dust, bits, rings, sparks, splashes, shakes and sounds the throws use
+rockthrow.fx = { dust = dust, bit = bit, ring = ring, star = star, chips = chips, splash = splash, shake = shake,
+    play = play, rand = rand, pick = pick, STONE = STONE, SOIL = SOIL, PEBBLES = PEBBLES, GLOW = GLOW }
+
 -- ------------------------------------------------------------------ throwing
--- entry: a rock's entry from objectsManager.trees (already taken out of that list)
-function rockthrow.start(entry)
+-- entry: a rock's entry from objectsManager.trees (already taken out of that list). opts (a scene's throw, chase.lua;
+-- nil = the dev key's, away from the player): from = {x, y} who throws it (the blast leaves away from there), target =
+-- {x, y} where its foot lands (in a high arc), time = its flight time to there (s), hold = seconds it hangs longer
+-- before the blast, onLand = function(r, x, y) on its first landing.
+function rockthrow.start(entry, opts)
     local kind = KINDS[entry.rock]
     local r = { entry = entry, kind = kind, phase = "grip", t = 0, x = entry.x, y = entry.y, z = 0,
-        vx = 0, vy = 0, vz = 0, glow = 0, flash = 0, ghosts = {}, streaks = {}, floaters = {}, dust = 0, landed = 0 }
+        vx = 0, vy = 0, vz = 0, glow = 0, flash = 0, ghosts = {}, streaks = {}, floaters = {}, dust = 0, landed = 0,
+        opts = opts or {} }
     entry.baseY = entry.y + entry.box.y + entry.box.h
     r.item = entry.item
     -- what stays where it lay (only where it has always lain: a rock thrown before left its hollow behind already)
@@ -367,6 +390,7 @@ function rockthrow.start(entry)
         dust(cx + side * (entry.box.w / 2), cy + 1, side * rand(6, 12), rand(-2, 2), rand(0.4, 0.6))
     end
     rocks[#rocks + 1] = r
+    return r -- its phase says how far it is ("grip", "lift", "hold", "fly", "skid", "sink", "done")
 end
 
 local function startLift(r)
@@ -387,7 +411,11 @@ end
 
 local function launch(r)
     local cx, cy = footCentre(r)
+    local o = r.opts
     local px, py = player.x + 6, player.y + 1
+    if o.from then
+        px, py = o.from[1], o.from[2]
+    end
     local dx, dy = cx - px, cy - py
     local d = math.sqrt(dx * dx + dy * dy)
     if d < 4 then
@@ -395,8 +423,19 @@ local function launch(r)
         dx, dy, d = v[1], v[2], 1
     end
     dx, dy = dx / d, dy / d
+    if o.target then
+        -- at a target: the speed that covers the distance in the flight time with the air's drag, and the climb that
+        -- brings it down from where it hangs right then
+        local tx, ty = o.target[1] - cx, o.target[2] - cy
+        local D = math.max(1, math.sqrt(tx * tx + ty * ty))
+        local T = o.time or 0.6
+        dx, dy = tx / D, ty / D
+        local speed = D * DRAG / (1 - math.exp(-DRAG * T))
+        r.vx, r.vy, r.vz = dx * speed, dy * speed, (GRAVITY * T * T / 2 - r.z) / T
+    else
+        r.vx, r.vy, r.vz = dx * r.kind.speed, dy * r.kind.speed, LAUNCH_UP
+    end
     r.dirx, r.diry = dx, dy
-    r.vx, r.vy, r.vz = dx * r.kind.speed, dy * r.kind.speed, LAUNCH_UP
     r.phase = "fly"
     r.t = 0
     r.stop = HIT_STOP
@@ -428,18 +467,8 @@ local function sink(r)
     r.t = 0
     r.z, r.vz = 0, 0
     local cx, cy = footCentre(r)
-    local w = r.entry.box.w
-    ring(cx, cy, w / 2, w / 2 + 20, 0.5, 0.55, SPRAY[1], 0.9)
-    ring(cx, cy, w / 2, w / 2 + 12, 0.5, 0.5, SPRAY[2], 0.7, 0.18)
-    for _ = 1, 10 + math.floor(10 * r.kind.weight) do
-        local a = rand(0, math.pi * 2)
-        local s = rand(20, 80)
-        bit(cx + math.cos(a) * w / 3, cy, rand(0, 3), math.cos(a) * s + r.vx * 0.15, math.sin(a) * s * 0.5 + r.vy * 0.15,
-            rand(60, 150), pick(SPRAY), 2, { splash = true })
-    end
+    splash(cx, cy, r.entry.box.w, r.vx, r.vy, r.kind.weight, r.kind.volume, r.kind.pitch)
     r.vx, r.vy = 0, 0
-    shake(0.1 + 0.15 * r.kind.weight)
-    play("splash", cx, cy, r.kind.volume, r.kind.pitch)
 end
 
 -- the rock is still: it is a normal rock again where it lies
@@ -478,6 +507,15 @@ local function sunk(r)
     local cx, cy = footCentre(r)
     ring(cx, cy, 2, 9, 0.5, 0.5, SPRAY[2], 0.6)
     ring(cx + 2, cy, 1, 6, 0.5, 0.45, SPRAY[1], 0.5, 0.35)
+end
+
+-- a scene's shortcut (chase.lua, a retry that starts after a throw): the rock lies at (x, y) (its tile's top-left) as if
+-- it had been thrown there, its hollow left where it lay. entry: as for rockthrow.start
+function rockthrow.place(entry, x, y)
+    if not entry.thrown then
+        beds[#beds + 1] = { tile = entry.tile, x = entry.x, y = entry.y, scar = 1 }
+    end
+    rest({ entry = entry, x = x, y = y, item = entry.item })
 end
 
 -- What stops a rock: only what is solid on the map (not the player or the enemies, it has no effect on them yet). A
@@ -645,6 +683,9 @@ local function land(r)
     local down = -r.vz
     r.z = 0
     r.landed = r.landed + 1
+    if r.landed == 1 and r.opts.onLand then
+        r.opts.onLand(r, cx, cy)
+    end
     if down > HARD_LANDING then
         -- how hard: about 1 for the landing after a throw, more after a fall off a cliff
         local hard = math.min(2, down / 130)
@@ -719,7 +760,7 @@ local function updateRock(r, dt)
             local d = rand(16, 30)
             fx[#fx + 1] = { kind = "mote", rock = r, a = a, d = d, d0 = d, age = 0, life = rand(0.18, 0.28) }
         end
-        if r.t >= HOLD_TIME then
+        if r.t >= HOLD_TIME + (r.opts.hold or 0) then
             launch(r)
         end
     elseif r.phase == "fly" or r.phase == "skid" then

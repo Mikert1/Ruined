@@ -86,7 +86,68 @@ local function lerp(a, b, t)
     return a + (b - a) * t
 end
 
+-- A scene can point the camera somewhere else and zoom in (chase.lua):
+-- playerCamera.focus = {x, y, rate}: the point it moves to (rate: how fast, 7 = like following the player); nil
+-- follows the player again, smoothly from wherever it is. While it has a focus, a shake is drawn round the point it
+-- is at (the old shake jumps to the player). playerCamera.zoomMul: the zoom on top of the normal one (1 = normal),
+-- reached at playerCamera.zoomRate; the zoom is always a whole number of 1/16 (see love.resize).
+playerCamera.focus = nil
+playerCamera.zoomMul = 1
+playerCamera.zoomRate = 4
+local zoomNow = 1
+
+local function baseZoom()
+    return math.ceil(playerCamera.globalScale * 16 - 0.0001) / 16
+end
+
+local function sceneZoom(dt)
+    if keys.f4 == 2 or keys.f4 == 3 then -- debugg keys remove when done
+        return
+    end
+    if zoomNow == playerCamera.zoomMul then
+        return
+    end
+    zoomNow = zoomNow + (playerCamera.zoomMul - zoomNow) * math.min(1, playerCamera.zoomRate * dt)
+    if math.abs(zoomNow - playerCamera.zoomMul) < 0.002 then
+        zoomNow = playerCamera.zoomMul
+    end
+    playerCamera.cam:zoomTo(math.max(1, math.floor(baseZoom() * zoomNow * 16 + 0.5)) / 16)
+end
+
+local function followFocus(dt)
+    local cam, f = playerCamera.cam, playerCamera.focus
+    if not playerCamera.baseX then
+        playerCamera.baseX, playerCamera.baseY = cam.x, cam.y
+    end
+    local k = math.min(1, (f.rate or 7) * dt)
+    local x = lerp(playerCamera.baseX, f.x, k)
+    local y = lerp(playerCamera.baseY, f.y, k)
+    -- keep the view on the map (the view's size in map px at the zoom it has now)
+    local w, h = love.graphics.getWidth() / cam.scale, love.graphics.getHeight() / cam.scale
+    local mapW = currentWorld.width * currentWorld.tilewidth
+    local mapH = currentWorld.height * currentWorld.tileheight
+    x = math.max(w / 2, math.min(mapW - w / 2, x))
+    y = math.max(h / 2, math.min(mapH - h / 2, y))
+    playerCamera.baseX, playerCamera.baseY = x, y
+    if playerCamera.shaker > 0 then
+        playerCamera.shaker = playerCamera.shaker - dt
+        local i = math.max(0, playerCamera.shaker) * playerCamera.globalScale -- as far as the old shake goes
+        if savedSettings.screenShake ~= false then
+            x, y = x + (love.math.random() * 2 - 1) * i, y + (love.math.random() * 2 - 1) * i
+        end
+    else
+        playerCamera.shaker = 0
+    end
+    cam:lookAt(x, y)
+end
+
 function playerCamera.follow(dt)
+    sceneZoom(dt)
+    if playerCamera.focus and game.state == 0 then
+        followFocus(dt)
+        return
+    end
+    playerCamera.baseX, playerCamera.baseY = nil, nil
     local lerpFactor = 7 * dt
     local delayedCamPosition = {x = 0, y = 0}
     if game.state == 0 then
