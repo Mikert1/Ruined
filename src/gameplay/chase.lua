@@ -1,7 +1,7 @@
--- The chase, its opening (the sketch: .claude/tools/referance/Scene 3 The chase (sketch).md). At the master's place a
+-- The chase, its opening (the sketch: .claude/tools/referance/Scene 3 The chase (sketch).md). The master meets Kane at
+-- the gate of his place, gives him the stone and warns him never to put a stone in his body. On the training ground a
 -- boulder comes over the east wall at Kane and the master pushes him out of its way. They take cover behind the wall,
--- the master hands him the stone and starts to warn him, and the wall bursts on the master: the figure walks through
--- the hole. "RUN!" The figure chases Kane through the yard until he is out of the gate, then runs along the inside of
+-- the master tells him to keep the stone safe, and the wall bursts on him: the figure walks through the hole. "RUN!" The figure chases Kane through the yard until he is out of the gate, then runs along the inside of
 -- the wall level with him while he runs round on the road. Too slow, standing still or the wrong way, and it breaks
 -- through the wall beside him and has him (the scene goes back to "RUN!"). Round in time, on the road beside the west
 -- wall, the wall bursts beside him too and the figure comes out at him: he is cooked, he thinks. Then the master comes
@@ -19,17 +19,20 @@ local cliffs = require("src/gameplay/cliffs")
 local water = require("src/gameplay/water")
 
 -- ------------------------------------------------------------------ the staging (map px; a person's x, y = his feet)
-local KANE0, MASTER0 = { 1940, 306 }, { 1972, 298 }          -- on the training ground, Kane facing the master
+-- Kane comes along the road to the gate, the master waits for him in front of it: Kane on the left facing him, the
+-- master on his right, between him and the boulder. The boulder comes down where Kane stood, in front of the
+-- gateway's west half, so its east half stays open (the way out after "RUN!")
+local KANE_ROAD, KANE_GATE, MASTER_GATE = { { 1760, 432 }, { 1846, 432 } }, { 1848, 410 }, { 1880, 402 }
 local BOULDER = { 2110, 328 }                                 -- the boulder outside the east wall that comes at him
-local THROW_AT, THROW_TIME = { 1942, 298 }, 0.65              -- where it lands (where he stood), its flight (s)
-local KANE_DOWN, MASTER_DOWN = { 1912, 338 }, { 1925, 331 }   -- where the master's push puts them
+local THROW_AT, THROW_TIME = { 1850, 402 }, 0.65              -- where it lands (where he stood), its flight (s)
+local KANE_DOWN, MASTER_DOWN = { 1820, 442 }, { 1833, 435 }   -- where the master's push puts them (on the road)
 local KANE_COVER, MASTER_COVER = { 2036, 318 }, { 2036, 287 } -- behind the east wall, the master by the cells that burst
 local FIGURE_START, FIGURE_WALL, FIGURE_IN = { 2168, 214 }, { 2074, 289 }, { 2042, 289 }
 -- where the wall's stones throw him: past the stone sword, north of the boulder (he lies 33 px long, his head west)
 local MASTER_HIT = { 1974, 255 }
 local EAST_HOLE = { { 128, 17 }, { 128, 18 } }                -- wall cells (column, row, from 0)
 -- Kane's way round: out of the gate, along the road, north beside the west wall to the turn to the bridge
-local ROUTE = { { 2036, 318 }, { 1880, 342 }, { 1864, 362 }, { 1864, 432 }, { 1624, 432 }, { 1624, 290 } }
+local ROUTE = { { 2036, 318 }, { 1880, 342 }, { 1876, 362 }, { 1878, 400 }, { 1872, 432 }, { 1624, 432 }, { 1624, 290 } }
 local KICK, KICK_DRAG = { -340, -90 }, 0.5                    -- px/s: the dropkick sends it over the road into the river
 local BRIDGE_END = 1240                                       -- Kane west of this (on the rope bridge): the end
 
@@ -42,7 +45,7 @@ local LOOP = { x0 = 1704, x1 = 2024, y0 = 120, y1 = 344 }
 -- the east hole (so the wall on each side of it is a straight run, which has broken ends); within 40 px of the gate
 -- or the east hole (`gap`, along the wall) it goes through that instead. n: out of the yard.
 local WALLS = {
-    south = { row = 23, ranges = { { 106, 111 }, { 120, 125 } }, gap = 1864, n = { 0, 1 } },
+    south = { row = 23, ranges = { { 106, 111 }, { 120, 125 } }, gap = 1876, n = { 0, 1 } }, -- the gate's east half (the boulder is in front of the west half)
     north = { row = 5, ranges = { { 106, 125 } }, n = { 0, -1 } },
     west = { col = 104, ranges = { { 7, 20 } }, n = { -1, 0 } },
     east = { col = 128, ranges = { { 7, 14 }, { 20, 20 } }, gap = 288, n = { 1, 0 } },
@@ -1015,12 +1018,38 @@ local function opening()
     phase = "opening"
     reloadMap()
     takeControl()
-    master.x, master.y = MASTER0[1], MASTER0[2]
-    kaneAt(KANE0[1], KANE0[2])
+    -- the master waits in the gateway; Kane comes up the road to him
+    master.x, master.y = MASTER_GATE[1], MASTER_GATE[2]
+    kaneAt(KANE_ROAD[1][1], KANE_ROAD[1][2])
     kaneAnim("idle", "right")
-    cut((KANE0[1] + MASTER0[1]) / 2, KANE0[2] - 14)
-    playerCamera.zoomMul = 1.15
-    wait(1.2)
+    cut(1830, 410)
+    playerCamera.zoomMul = 1.3
+    look((KANE_GATE[1] + MASTER_GATE[1]) / 2, (KANE_GATE[2] + MASTER_GATE[2]) / 2 - 14, 2, 1.45)
+    walk("kane", { KANE_ROAD[2], KANE_GATE }, 80)
+    kaneAnim("idle", "right")
+    wait(0.3)
+    say(master, "Kane. Good, you came.", { hold = 0.6 })
+    waitLine()
+    say(master, "Here.", { hold = 0.3 })
+    waitLine()
+    -- the stone: from his hand into Kane's
+    do
+        local kx, ky = kane()
+        stoneItem.hidden = false
+        during(0.5, function(p)
+            stoneItem.x, stoneItem.y = lerp(master.x - 2, kx + 2, p), lerp(master.y, ky, p)
+            stoneItem.z = lerp(12, 10, p) + math.sin(p * math.pi) * 6
+            stoneItem.baseY = stoneItem.y + 1
+        end)
+        stoneItem.hidden = true
+        fx.ring(kx, ky, 2, 12, 0.5, 0.35, GLOW, 0.7)
+    end
+    wait(0.4)
+    say(master, "We don't have much time.", { hold = 0.7 })
+    waitLine()
+    say(master, "I need you to never put a stone in your body.", { cps = 26, hold = 1.2 })
+    waitLine()
+    wait(0.6)
 
     -- a boulder outside the east wall is taken by the power; the figure, out of sight behind the pines, throws it
     local entry = objectsManager.takeRock(BOULDER[1], BOULDER[2], 30)
@@ -1040,18 +1069,18 @@ local function opening()
         kaneAnim("idle", "right") -- Kane looks up too
     end)
     -- the camera drifts over to the light behind the wall
-    look(lerp(KANE0[1], BOULDER[1], 0.62), lerp(KANE0[2], BOULDER[2], 0.62) - 22, 2.2, 1.3)
+    look(lerp(KANE_GATE[1], BOULDER[1], 0.55), lerp(KANE_GATE[2], BOULDER[2], 0.55) - 22, 2.2, 1.3)
     waitUntil(function() return rock.phase == "fly" end)
 
     -- it comes: slow, and the master throws himself at Kane
     slow(0.3, 7)
-    look(KANE0[1] + 4, KANE0[2] - 14, 9, 1.6)
+    look(KANE_GATE[1] + 4, KANE_GATE[2] - 14, 9, 1.6)
     local mx0, my0 = master.x, master.y
     during(0.22, function(p)
-        master.x, master.y = lerp(mx0, KANE0[1] + 9, p * p), lerp(my0, KANE0[2] - 3, p * p)
+        master.x, master.y = lerp(mx0, KANE_GATE[1] + 9, p * p), lerp(my0, KANE_GATE[2] - 3, p * p)
         master.r = -0.4 * p
     end)
-    fx.play("soft", KANE0[1], KANE0[2], 0.8, 0.8)
+    fx.play("soft", KANE_GATE[1], KANE_GATE[2], 0.8, 0.8)
     local kx0, ky0 = kane()
     lie()
     local mx1, my1 = master.x, master.y
@@ -1075,38 +1104,42 @@ local function opening()
     end)
     wait(0.3)
     kaneAnim("idle", "right")
-    say(master, "Behind the wall!", { hold = 0.4 })
-    spawn(function() walk(master, { { 2004, 304 }, MASTER_COVER }, 105) end)
-    walk("kane", { { 1990, 326 }, KANE_COVER }, 100)
+    say(master, "Take cover!", { hold = 0.4 })
+    -- in through the gate (past the boulder's east side) and over to the east wall; Kane a moment after him, taking
+    -- it in
+    spawn(function() walk(master, { { 1876, 420 }, { 1876, 358 }, { 2004, 304 }, MASTER_COVER }, 105) end)
+    -- the camera goes with them, on the two of them, until Kane is in cover
+    local running = true
+    spawn(function()
+        while running do
+            local kx, ky = kane()
+            look((kx * 2 + master.x) / 3, (ky * 2 + master.y) / 3 - 14, 5, 1.3)
+            coroutine.yield()
+        end
+    end)
+    wait(0.55)
+    walk("kane", { { 1874, 426 }, { 1874, 354 }, { 1990, 326 }, KANE_COVER }, 100)
+    running = false
     crouch("left")
     look(KANE_COVER[1] + 22, (KANE_COVER[2] + MASTER_COVER[2]) / 2 - 22, 2.5, 1.45)
 
     -- the figure comes out from behind the pines and walks slowly to the wall while he talks
     figure.hidden, figure.x, figure.y = false, FIGURE_START[1], FIGURE_START[2]
     local talk = 5.6
+    local talkStart = clock
     spawn(function()
         local way = dist(FIGURE_START[1], FIGURE_START[2], 2120, 262) + dist(2120, 262, FIGURE_WALL[1], FIGURE_WALL[2])
         walk(figure, { { 2120, 262 }, FIGURE_WALL }, way / talk)
     end)
     wait(0.3)
-    say(master, "There is no time to explain.", { hold = 0.8 })
+    say(master, "Stay down.", { hold = 0.9 })
     waitLine()
-    say(master, "Take this...", { hold = 0.2 })
+    say(master, "Whatever happens...", { hold = 0.5 })
     waitLine()
-    -- the stone: from his hand into Kane's
-    local kx, ky = kane()
-    stoneItem.hidden = false
-    during(0.5, function(p)
-        stoneItem.x, stoneItem.y = lerp(master.x - 4, kx + 2, p), lerp(master.y, ky, p)
-        stoneItem.z = lerp(12, 10, p) + math.sin(p * math.pi) * 6
-        stoneItem.baseY = stoneItem.y + 1
-    end)
-    stoneItem.hidden = true
-    fx.ring(kx, ky, 2, 12, 0.5, 0.35, GLOW, 0.7)
-    say(master, "...and run.", { hold = 0.6 })
-    waitLine()
-    local warning = "Oh, and never put a stone in your body..."
-    local stopAt = #"Oh, and never put a stone in your bo"
+    -- the last line is cut off by the wall right as the figure gets there
+    local warning = "...you keep that stone safe. With your life."
+    local stopAt = #"...you keep that stone safe. With your li"
+    waitUntil(function() return clock - talkStart >= talk - stopAt / 24 end)
     say(master, warning, { cps = 24, stopAt = stopAt })
     spawn(function()
         waitUntil(function() return line and line.shown >= 14 end)
