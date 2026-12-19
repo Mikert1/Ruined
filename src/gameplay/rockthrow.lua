@@ -962,6 +962,31 @@ local function drawSilhouette(q, x, y, colour, alpha)
     love.graphics.draw(partsImage, q, x, y)
 end
 
+-- any sprite held by the power (g 0-1): a cyan outline round it, the sprite with the world's look, a cyan sheen over
+-- it (the stone wall the figure breaks, its flying stones: objects.lua, wallbreak.lua)
+function rockthrow.drawGlowing(image, quad, x, y, g, alpha)
+    alpha = alpha or 1
+    love.graphics.setShader(silhouette)
+    for _, o in ipairs({ { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
+        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.22 * g * alpha)
+        love.graphics.draw(image, quad, x + o[1], y + o[2])
+    end
+    for _, o in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.85 * g * alpha)
+        love.graphics.draw(image, quad, x + o[1], y + o[2])
+    end
+    worldLook()
+    love.graphics.setColor(1, 1, 1, alpha)
+    love.graphics.draw(image, quad, x, y)
+    love.graphics.setShader(silhouette)
+    love.graphics.setBlendMode("add")
+    love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.28 * g * alpha)
+    love.graphics.draw(image, quad, x, y)
+    love.graphics.setBlendMode("alpha")
+    love.graphics.setColor(1, 1, 1, 1)
+    worldLook()
+end
+
 -- one thrown rock, sorted with the trees and the player by its foot (objects.lua calls this)
 function rockthrow.drawRock(r)
     local q = partsQuads[r.entry.tile]

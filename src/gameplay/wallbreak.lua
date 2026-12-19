@@ -17,6 +17,9 @@ local SHADOW = { 38 / 255, 37 / 255, 37 / 255, 85 / 255 }
 local image, quads
 local rubble = {}  -- stones lying on the ground: {quad, x, y}
 local stones = {}  -- stones flying out of the wall (actors in objectsManager.actors)
+local fading = {}  -- wall tiles still glowing from the power after the burst (their glow fades)
+local GLOW = { 110 / 255, 245 / 255, 1 } -- the stone's power: the figure breaks the wall with it
+local GLOW_FADE = 0.7 -- s
 
 function wallbreak.load()
     if not image then
@@ -29,7 +32,7 @@ function wallbreak.load()
     for _, s in ipairs(stones) do
         s.gone = true
     end
-    rubble, stones = {}, {}
+    rubble, stones, fading = {}, {}, {}
 end
 
 local function rand(a, b)
@@ -77,10 +80,15 @@ end
 -- a stone flying out of the wall: it flies, drops, bounces once or twice and lies where it stops (as rubble)
 local function flyingStone(x, y, z, vx, vy, vz, piece)
     local s = { x = x, y = y, z = z, vx = vx, vy = vy, vz = vz, piece = piece, baseY = y, bounces = 0,
-        level = cliffs.levelAt(x, y) }
+        level = cliffs.levelAt(x, y), glow = 1 }
     function s.draw(self)
-        love.graphics.setColor(1, 1, 1, 1)
-        love.graphics.draw(image, quads[self.piece], math.floor(self.x - 8 + 0.5), math.floor(self.y - 24 - self.z + 0.5))
+        local dx, dy = math.floor(self.x - 8 + 0.5), math.floor(self.y - 24 - self.z + 0.5)
+        if self.glow > 0 then -- still held by the power that tore it out
+            rockthrow.drawGlowing(image, quads[self.piece], dx, dy, self.glow)
+        else
+            love.graphics.setColor(1, 1, 1, 1)
+            love.graphics.draw(image, quads[self.piece], dx, dy)
+        end
     end
     stones[#stones + 1] = s
     objectsManager.actors[#objectsManager.actors + 1] = s
@@ -128,6 +136,10 @@ function wallbreak.burst(cells, dirx, diry, opts)
                     e.broken = true
                     e.image, e.quad = image, quads[side[3]]
                 end
+                if e and not opts.instant then -- the broken ends glow a moment with the power
+                    e.glow = math.max(e.glow or 0, 0.6)
+                    fading[#fading + 1] = e
+                end
             end
         end
     end
@@ -162,6 +174,16 @@ function wallbreak.burst(cells, dirx, diry, opts)
         fx.dust(hx + rand(-10, 10), hy + rand(-4, 4), rand(-12, 12), rand(-6, 6), rand(0.9, 1.4), 1)
     end
     fx.ring(hx, hy, 4, 34, 0.5, 0.35, { 0.85, 0.8, 0.7 }, 0.5)
+    -- the power that broke it: a cyan shockwave over the ground, a white flash in the hole, sparks of light
+    fx.ring(hx, hy, 6, 52, 0.5, 0.4, GLOW, 1)
+    fx.ring(hx, hy, 2, 20, 0.5, 0.18, { 1, 1, 1 }, 0.9)
+    fx.star(hx, hy - 10)
+    for _ = 1, 10 do
+        local a = math.atan2(diry, dirx) + rand(-1.2, 1.2)
+        local sp = rand(40, 120)
+        fx.bit(hx + rand(-4, 4), hy + rand(-4, 4), rand(4, 16), math.cos(a) * sp, math.sin(a) * sp * 0.6, rand(-10, 30),
+            GLOW, rand(0.25, 0.45), { gravity = 0 })
+    end
     fx.shake(0.7)
     fx.play("land", hx, hy, 1, 0.8)
     fx.play("stone", hx, hy, 1, 0.9)
@@ -170,11 +192,19 @@ end
 
 -- the stones in the air: they fly, drop and stop; one that stopped lies there as rubble
 function wallbreak.update(dt)
+    for i = #fading, 1, -1 do
+        local e = fading[i]
+        e.glow = math.max(0, (e.glow or 0) - dt / GLOW_FADE)
+        if e.glow <= 0 then
+            table.remove(fading, i)
+        end
+    end
     for i = #stones, 1, -1 do
         local s = stones[i]
         if s.gone then
             table.remove(stones, i)
         else
+            s.glow = math.max(0, s.glow - dt / GLOW_FADE)
             local drag = math.exp(-1.2 * dt)
             s.vx, s.vy = s.vx * drag, s.vy * drag
             local px, py = s.x, s.y

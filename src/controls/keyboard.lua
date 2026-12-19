@@ -110,8 +110,12 @@ function love.keypressed(key)
                     chase.stop() -- ctrl + F1: stop it
                 end
             else
-                -- F1 from the start, shift + F1 from "RUN!"
-                chase.start(love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift"))
+                -- F1 from the start, shift + F1 from "RUN!", alt + F1 from the bridge (after the dropkick)
+                if love.keyboard.isDown("lalt") or love.keyboard.isDown("ralt") then
+                    chase.start("bridge")
+                else
+                    chase.start((love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift")) and "run" or nil)
+                end
             end
         end
         if story.npc.interaction == true then

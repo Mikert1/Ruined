@@ -10,6 +10,7 @@ controls.keys = {
     devMode = "tab",
     focus = "q",
     map = "m",
+    sprint = "lshift", -- hold to run (player.lua)
 }
 controls.default = {
     interact = "e",
@@ -21,6 +22,7 @@ controls.default = {
     devMode = "tab",
     focus = "q",
     map = "m",
+    sprint = "lshift", -- hold to run (player.lua)
 }
 controls.searchForKey = nil
 

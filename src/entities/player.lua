@@ -216,6 +216,23 @@ function player.update(dt)
     end
 end
 
+-- Sprint: holding the sprint key (left shift; on a controller the left shoulder button) makes him SPRINT times as fast.
+-- He keeps his walk, played SPRINT times as fast too, so his feet don't slide (and the footsteps, which follow its
+-- frames, come faster). Not while swimming.
+player.SPRINT = 1.5
+function player.sprinting()
+    if player.isSwimming or player.fear then
+        return false
+    end
+    if game.controlType == 0 then
+        return love.keyboard.isDown(controls.keys.sprint or "lshift", "rshift")
+    end
+    return controller.joysticks ~= nil and controller.joysticks:isGamepadDown("leftshoulder")
+end
+
+-- Fear (a scene sets player.fear = {slow, face = function() return x, y end}): he can still be moved, but only slowly,
+-- and he keeps facing what he is afraid of: going away from it he walks backwards (the chase, chase.lua).
+
 -- walk towards (x, y) through the bump world, but never off the map: the goal is kept inside its edges
 -- (the feet box stays on the map, and his head too: he is about 30 px tall)
 local function moveWithinMap(x, y)
@@ -315,6 +332,11 @@ function player.movement(dt)
                 --player.focus = false
                 -- only hot water dammage
             end
+            if player.sprinting() then
+                dx, dy = dx * player.SPRINT, dy * player.SPRINT
+            elseif player.fear then
+                dx, dy = dx * player.fear.slow, dy * player.fear.slow
+            end
             moveWithinMap(player.x + dx, player.y + dy)
         end
     else
@@ -333,18 +355,33 @@ function player.movement(dt)
                 dy = player.speed * dt * (controller.joysticks:getGamepadAxis("lefty") * 0.8)
                 player.isMoving = true
             end
+            if player.sprinting() then
+                dx, dy = dx * player.SPRINT, dy * player.SPRINT
+            elseif player.fear then
+                dx, dy = dx * player.fear.slow, dy * player.fear.slow
+            end
             moveWithinMap(player.x + dx, player.y + dy)
         end
     end
     -- face the way we move (8 directions), then stand, walk or swim that way
-    if player.isMoving and (dx ~= 0 or dy ~= 0) then
+    if player.fear and player.fear.face then
+        local fx, fy = player.fear.face()
+        player.setDir(player.dirFromVector(fx - (player.x + 6), fy - (player.y + 1)))
+    elseif player.isMoving and (dx ~= 0 or dy ~= 0) then
         player.setDir(player.dirFromVector(dx, dy))
     end
     if player.isDead == false and player.focusAnim == false then
         player.pickAnimation()
     end
     if (player.focusAnim == true or player.isMoving) == true and player.isDead == false then
-        player.anim:update(dt) -- the footsteps follow its frames (footsteps.lua)
+        -- the footsteps follow its frames (footsteps.lua); sprinting plays the walk faster
+        local rate = 1
+        if player.isMoving and player.sprinting() then
+            rate = player.SPRINT
+        elseif player.fear then
+            rate = 0.5 -- small, hesitant steps
+        end
+        player.anim:update(dt * rate)
     else
         if player.isDead == false then
             player.anim:update(dt)

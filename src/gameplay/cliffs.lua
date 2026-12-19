@@ -56,7 +56,48 @@ local function cliffCorners(map)
     return byGid
 end
 
+-- Under a bridge's deck the cliffs are painted like everywhere else (the gorge's walls go on under the rope bridge),
+-- but their walls would block it: the colliders of cliff tiles whose box's middle is on the deck (a dry tile on the
+-- `flat` layer, between its rails: the boxes named north and south) are taken out of the bump world, and out of the
+-- map's list of them, which bump_removeLayer goes through when the map is left.
+local function clearUnderDecks(map)
+    local flat, list = map.layers["flat"], map.bump_collidables
+    if not flat or not flat.objects or not list or not map.bump_world then
+        return
+    end
+    local decks = {}
+    for _, object in ipairs(flat.objects) do
+        local tile = object.gid and map.tiles[object.gid]
+        local boxes = tile and tile.properties and tile.properties.dry and tile.objectGroup and tile.objectGroup.objects
+        local north, south
+        for _, b in ipairs(boxes or {}) do
+            if b.name == "north" then north = b elseif b.name == "south" then south = b end
+        end
+        if north and south then
+            local top = object.y - tile.height
+            decks[#decks + 1] = { x0 = object.x, x1 = object.x + tile.width, y0 = top + north.y + north.height,
+                y1 = top + south.y }
+        end
+    end
+    for i = #list, 1, -1 do
+        local item = list[i]
+        if item.layer and levelOf(item.layer.name) then
+            local cx, cy = item.x + item.width / 2, item.y + item.height / 2
+            for _, d in ipairs(decks) do
+                if cx > d.x0 and cx < d.x1 and cy > d.y0 and cy < d.y1 then
+                    if map.bump_world:hasItem(item) then
+                        map.bump_world:remove(item)
+                    end
+                    table.remove(list, i)
+                    break
+                end
+            end
+        end
+    end
+end
+
 function cliffs.load(map)
+    clearUnderDecks(map)
     batches, layers, shapes, maxLevel = {}, {}, {}, 0
     for _, layer in ipairs(map.layers) do
         if layer.type == "tilelayer" and levelOf(layer.name) then
