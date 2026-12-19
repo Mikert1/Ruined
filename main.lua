@@ -7,7 +7,7 @@ love.window.setIcon(love.image.newImageData("assets/textures/gui/title/logo1.png
 -- love._openConsole()
 
 -- global variables
-local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain, focusview, footsteps, chase
+local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain, focusview, footsteps, chase, interiors
 
 local function loader()
     if loadState > 1 then
@@ -50,6 +50,7 @@ local function loader()
         focusview = require("src/gameplay/focusview")
         minigame = require("src/gameplay/minigame")
         chase = require("src/gameplay/chase")
+        interiors = require("src/gameplay/interiors")
 
         story.loadAssets()
         worldManagement.loadAssets()
@@ -163,6 +164,7 @@ function love.update(dt)
         settings.update()
         button:UpdateAll(dt)
         objectsManager.update(dt)
+        interiors.update(dt) -- after the player moved: is he in a house (before the rain: its sound is muffled inside)
         rain.update(dt)
         focusview.update(dt)
         particle.update(dt)
@@ -182,22 +184,31 @@ function love.draw()
             worldManagement:draw()
             debug.world:draw()
             story.npc:draw()
-            weapon.draw()
+            -- in a house, the player and his sword are drawn in it, over everything (interiors.draw)
+            local inHouse = interiors.holdsPlayer()
+            if not inHouse then
+                weapon.draw()
+            end
 
             love.graphics.setShader()
             enemymanager:draw()
             particle.draw()
-            player:draw()
+            if not inHouse then
+                player:draw()
+            end
             lan.drawPlayer2()
             enemymanager:draw2L()
             focusview.resume()
 
             worldManagement:draw2dLayer()
-            weapon.draw2L()
+            if not inHouse then
+                weapon.draw2L()
+            end
             story.npc:draw2L()
             
             worldManagement:drawDarkness()
             rain.draw() -- the rain's light, splashes and drops, over the whole world
+            interiors.draw() -- inside a house: the outside dark, the house gone, its inside and the player in it
         playerCamera.detach()
             worldManagement:drawLabels() -- place names (F5)
             chase.drawScreen() -- the scene's lines over the speaker's head, its fades

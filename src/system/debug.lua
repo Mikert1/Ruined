@@ -66,6 +66,7 @@ function debug:draw()
         love.graphics.print(rockthrow.status(), 2, 152)
         love.graphics.print(footsteps.status(), 2, 167)
         love.graphics.print(require("src/gameplay/chase").status(), 2, 182)
+        love.graphics.print(require("src/gameplay/interiors").status(), 2, 197)
 
         --right
         love.graphics.print(debug.gameName, love.graphics.getWidth() - font:getWidth(debug.gameName) - 2, 2)

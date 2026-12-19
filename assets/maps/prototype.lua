@@ -10,7 +10,7 @@ return {
   tilewidth = 16,
   tileheight = 16,
   nextlayerid = 20,
-  nextobjectid = 999,
+  nextobjectid = 1003,
   properties = {
     ["layout"] = 6
   },
@@ -9031,11 +9031,16 @@ return {
         {
           id = 0,
           properties = {
+            ["doorW"] = 34,
+            ["doorX"] = 239,
+            ["floor"] = "wood",
+            ["interior"] = true,
             ["skyline"] = "20,19,19,19,18,18,17,17,16,15,15,14,14,13,12,12,12,11,11,10,10,9,9,7,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,9,9,10,10,11,11,11,12,12,12,13,13,14,15,15,16,16,17,18,18,19,19,20,19,21,999,999",
             ["smokeX"] = 95,
             ["smokeX2"] = 392,
             ["smokeY"] = 21,
-            ["smokeY2"] = 21
+            ["smokeY2"] = 21,
+            ["wallHeight"] = 48
           },
           objectGroup = {
             type = "objectgroup",
@@ -9057,13 +9062,14 @@ return {
                 type = "",
                 shape = "rectangle",
                 x = 367,
-                y = 114,
+                y = 98,
                 width = 88,
-                height = 47,
+                height = 63,
                 rotation = 0,
                 visible = true,
                 properties = {
-                  ["collidable"] = true
+                  ["collidable"] = true,
+                  ["room"] = true
                 }
               },
               {
@@ -9072,13 +9078,14 @@ return {
                 type = "",
                 shape = "rectangle",
                 x = 10,
-                y = 114,
+                y = 98,
                 width = 146,
-                height = 53,
+                height = 69,
                 rotation = 0,
                 visible = true,
                 properties = {
-                  ["collidable"] = true
+                  ["collidable"] = true,
+                  ["room"] = true
                 }
               },
               {
@@ -9087,13 +9094,14 @@ return {
                 type = "",
                 shape = "rectangle",
                 x = 156,
-                y = 114,
+                y = 98,
                 width = 211,
-                height = 66,
+                height = 82,
                 rotation = 0,
                 visible = true,
                 properties = {
-                  ["collidable"] = true
+                  ["collidable"] = true,
+                  ["room"] = true
                 }
               },
               {
@@ -9101,14 +9109,15 @@ return {
                 name = "door wall",
                 type = "",
                 shape = "rectangle",
-                x = 207,
+                x = 210,
                 y = 180,
-                width = 98,
+                width = 92,
                 height = 14,
                 rotation = 0,
                 visible = true,
                 properties = {
-                  ["collidable"] = true
+                  ["collidable"] = true,
+                  ["room"] = true
                 }
               },
               {
@@ -9229,9 +9238,9 @@ return {
                 name = "plinth right",
                 type = "",
                 shape = "rectangle",
-                x = 84,
+                x = 85,
                 y = 47,
-                width = 13,
+                width = 12,
                 height = 8,
                 rotation = 0,
                 visible = true,
@@ -22539,34 +22548,6 @@ return {
           properties = {}
         },
         {
-          id = 994,
-          name = "inn",
-          type = "",
-          shape = "rectangle",
-          x = 1484,
-          y = 1771,
-          width = 463,
-          height = 211,
-          rotation = 0,
-          gid = 330,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 995,
-          name = "inn_porch",
-          type = "",
-          shape = "rectangle",
-          x = 1691,
-          y = 1771,
-          width = 97,
-          height = 55,
-          rotation = 0,
-          gid = 331,
-          visible = true,
-          properties = {}
-        },
-        {
           id = 996,
           name = "inn_table_a",
           type = "",
@@ -22605,6 +22586,34 @@ return {
           height = 193,
           rotation = 0,
           gid = 334,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 1001,
+          name = "inn",
+          type = "",
+          shape = "rectangle",
+          x = 1484,
+          y = 1771,
+          width = 463,
+          height = 211,
+          rotation = 0,
+          gid = 330,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 1002,
+          name = "inn_porch",
+          type = "",
+          shape = "rectangle",
+          x = 1691,
+          y = 1771,
+          width = 97,
+          height = 55,
+          rotation = 0,
+          gid = 331,
           visible = true,
           properties = {}
         }

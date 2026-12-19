@@ -591,12 +591,14 @@ function objectsManager.draw(drawLayer)
             drawMoving(moving[f])
             f = f + 1
         end
-        if inLayer(tree.baseY) then
+        -- a house fades away while its inside shows (interiors.lua), and what fades with it (the inn's porch)
+        local alpha = tree.room and tree.alpha * tree.room.house or tree.alpha
+        if inLayer(tree.baseY) and alpha > 0.002 then
             if tree.x < x1 and tree.x + tree.width > x0 and tree.y < y1 and tree.y + tree.height > y0 then
                 if tree.glow and tree.glow > 0 then -- held by the stone's power (the chase's wall)
-                    rockthrow.drawGlowing(tree.image, tree.quad, tree.x, tree.y, tree.glow, tree.alpha)
+                    rockthrow.drawGlowing(tree.image, tree.quad, tree.x, tree.y, tree.glow, alpha)
                 else
-                    love.graphics.setColor(1, 1, 1, tree.alpha)
+                    love.graphics.setColor(1, 1, 1, alpha)
                     love.graphics.draw(tree.image, tree.quad, tree.x, tree.y)
                 end
             end

@@ -2,7 +2,7 @@ local worldManagement = {}
 
 -- load assets
 local sti, bump
-local camera, story, shader, gui, stone, boss, file, objectsManager, water, cliffs, rain, footsteps
+local camera, story, shader, gui, stone, boss, file, objectsManager, water, cliffs, rain, footsteps, interiors
 
 function worldManagement.loadAssets()
     bump = require 'src/library/bump'
@@ -19,6 +19,7 @@ function worldManagement.loadAssets()
     cliffs = require("src/gameplay/cliffs")
     rain = require("src/gameplay/rain")
     footsteps = require("src/gameplay/footsteps")
+    interiors = require("src/gameplay/interiors")
 end
 
 -- The maps, by the name saves use (data.world): the file, the window title and where the map sits on the
@@ -193,6 +194,7 @@ function worldManagement.teleport(loc)
     rain.load(currentWorld)
     footsteps.load(currentWorld)
     loadObjectsForWorld(worldManagement.thisWorld)
+    interiors.load(currentWorld) -- houses you can walk into: their walls' colliders, their insides (interiors.lua)
     worldManagement.spawn()
     playerCamera.cam:lookAt(player.x - 6, player.y - 8)
 end

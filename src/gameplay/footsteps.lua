@@ -1,8 +1,9 @@
 -- Footsteps (since 2026-12-13): one sound per footfall, when a foot comes down in the walk animation (the frames in
 -- its `steps`: 1 and 4 of the 6-frame walk, every 0.24 s), by what is under the player's feet: grass, tall grass and
 -- wheat, the dirt paths, ploughed soil, planks (the pier, the footbridge, the rope bridge), stone (the stone bridge,
--- the cliff stairs). Swimming strokes, wading in and stepping out of the water. In the rain a wet layer goes over
--- each step, as loud as the ground is wet, and on the path a foot in a puddle splashes.
+-- the cliff stairs), the floor inside a house (interiors.lua; dry, so no wet layer there). Swimming strokes, wading
+-- in and stepping out of the water. In the rain a wet layer goes over each step, as loud as the ground is wet, and on
+-- the path a foot in a puddle splashes.
 --
 -- The sounds are sheets (assets/audio/step_<sheet>.ogg) built by .claude/tools/steps/step_sound.py: each holds its
 -- variants one after another, each in a slot of SLOT seconds, starting PAD into it. Keep SHEETS and PAD in step with
@@ -11,6 +12,7 @@
 local water = require("src/gameplay/water")
 local cliffs = require("src/gameplay/cliffs")
 local rain = require("src/gameplay/rain")
+local interiors = require("src/gameplay/interiors")
 
 local footsteps = {}
 
@@ -189,8 +191,12 @@ function footsteps.load(map)
     end
 end
 
--- what is under the feet at a map point
+-- what is under the feet at a map point (and true inside a house: dry, no rain on it)
 local function groundAt(x, y)
+    local floor = interiors.floorAt(x, y)
+    if floor then
+        return floor, true
+    end
     for _, f in ipairs(flats) do
         if x >= f.x and x < f.x + f.w and y >= f.y and y < f.y + f.h then
             if not f.data then
@@ -221,7 +227,7 @@ end
 footsteps.groundAt = groundAt
 
 local function step(x, y)
-    local ground = groundAt(x, y)
+    local ground, indoors = groundAt(x, y)
     local g = GROUNDS[ground] or GROUNDS.grass
     lastGround = ground
     -- softer while he gets going (he speeds up from 5 to 10 over half a second; the stairs hold him at 5)
@@ -232,7 +238,7 @@ local function step(x, y)
     play(g.sheet, pace * (inPuddle and 0.6 or 1), pan)
     if inPuddle then
         play("puddle", pace * math.min(1, (rain.wet - 0.3) / 0.4), pan)
-    else
+    elseif not indoors then
         -- the ground is wet while it rains and stays wet while the puddles dry
         local wet = math.max(rain.wet, rain.amount)
         if wet > 0.02 then

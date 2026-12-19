@@ -338,13 +338,30 @@ local function measureGround()
 end
 
 local MUFFLED = { type = "lowpass", volume = 0.6, highgain = 0.2 }
-local muffled = false
+-- inside a house (interiors.lua sets rain.indoors, 0 outside to 1 inside, following its fade): the rain is outside,
+-- duller and quieter
+local INDOORS = { volume = 0.55, highgain = 0.15 }
+rain.indoors = 0
+local muffled = nil -- which filter the sources have now
 
--- the pause menu muffles the rain; not every sound driver can filter, so a failure is just ignored
-local function setFilter(source, on)
+-- the pause menu muffles the rain, and so does being inside; a key for the filter (in steps, so it isn't set again
+-- every frame) and the filter
+local function filterNow()
+    if game.esc == true then
+        return "paused", MUFFLED
+    end
+    local k = math.floor((rain.indoors or 0) * 20 + 0.5) / 20
+    if k <= 0 then
+        return "none", nil
+    end
+    return k, { type = "lowpass", volume = 1 - (1 - INDOORS.volume) * k, highgain = 1 - (1 - INDOORS.highgain) * k }
+end
+
+-- not every sound driver can filter, so a failure is just ignored
+local function setFilter(source, filter)
     pcall(function()
-        if on then
-            source:setFilter(MUFFLED)
+        if filter then
+            source:setFilter(filter)
         else
             source:setFilter()
         end
@@ -383,19 +400,19 @@ local function updateSound()
             end
         end
     end
-    local paused = game.esc == true
+    local key, filter = filterNow()
     for name, s in pairs(sources) do
         if not s:isPlaying() then
             -- every shower starts somewhere else in the loops
             s:seek(math.random() * s:getDuration("seconds") * 0.95)
-            setFilter(s, paused)
+            setFilter(s, filter)
             s:play()
-        elseif paused ~= muffled then
-            setFilter(s, paused)
+        elseif key ~= muffled then
+            setFilter(s, filter)
         end
         s:setVolume(wanted[name])
     end
-    muffled = paused
+    muffled = key
 end
 
 local function age(list, life, dt)
