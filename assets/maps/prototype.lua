@@ -10,7 +10,7 @@ return {
   tilewidth = 16,
   tileheight = 16,
   nextlayerid = 20,
-  nextobjectid = 993,
+  nextobjectid = 994,
   properties = {
     ["layout"] = 6
   },
@@ -8853,6 +8853,165 @@ return {
         {
           id = 29,
           probability = 0.6
+        }
+      }
+    },
+    {
+      name = "kanehouse",
+      firstgid = 329,
+      class = "",
+      tilewidth = 225,
+      tileheight = 205,
+      spacing = 0,
+      margin = 0,
+      columns = 1,
+      image = "../textures/world/structures/kanehouse/kanehouse.png",
+      imagewidth = 225,
+      imageheight = 205,
+      objectalignment = "unspecified",
+      tilerendersize = "tile",
+      fillmode = "stretch",
+      tileoffset = {
+        x = 0,
+        y = 0
+      },
+      grid = {
+        orientation = "orthogonal",
+        width = 225,
+        height = 205
+      },
+      properties = {},
+      wangsets = {},
+      tilecount = 1,
+      tiles = {
+        {
+          id = 0,
+          properties = {
+            ["skyline"] = "49,48,46,44,43,41,40,36,34,32,30,29,25,23,21,19,18,15,13,11,10,8,5,3,0,0,0,0,4,7,9,10,13,14,16,18,20,22,24,27,29,31,32,35,37,39,42,43,45,47,50,50,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,42,41,41,41,41,41,41,41,41,41,41,65,65,65,65,65,65,65,65,65,66",
+            ["smokeX"] = 196,
+            ["smokeY"] = 43
+          },
+          objectGroup = {
+            type = "objectgroup",
+            draworder = "index",
+            id = 2,
+            name = "",
+            class = "",
+            visible = true,
+            opacity = 1,
+            offsetx = 0,
+            offsety = 0,
+            parallaxx = 1,
+            parallaxy = 1,
+            properties = {},
+            objects = {
+              {
+                id = 1,
+                name = "porch and wing walls",
+                type = "",
+                shape = "rectangle",
+                x = 96,
+                y = 130,
+                width = 124,
+                height = 45,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 2,
+                name = "main walls",
+                type = "",
+                shape = "rectangle",
+                x = 7,
+                y = 140,
+                width = 91,
+                height = 49,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 3,
+                name = "porch post left",
+                type = "",
+                shape = "rectangle",
+                x = 99,
+                y = 180,
+                width = 12,
+                height = 8,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 4,
+                name = "porch post right",
+                type = "",
+                shape = "rectangle",
+                x = 146,
+                y = 180,
+                width = 11,
+                height = 8,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 5,
+                name = "woodshed",
+                type = "",
+                shape = "rectangle",
+                x = 7,
+                y = 186,
+                width = 43,
+                height = 17,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 6,
+                name = "barrel",
+                type = "",
+                shape = "rectangle",
+                x = 52,
+                y = 189,
+                width = 18,
+                height = 15,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              },
+              {
+                id = 7,
+                name = "bush",
+                type = "",
+                shape = "rectangle",
+                x = 196,
+                y = 175,
+                width = 28,
+                height = 15,
+                rotation = 0,
+                visible = true,
+                properties = {
+                  ["collidable"] = true
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -21505,20 +21664,6 @@ return {
       properties = {},
       objects = {
         {
-          id = 4,
-          name = "kanes_house",
-          type = "",
-          shape = "rectangle",
-          x = 469,
-          y = 1832,
-          width = 252,
-          height = 216,
-          rotation = 0,
-          gid = 115,
-          visible = true,
-          properties = {}
-        },
-        {
           id = 5,
           name = "bakery",
           type = "",
@@ -21977,6 +22122,20 @@ return {
           height = 128,
           rotation = 0,
           gid = 167,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 993,
+          name = "kanes_house",
+          type = "",
+          shape = "rectangle",
+          x = 492,
+          y = 1825,
+          width = 225,
+          height = 205,
+          rotation = 0,
+          gid = 329,
           visible = true,
           properties = {}
         }

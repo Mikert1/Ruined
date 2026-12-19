@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="140" height="190" tilewidth="16" tileheight="16" infinite="0" nextlayerid="20" nextobjectid="993">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="140" height="190" tilewidth="16" tileheight="16" infinite="0" nextlayerid="20" nextobjectid="994">
  <editorsettings>
   <export target="prototype.lua" format="lua"/>
  </editorsettings>
@@ -2668,6 +2668,53 @@
    </wangset>
   </wangsets>
  </tileset>
+ <tileset firstgid="327" name="kanehouse" tilewidth="225" tileheight="205" tilecount="1" columns="1">
+  <image source="../textures/world/structures/kanehouse/kanehouse.png" width="225" height="205"/>
+  <tile id="0">
+   <properties>
+    <property name="skyline" value="49,48,46,44,43,41,40,36,34,32,30,29,25,23,21,19,18,15,13,11,10,8,5,3,0,0,0,0,4,7,9,10,13,14,16,18,20,22,24,27,29,31,32,35,37,39,42,43,45,47,50,50,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,42,41,41,41,41,41,41,41,41,41,41,65,65,65,65,65,65,65,65,65,66"/>
+    <property name="smokeX" type="int" value="196"/>
+    <property name="smokeY" type="int" value="43"/>
+   </properties>
+   <objectgroup draworder="index" id="2">
+    <object id="1" name="porch and wing walls" x="96" y="130" width="124" height="45">
+     <properties>
+      <property name="collidable" type="bool" value="true"/>
+     </properties>
+    </object>
+    <object id="2" name="main walls" x="7" y="140" width="91" height="49">
+     <properties>
+      <property name="collidable" type="bool" value="true"/>
+     </properties>
+    </object>
+    <object id="3" name="porch post left" x="99" y="180" width="12" height="8">
+     <properties>
+      <property name="collidable" type="bool" value="true"/>
+     </properties>
+    </object>
+    <object id="4" name="porch post right" x="146" y="180" width="11" height="8">
+     <properties>
+      <property name="collidable" type="bool" value="true"/>
+     </properties>
+    </object>
+    <object id="5" name="woodshed" x="7" y="186" width="43" height="17">
+     <properties>
+      <property name="collidable" type="bool" value="true"/>
+     </properties>
+    </object>
+    <object id="6" name="barrel" x="52" y="189" width="18" height="15">
+     <properties>
+      <property name="collidable" type="bool" value="true"/>
+     </properties>
+    </object>
+    <object id="7" name="bush" x="196" y="175" width="28" height="15">
+     <properties>
+      <property name="collidable" type="bool" value="true"/>
+     </properties>
+    </object>
+   </objectgroup>
+  </tile>
+ </tileset>
  <layer id="3" name="ground" width="140" height="190">
   <data encoding="csv">
 4,3,12,3,5,12,1,5,2,13,3,3,3,2,1,1,12,5,1,4,4,1,2,2,3,1,1,12,2,26,3,2,4,1,4,2,3,12,5,5,1,2,5,12,1,1,1,4,3,5,4,3,12,4,3,3,4,2,2,1,4,2,4,3,5,5,1,12,5,1,1,12,2,5,2,5,4,12,4,16,4,4,1,2,42,73,96,74,75,20,4,4,12,4,5,4,3,4,5,2,2,12,1,4,5,12,4,1,1,12,2,2,3,4,12,2,5,5,4,3,23,1,5,12,2,2,3,4,5,3,4,12,3,5,2,2,3,12,3,4,
@@ -5005,7 +5052,6 @@
   <object id="943" gid="100" x="1613" y="1726" width="150" height="142"/>
  </objectgroup>
  <objectgroup id="8" name="buildings">
-  <object id="4" name="kanes_house" gid="115" x="469" y="1832" width="252" height="216"/>
   <object id="5" name="bakery" gid="159" x="784" y="1926" width="128" height="128"/>
   <object id="6" name="house_a" gid="156" x="625" y="2070" width="128" height="128"/>
   <object id="7" name="house_b" gid="157" x="700" y="2160" width="128" height="128"/>
@@ -5039,6 +5085,7 @@
   <object id="35" name="house_d" gid="163" x="1968" y="2174" width="128" height="128"/>
   <object id="36" name="house_f" gid="165" x="1664" y="2474" width="128" height="128"/>
   <object id="37" name="shed" gid="167" x="1792" y="2458" width="128" height="128"/>
+  <object id="993" name="kanes_house" gid="327" x="492" y="1825" width="225" height="205"/>
  </objectgroup>
  <objectgroup id="13" name="props">
   <object id="41" name="well" gid="168" x="824" y="1996" width="48" height="48"/>
