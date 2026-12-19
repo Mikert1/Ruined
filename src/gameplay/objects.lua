@@ -44,7 +44,8 @@ local SORTED_LAYERS = { "trees", "buildings", "props" }
 local SORTED_TILE_LAYERS = { "stonewall", "fences" }
 
 -- Chimney smoke: a building whose tile has the properties smokeX / smokeY (pixels inside the tile)
--- puffs from there. Each puff rises, drifts with the wind, grows through smoke.png and fades out.
+-- puffs from there (and from smokeX2 / smokeY2, a second chimney, if it has them). Each puff rises,
+-- drifts with the wind, grows through smoke.png and fades out.
 local SMOKE_EVERY = { 0.45, 0.75 } -- seconds between puffs (random in this range)
 local SMOKE_LIFE = { 2.6, 3.2 }    -- seconds a puff lives
 local smokeImage, smokeQuads
@@ -78,7 +79,16 @@ local function loadTrees()
                     local props = tile.properties or {}
                     if props.smokeX and props.smokeY then
                         loadSmoke()
-                        smoke = { x = object.x + props.smokeX, y = top + props.smokeY, timer = 0, puffs = {} }
+                        smoke = { sources = {}, puffs = {} }
+                        for _, n in ipairs({ "", "2" }) do -- a second chimney: smokeX2 / smokeY2 (the inn)
+                            local sx, sy = props["smokeX" .. n], props["smokeY" .. n]
+                            if sx and sy then
+                                table.insert(smoke.sources, {
+                                    x = object.x + sx, y = top + sy,
+                                    timer = n == "" and 0 or math.random() * SMOKE_EVERY[2]
+                                })
+                            end
+                        end
                     end
                     -- skyline: the top of the picture per 2 px column, so it only fades where it really
                     -- covers the player, not when you stand beside it. bottomline (trees): the bottom of the
@@ -108,7 +118,8 @@ local function loadTrees()
                         smoke = smoke,
                         skyline = skyline,
                         bottomline = bottomline,
-                        name = object.name -- e.g. "master": a scene can take a prop off the map (chase.lua)
+                        name = object.name, -- e.g. "master": a scene can take a prop off the map (chase.lua)
+                        fadeWith = props.fadeWith -- an object's name, resolved at the end of loadTrees
                     }
                     -- a rock (the rocks tileset) can be thrown (rockthrow.lua): its kind is its box's name, and its
                     -- shadow's ellipse (cx, cy, rx, ry in the tile) lets it draw the shadow shrinking under it
@@ -165,6 +176,20 @@ local function loadTrees()
                             layerName = name, cellX = x - 1, cellY = y - 1, tileId = tile.id -- for a wall that breaks
                         })
                     end
+                end
+            end
+        end
+    end
+    -- a tile with the property fadeWith (an object's name) also fades while that object does: the inn's porch
+    -- posts are their own object, sorted by their plinths, but they fade with the inn when the player is behind it
+    for _, tree in ipairs(objectsManager.trees) do
+        if tree.fadeWith then
+            local name = tree.fadeWith
+            tree.fadeWith = nil
+            for _, other in ipairs(objectsManager.trees) do
+                if other.name == name then
+                    tree.fadeWith = other
+                    break
                 end
             end
         end
@@ -375,18 +400,24 @@ function objectsManager.update(dt)
                 and px > tree.x + 4 and px < tree.x + tree.width - 4
                 and py > tree.y + 2 and py < tree.baseY
         end
+        tree.behind = behind
+        if tree.fadeWith and tree.fadeWith.behind then -- (its value from this frame or the last: either is fine)
+            behind = true
+        end
         local target = (behind and tree.fade ~= false) and 0.5 or 1
         tree.alpha = tree.alpha + (target - tree.alpha) * math.min(1, dt * 8)
         local smoke = tree.smoke
         if smoke and not game.freeze then
-            smoke.timer = smoke.timer - dt
-            if smoke.timer <= 0 then
-                smoke.timer = SMOKE_EVERY[1] + math.random() * (SMOKE_EVERY[2] - SMOKE_EVERY[1])
-                table.insert(smoke.puffs, {
-                    x = smoke.x + math.random() * 2 - 1, y = smoke.y, age = 0,
-                    life = SMOKE_LIFE[1] + math.random() * (SMOKE_LIFE[2] - SMOKE_LIFE[1]),
-                    rise = 11 + math.random() * 3, drift = 2.5 + math.random() * 2, phase = math.random() * 6.28
-                })
+            for _, source in ipairs(smoke.sources) do
+                source.timer = source.timer - dt
+                if source.timer <= 0 then
+                    source.timer = SMOKE_EVERY[1] + math.random() * (SMOKE_EVERY[2] - SMOKE_EVERY[1])
+                    table.insert(smoke.puffs, {
+                        x = source.x + math.random() * 2 - 1, y = source.y, age = 0,
+                        life = SMOKE_LIFE[1] + math.random() * (SMOKE_LIFE[2] - SMOKE_LIFE[1]),
+                        rise = 11 + math.random() * 3, drift = 2.5 + math.random() * 2, phase = math.random() * 6.28
+                    })
+                end
             end
             for i = #smoke.puffs, 1, -1 do
                 local puff = smoke.puffs[i]
