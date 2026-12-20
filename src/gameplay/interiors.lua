@@ -7,11 +7,13 @@
 --   doorX, doorW (int)       its door: the opening in its front wall, in px from the tile's left edge
 --   wallHeight (int)         how tall its walls are inside (the back wall's face, drawn above the floor)
 --   floor (string)           what you walk on inside, for the footsteps ("wood")
---   inside (string)          its picture and furniture: a Lua file (made by .claude/tools/interior/inside_build.py)
---                            returning image (the room's picture, its file next to the Lua file: the footprint's
---                            box and wallHeight px above it), pieces (an atlas), front (the furniture the player can
---                            stand behind, cut out of the picture again: drawn over him while his feet box's top is
---                            above its base) and boxes (what stands on the floor: solid), all in the picture's pixels
+--   inside (string)          its room and furniture: a Lua file (made by .claude/tools/interior/inside_layers.py)
+--                            returning room (the empty room's picture, its file next to the Lua file: the
+--                            footprint's box and wallHeight px above it), atlas (the furniture's pictures) and
+--                            furniture: each piece at x, y in the room's picture, its kind (stand: on the floor,
+--                            drawn over the player while his feet box's top is above y + base; hang: on the wall,
+--                            always behind him; flat: a rug, under everything), its body, shadow (drawn on the
+--                            floor) and glow (its light, added onto the wall) in the atlas, and its boxes (solid)
 --   room (bool), on a collision box: the box is part of the house's footprint (its walls' boxes). The inside is
 --                            their union: its floor is the footprint less the walls (WALL), and the walls, with the
 --                            door left open, are solid instead of the whole footprint, so from outside nothing
@@ -175,7 +177,7 @@ local function picture(room)
     return image
 end
 
--- the inside's picture and furniture (the tile's property inside), or nil (then the flat colours)
+-- the inside's room and furniture (the tile's property inside), or nil (then the flat colours)
 local function loadInside(room, path)
     local ok, data = pcall(function() return love.filesystem.load(path)() end)
     if not ok or type(data) ~= "table" then
@@ -183,23 +185,65 @@ local function loadInside(room, path)
         return nil
     end
     local dir = path:match("^(.*/)") or ""
-    local image = love.graphics.newImage(dir .. data.image)
+    local image = love.graphics.newImage(dir .. data.room)
     image:setFilter("nearest", "nearest")
     if image:getWidth() ~= room.w or image:getHeight() ~= room.h + room.wallHeight then
-        print(string.format("[Warn  ] interior %s: %s is %dx%d, the room needs %dx%d", tostring(room.name), data.image,
+        print(string.format("[Warn  ] interior %s: %s is %dx%d, the room needs %dx%d", tostring(room.name), data.room,
             image:getWidth(), image:getHeight(), room.w, room.h + room.wallHeight))
     end
-    local front = {}
-    if data.pieces then
-        local atlas = love.graphics.newImage(dir .. data.pieces)
-        atlas:setFilter("nearest", "nearest")
-        for _, p in ipairs(data.front or {}) do
-            front[#front + 1] = { name = p.name, x = p.x, y = p.y, base = p.base, image = atlas,
-                quad = love.graphics.newQuad(p.sx, p.sy, p.w, p.h, atlas:getDimensions()) }
-        end
-        table.sort(front, function(a, b) return a.base < b.base end) -- further back first
+    local atlas = love.graphics.newImage(dir .. data.atlas)
+    atlas:setFilter("nearest", "nearest")
+    local aw, ah = atlas:getDimensions()
+    local function part(t)
+        return t and { quad = love.graphics.newQuad(t[1], t[2], t[3], t[4], aw, ah), dx = t[5], dy = t[6] }
     end
-    return { image = image, front = front, boxes = data.boxes or {} }
+    local pieces, boxes = {}, {}
+    for _, f in ipairs(data.furniture or {}) do
+        pieces[#pieces + 1] = { name = f.name, kind = f.kind or "stand", x = f.x, y = f.y, base = f.y + (f.base or 0),
+            body = part(f.body), shadow = part(f.shadow), glow = part(f.glow) }
+        for _, b in ipairs(f.boxes or {}) do
+            boxes[#boxes + 1] = { name = b[1], x = f.x + b[2], y = f.y + b[3], w = b[4], h = b[5] }
+        end
+    end
+    table.sort(pieces, function(a, b) return a.base < b.base end) -- further back first
+    return { image = image, atlas = atlas, pieces = pieces, boxes = boxes }
+end
+
+-- a part of a piece (its body, shadow or glow) at the room's picture's top-left (left, top)
+local function drawPart(inside, piece, p, left, top)
+    if p then
+        love.graphics.draw(inside.atlas, p.quad, left + piece.x + p.dx, top + piece.y + p.dy)
+    end
+end
+
+-- what of a room's inside is behind the player: the rugs, the shadows, the light on the walls, then the pieces
+-- further back than his feet; in front = only the pieces nearer than his feet, drawn over him
+local function drawFurniture(room, front)
+    local inside = room.inside
+    local left, top = room.x, room.y - room.wallHeight
+    if not front then
+        for _, piece in ipairs(inside.pieces) do
+            if piece.kind == "flat" then
+                drawPart(inside, piece, piece.body, left, top)
+            end
+        end
+        for _, piece in ipairs(inside.pieces) do
+            drawPart(inside, piece, piece.shadow, left, top)
+        end
+        love.graphics.setBlendMode("add")
+        for _, piece in ipairs(inside.pieces) do
+            drawPart(inside, piece, piece.glow, left, top)
+        end
+        love.graphics.setBlendMode("alpha")
+    end
+    for _, piece in ipairs(inside.pieces) do
+        if piece.kind ~= "flat" then
+            local over = piece.kind == "stand" and top + piece.base > player.y
+            if over == front then
+                drawPart(inside, piece, piece.body, left, top)
+            end
+        end
+    end
 end
 
 -- the house's walls are solid as walls round its floor, with the door open, instead of as its whole footprint
@@ -410,6 +454,9 @@ function interiors.draw()
         if room.shown > 0 then
             love.graphics.setColor(1, 1, 1, room.shown)
             love.graphics.draw(room.image, room.x, room.y - room.wallHeight)
+            if room.inside then
+                drawFurniture(room, false)
+            end
         end
     end
     love.graphics.setColor(1, 1, 1, 1)
@@ -422,13 +469,8 @@ function interiors.draw()
     -- the furniture he stands behind, over him (in the order they stand, further back first)
     for _, room in ipairs(interiors.rooms) do
         if room.shown > 0 and room.inside then
-            local top = room.y - room.wallHeight
             love.graphics.setColor(1, 1, 1, room.shown)
-            for _, p in ipairs(room.inside.front) do
-                if top + p.base > player.y then
-                    love.graphics.draw(p.image, p.quad, room.x + p.x, top + p.y)
-                end
-            end
+            drawFurniture(room, true)
         end
     end
     love.graphics.setColor(1, 1, 1, 1)
