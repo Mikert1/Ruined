@@ -7,12 +7,17 @@
 --   doorX, doorW (int)       its door: the opening in its front wall, in px from the tile's left edge
 --   wallHeight (int)         how tall its walls are inside (the back wall's face, drawn above the floor)
 --   floor (string)           what you walk on inside, for the footsteps ("wood")
+--   inside (string)          its picture and furniture: a Lua file (made by .claude/tools/interior/inside_build.py)
+--                            returning image (the room's picture, its file next to the Lua file: the footprint's
+--                            box and wallHeight px above it), pieces (an atlas), front (the furniture the player can
+--                            stand behind, cut out of the picture again: drawn over him while his feet box's top is
+--                            above its base) and boxes (what stands on the floor: solid), all in the picture's pixels
 --   room (bool), on a collision box: the box is part of the house's footprint (its walls' boxes). The inside is
 --                            their union: its floor is the footprint less the walls (WALL), and the walls, with the
 --                            door left open, are solid instead of the whole footprint, so from outside nothing
 --                            changes and the only way in is the door. The tile's other boxes (barrels, bushes) stay.
--- The inside is drawn for now as one flat colour per part (floor, the back wall's face, the walls' tops), to show
--- how much room there is; its picture comes later.
+-- Without inside, the room is drawn as one flat colour per part (floor, the back wall's face, the walls' tops), to
+-- show how much room there is.
 local interiors = {}
 
 local FADE_IN, FADE_OUT = 0.6, 0.5 -- seconds: the outside fading to dark (and the inside showing), and back
@@ -170,6 +175,33 @@ local function picture(room)
     return image
 end
 
+-- the inside's picture and furniture (the tile's property inside), or nil (then the flat colours)
+local function loadInside(room, path)
+    local ok, data = pcall(function() return love.filesystem.load(path)() end)
+    if not ok or type(data) ~= "table" then
+        print("[Warn  ] interior " .. tostring(room.name) .. ": can't load " .. tostring(path) .. ": " .. tostring(data))
+        return nil
+    end
+    local dir = path:match("^(.*/)") or ""
+    local image = love.graphics.newImage(dir .. data.image)
+    image:setFilter("nearest", "nearest")
+    if image:getWidth() ~= room.w or image:getHeight() ~= room.h + room.wallHeight then
+        print(string.format("[Warn  ] interior %s: %s is %dx%d, the room needs %dx%d", tostring(room.name), data.image,
+            image:getWidth(), image:getHeight(), room.w, room.h + room.wallHeight))
+    end
+    local front = {}
+    if data.pieces then
+        local atlas = love.graphics.newImage(dir .. data.pieces)
+        atlas:setFilter("nearest", "nearest")
+        for _, p in ipairs(data.front or {}) do
+            front[#front + 1] = { name = p.name, x = p.x, y = p.y, base = p.base, image = atlas,
+                quad = love.graphics.newQuad(p.sx, p.sy, p.w, p.h, atlas:getDimensions()) }
+        end
+        table.sort(front, function(a, b) return a.base < b.base end) -- further back first
+    end
+    return { image = image, front = front, boxes = data.boxes or {} }
+end
+
 -- the house's walls are solid as walls round its floor, with the door open, instead of as its whole footprint
 local function swapColliders(map, layer, room, left, top, boxes, walls)
     local list = map.bump_collidables or {}
@@ -194,7 +226,14 @@ local function swapColliders(map, layer, room, left, top, boxes, walls)
     -- like the bump plugin's own items, so leaving the map (bump_removeLayer) takes them out too
     for _, r in ipairs(walls) do
         local item = { name = "room wall", x = room.x + r.x, y = room.y + r.y, width = r.w, height = r.h, layer = layer,
-            properties = { collidable = true } }
+            properties = { collidable = true }, inRoom = true }
+        map.bump_world:add(item, item.x, item.y, item.width, item.height)
+        list[#list + 1] = item
+    end
+    -- and what stands on its floor (its boxes are in the picture's pixels, which start wallHeight above the footprint)
+    for _, b in ipairs(room.inside and room.inside.boxes or {}) do
+        local item = { name = "room " .. b.name, x = room.x + b.x, y = room.y - room.wallHeight + b.y, width = b.w,
+            height = b.h, layer = layer, properties = { collidable = true }, inRoom = true }
         map.bump_world:add(item, item.x, item.y, item.width, item.height)
         list[#list + 1] = item
     end
@@ -258,9 +297,10 @@ local function build(map, layer, object, tile)
         wallHeight = props.wallHeight or 48,
         material = props.floor or "wood",
         foot = foot, floor = floor, door = door,
-        k = 0, shown = 0, house = 1, inside = false,
+        k = 0, shown = 0, house = 1, within = false,
     }
-    room.image = picture(room)
+    room.inside = props.inside and loadInside(room, props.inside)
+    room.image = room.inside and room.inside.image or picture(room)
     swapColliders(map, layer, room, left, top, boxes, rectangles(walls, w, h))
     return room
 end
@@ -288,7 +328,7 @@ function interiors.load(map)
     -- (teleport takes every collider of the map out first; this is for a second call without one)
     local list = map.bump_collidables or {}
     for i = #list, 1, -1 do
-        if list[i].name == "room wall" then
+        if list[i].inRoom then
             map.bump_world:remove(list[i])
             table.remove(list, i)
         end
@@ -308,8 +348,8 @@ function interiors.load(map)
     local fx, fy = feet()
     interiors.shown = 0
     for _, room in ipairs(interiors.rooms) do
-        room.inside = holds(room, fx, fy)
-        room.k = room.inside and 1 or 0
+        room.within = holds(room, fx, fy)
+        room.k = room.within and 1 or 0
         room.shown, room.house = roomAlpha(room.k), houseAlpha(room.k)
         interiors.shown = math.max(interiors.shown, room.shown)
     end
@@ -322,8 +362,8 @@ function interiors.update(dt)
     local fx, fy = feet()
     local shown = 0
     for _, room in ipairs(interiors.rooms) do
-        room.inside = holds(room, fx, fy)
-        if room.inside then
+        room.within = holds(room, fx, fy)
+        if room.within then
             room.k = math.min(1, room.k + dt / FADE_IN)
         else
             room.k = math.max(0, room.k - dt / FADE_OUT)
@@ -379,6 +419,19 @@ function interiors.draw()
     player:draw()
     focusview.resume()
     weapon.draw2L()
+    -- the furniture he stands behind, over him (in the order they stand, further back first)
+    for _, room in ipairs(interiors.rooms) do
+        if room.shown > 0 and room.inside then
+            local top = room.y - room.wallHeight
+            love.graphics.setColor(1, 1, 1, room.shown)
+            for _, p in ipairs(room.inside.front) do
+                if top + p.base > player.y then
+                    love.graphics.draw(p.image, p.quad, room.x + p.x, top + p.y)
+                end
+            end
+        end
+    end
+    love.graphics.setColor(1, 1, 1, 1)
     love.graphics.setShader()
     if keys.tab == true and game.state == 0 then
         currentWorld:bump_draw() -- the colliders (Tab), over the room too
@@ -389,8 +442,8 @@ end
 -- for the debug overlay (Tab)
 function interiors.status()
     for _, room in ipairs(interiors.rooms) do
-        if room.inside or room.shown > 0 then
-            return string.format("Interior: %s, %s, shown %d%%", tostring(room.name), room.inside and "inside" or "outside",
+        if room.within or room.shown > 0 then
+            return string.format("Interior: %s, %s, shown %d%%", tostring(room.name), room.within and "inside" or "outside",
                 math.floor(room.shown * 100 + 0.5))
         end
     end
