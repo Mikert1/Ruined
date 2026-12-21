@@ -69,11 +69,16 @@ function love.mousemoved(x, y)
             end
         end
     end
-    if minigame.active then
-        minigame.hover(x, y)
+    if minigame.isOpen() then
+        minigame.mousemoved(x, y)
     end
 end
 function love.mousepressed(x, y, buttonClicked, istouch)
+    if minigame.isOpen() then -- the card table takes the clicks
+        game.controlType = 0
+        minigame.mousepressed(x, y, buttonClicked)
+        return
+    end
     if title.state == 0 then
         if title.logo.y < 90 then
             title.logo.anim = title.logo.animations.region2
@@ -108,6 +113,11 @@ function love.mousepressed(x, y, buttonClicked, istouch)
 end
 
 function love.mousereleased(x, y, buttonClicked, istouch, presses)
+    if minigame.isOpen() then
+        game.controlType = 0
+        minigame.mousereleased(x, y, buttonClicked)
+        return
+    end
     game.controlType = 0
     if title.mikert.showed == false then
         title.mikert.showed = true

@@ -428,6 +428,27 @@ function interiors.floorAt(x, y)
     end
 end
 
+-- a piece of furniture near a map point, in a room the player is in (names: a set of piece names, as in the
+-- inside's Lua file): its name and its picture's box on the map (x, y, w, h); nil if none is within range px
+function interiors.pieceNear(names, x, y, range)
+    for _, room in ipairs(interiors.rooms) do
+        if room.within and room.inside then
+            local left, top = room.x, room.y - room.wallHeight
+            for _, piece in ipairs(room.inside.pieces) do
+                if names[piece.name] and piece.body then
+                    local _, _, w, h = piece.body.quad:getViewport()
+                    local bx, by = left + piece.x + piece.body.dx, top + piece.y + piece.body.dy
+                    local dx = math.max(bx - x, 0, x - (bx + w))
+                    local dy = math.max(by - y, 0, y - (by + h))
+                    if dx * dx + dy * dy <= range * range then
+                        return piece.name, bx, by, w, h
+                    end
+                end
+            end
+        end
+    end
+end
+
 -- while an inside shows, the player (and his sword) is drawn in it, over the dark outside (main.lua skips him in
 -- the world)
 function interiors.holdsPlayer()

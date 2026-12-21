@@ -209,6 +209,7 @@ function love.draw()
             worldManagement:drawDarkness()
             rain.draw() -- the rain's light, splashes and drops, over the whole world
             interiors.draw() -- inside a house: the outside dark, the house gone, its inside and the player in it
+            minigame.drawWorld() -- the game marker over the inn's card table, when he stands by it
         playerCamera.detach()
             worldManagement:drawLabels() -- place names (F5)
             chase.drawScreen() -- the scene's lines over the speaker's head, its fades

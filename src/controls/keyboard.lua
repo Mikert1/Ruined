@@ -30,6 +30,10 @@ function love.keypressed(key)
         button.loadAll()
         return
     end
+    if minigame.isOpen() then -- the card table takes every key (Esc leaves it)
+        minigame.keypressed(key)
+        return
+    end
     if key == "escape" then
         if title.state == 0 or love.keyboard.isDown("lshift") then
             love.event.quit()
@@ -88,15 +92,11 @@ function love.keypressed(key)
         if key == "p" then
             lan.sendData("Hello, other player!")
         end
-        if key == "l" then
-            if minigame.active == false then
-                minigame.start()
-            else
-                minigame.stop()
-            end
+        if key == "l" and game.freeze == false then -- dev: the card table (31) anywhere; in the inn, E at its long table
+            minigame.start()
         end
-        if key == "k" then
-            minigame.addCardToHand(minigame.hand.player)
+        if key == controls.keys.interact and story.npc.interaction ~= true and minigame.tableNear() then
+            minigame.start() -- the inn's long table: play cards
         end
         if key == "t" and game.freeze == false then -- dev: throw the nearest rock with the stone's power (rockthrow.lua)
             if not objectsManager.throwNearestRock() then

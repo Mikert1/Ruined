@@ -1,183 +1,88 @@
+-- The card games' front door (reworked 2026-12-21; the first version only dealt 3 random cards into a hand).
+-- In the inn, standing by its long table, the interact key (E) opens the card table (cards/cardtable.lua) with 31
+-- (cards/thirtyone.lua); L opens it anywhere (dev key). Esc or its Leave button closes it. While it is open the game
+-- is frozen and the keys and the mouse go to the table.
+local cardtable = require("src/gameplay/cards/cardtable")
+local thirtyone = require("src/gameplay/cards/thirtyone")
+
 local minigame = {}
-minigame.active = false
 
-math.randomseed(os.time())
+-- the inn's furniture you can play cards at (names of pieces in its inside.lua), and how close you must stand (px)
+local TABLES = { ["long table"] = true }
+local NEAR = 18
 
-function minigame.start()
-    minigame.active = true
+local open = false -- the table was opened from here and the game is frozen for it
+local marker, markerShadow
+
+function minigame.isOpen()
+    return cardtable.isOpen()
+end
+
+function minigame.start(game_)
+    if cardtable.active then return end
+    cardtable.open(game_ or thirtyone)
+    open = true
     game.freeze = true
-    minigame.playingCards = {
-        deck = {
-            cryonium = {},
-            calorite = {},
-            stone = {},
-            name = {}
-        },
-        other = {
-            back = {
-                name = "???",
-                value = "back",
-                sprite = love.graphics.newImage("assets/textures/gui/minigame/cards/other/back.png")
-            }
-        }
-    }
-    
-    for cardTypeName, cardType in pairs(minigame.playingCards.deck) do
-        cardType.ca = {
-            name = "Ace of "..cardTypeName,
-            value = "a"
-        }
-        cardType.c2 = {
-            name = "Two of "..cardTypeName,
-            value = 2
-        }
-        cardType.c3 = {
-            name = "Three of "..cardTypeName,
-            value = 3
-        }
-        cardType.c4 = {
-            name = "Four of "..cardTypeName,
-            value = 4
-        }
-        cardType.c5 = {
-            name = "Five of "..cardTypeName,
-            value = 5
-        }
-        cardType.c6 = {
-            name = "Six of "..cardTypeName,
-            value = 6
-        }
-        cardType.c7 = {
-            name = "Seven of "..cardTypeName,
-            value = 7
-        }
-        cardType.c8 = {
-            name = "Eight of "..cardTypeName,
-            value = 8
-        }
-        cardType.c9 = {
-            name = "Nine of "..cardTypeName,
-            value = 9
-        }
-        cardType.c10 = {
-            name = "Ten of "..cardTypeName,
-            value = 10
-        }
-        cardType.cj = {
-            name = "Jack of "..cardTypeName,
-            value = "j"
-        }
-        cardType.cq = {
-            name = "Queen of "..cardTypeName,
-            value = "q"
-        }
-        cardType.ck = {
-            name = "King of "..cardTypeName,
-            value = "k"
-        }
-        for cardKey, card in pairs(cardType) do
-            card.sprite = love.graphics.newImage("assets/textures/gui/minigame/cards/"..cardTypeName.."/"..card.value..".png")
-        end
-    end
-    minigame.playingCards.deck.joker = {}
-    joker = minigame.playingCards.deck.joker
-    joker.j1 = {
-        name = "Joker",
-        value = "j",
-        sprite = love.graphics.newImage("assets/textures/gui/minigame/cards/other/joker.png")
-    }
-    joker.j2 = {
-        name = "Joker",
-        value = "j",
-        sprite = love.graphics.newImage("assets/textures/gui/minigame/cards/other/joker.png")
-    }
-
-    minigame.hand = {
-        player = {
-            getRandomCard(),
-            getRandomCard(),
-            getRandomCard()
-        },
-        enemy = {}
-    }
 end
 
 function minigame.stop()
-    minigame.active = false
-    game.freeze = false
+    if cardtable.active then cardtable.close() end
 end
 
-function minigame.addCardToHand(hand)
-    table.insert(hand, getRandomCard())
+-- the inn's card table, if the player stands by it: its name and box on the map
+function minigame.tableNear()
+    if game.state ~= 0 or game.freeze then return nil end
+    local interiors = require("src/gameplay/interiors")
+    if not interiors.pieceNear then return nil end
+    return interiors.pieceNear(TABLES, player.x + player.width / 2, player.y + player.height / 2, NEAR)
 end
 
-function getRandomCard()
-    local availableCards = {}
-    for category, cards in pairs(minigame.playingCards.deck) do
-        for cardKey, card in pairs(cards) do
-            table.insert(availableCards, card)
-        end
-    end
-
-    if #availableCards == 0 then
-
-        return nil
-    end
-
-    local card = availableCards[math.random(#availableCards)]
-
-    for cardTypeName, cardType in pairs(minigame.playingCards.deck) do
-        for cardKey, cardInDeck in pairs(cardType) do
-            if cardInDeck.name == card.name then
-                minigame.playingCards.deck[cardTypeName][cardKey] = nil
-                return card
-            end
-        end
-    end
-end
 function minigame.update(dt)
-    if minigame.active then
-        
-    end
-end
-
-function minigame.hover(x, y)
-    if minigame.active then
-        local count = #minigame.hand.player
-        for i, card in ipairs(minigame.hand.player) do
-            card.hover = false
-        end
-        for i = count, 1, -1 do
-            local card = minigame.hand.player[i]
-            local cardX = love.graphics.getWidth() / 2 - 
-            (count * 36 * playerCamera.globalScale - (count - 1) * 18 * playerCamera.globalScale) / 2 + 
-            (i - 1) * (36 * playerCamera.globalScale - 18 * playerCamera.globalScale)
-            local cardY = love.graphics.getHeight() - (56 * playerCamera.globalScale)
-
-            if x > cardX and x < cardX + 36 * playerCamera.globalScale and y > cardY and y < cardY + 56 * playerCamera.globalScale then
-                card.hover = true
-                break
-            end
-        end
+    cardtable.update(dt)
+    if open and not cardtable.active then
+        open = false
+        game.freeze = false -- the table was closed (Esc or Leave)
     end
 end
 
 function minigame.draw()
-    if minigame.active then
-        local count = #minigame.hand.player
-        for i, card in ipairs(minigame.hand.player) do
-            local x = love.graphics.getWidth() / 2 -
-            (count * 36 * playerCamera.globalScale - (count - 1) * 18 * playerCamera.globalScale) / 2 +
-            (i - 1) * (36 * playerCamera.globalScale - 18 * playerCamera.globalScale)
-            local y
-            if card.hover then
-                y = love.graphics.getHeight() - (56 * playerCamera.globalScale) - 10 * playerCamera.globalScale
-            else
-                y = love.graphics.getHeight() - (56 * playerCamera.globalScale)
-            end
-            love.graphics.draw(card.sprite, x, y, 0, playerCamera.globalScale, playerCamera.globalScale)
-        end
-    end
+    cardtable.draw()
+end
+
+-- over the world, inside the camera (main.lua): the game marker over the table you can play at
+function minigame.drawWorld()
+    local name, x, y, w = minigame.tableNear()
+    if not name then return end
+    marker = marker or love.graphics.newImage("assets/textures/gui/dialogue/game.png")
+    markerShadow = markerShadow or love.graphics.newImage("assets/textures/gui/dialogue/interactshadow.png")
+    local mx = math.floor(x + w / 2 - marker:getWidth() / 2)
+    local my = math.floor(y - marker:getHeight() + 4 + math.sin(love.timer.getTime() * 3) * 1.5 + 0.5)
+    love.graphics.setShader()
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.draw(markerShadow, mx, my)
+    love.graphics.setColor(0, 1, 1)
+    love.graphics.draw(marker, mx, my)
+    love.graphics.setColor(1, 1, 1)
+end
+
+function minigame.mousemoved(x, y)
+    cardtable.mousemoved(x, y)
+end
+
+function minigame.mousepressed(x, y, b)
+    cardtable.mousepressed(x, y, b)
+end
+
+function minigame.mousereleased(x, y, b)
+    cardtable.mousereleased(x, y, b)
+end
+
+function minigame.keypressed(key)
+    cardtable.keypressed(key)
+end
+
+function minigame.status()
+    return cardtable.status()
 end
 
 return minigame
