@@ -110,11 +110,13 @@ function love.keypressed(key)
                     chase.stop() -- ctrl + F1: stop it
                 end
             else
-                -- F1 from the start, shift + F1 from "RUN!", alt + F1 from the bridge (after the dropkick)
+                -- F1 from the start, shift + F1 from "RUN!", alt + F1 from the bridge (after the dropkick), alt + shift
+                -- + F1 from the footpath (after the pine)
+                local shift = love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift")
                 if love.keyboard.isDown("lalt") or love.keyboard.isDown("ralt") then
-                    chase.start("bridge")
+                    chase.start(shift and "path" or "bridge")
                 else
-                    chase.start((love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift")) and "run" or nil)
+                    chase.start(shift and "run" or nil)
                 end
             end
         end

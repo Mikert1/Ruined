@@ -39,6 +39,8 @@ local LAUNCH_UP = 40              -- px/s upwards when it leaves, so it flies a 
 local BOUNCE = 0.28               -- of the landing speed it bounces back up with (only on a hard landing)
 local FRICTION = 900              -- px/s^2 while it skids
 local CELL, FOOT_Y = 48, 44       -- rocks.png cells; the rock's foot row in its cell
+local SINK_TIME, SINK_DEPTH = 1.4, 34 -- in water it goes down this far (px, slowing) in this long (s), seen through
+                                      -- the water, then fades in 0.4 s more
 local STEP = 4                    -- px: it moves in steps no longer than this, so it never skips over a cliff's edge
 local HARD_LANDING = 100          -- px/s down: a landing at least this hard bounces it
 -- low walls and fences: a rock flying at least this high (px) passes over them
@@ -826,7 +828,7 @@ local function updateRock(r, dt)
         end
     elseif r.phase == "sink" then
         r.glow = math.max(0, r.glow - dt / 0.2)
-        if r.t >= 0.7 then
+        if r.t >= SINK_TIME + 0.4 then
             sunk(r)
         end
     end
@@ -1025,19 +1027,18 @@ function rockthrow.drawRock(r)
     end
     worldLook()
     if r.phase == "sink" then
-        -- going down into the water: only what is above the waterline (its foot) shows
-        local p = math.min(1, r.t / 0.6)
-        local down = math.floor(p * p * 30 + 0.5)
+        -- going down into the water, slowing as it goes, seen through it (water.drawSunk), fading at the end
+        local p = math.min(1, r.t / SINK_TIME)
+        local down = math.floor((1 - (1 - p) ^ 2) * SINK_DEPTH + 0.5)
         local waterline = math.floor(r.y + FOOT_Y + 0.5) - 1
-        love.graphics.setShader()
-        love.graphics.stencil(function()
-            love.graphics.rectangle("fill", x - 4, waterline - 80, CELL + 8, 80)
-        end, "replace", 1)
-        love.graphics.setStencilTest("greater", 0)
-        worldLook()
-        love.graphics.setColor(1, 1, 1, 1 - p * 0.5)
-        love.graphics.draw(partsImage, q.body, x, y + down)
-        love.graphics.setStencilTest()
+        require("src/gameplay/water").drawSunk(function(tint)
+            if tint then
+                love.graphics.setColor(tint[1], tint[2], tint[3], tint[4])
+            else
+                love.graphics.setColor(1, 1, 1, 1)
+            end
+            love.graphics.draw(partsImage, q.body, x, y + down)
+        end, x + CELL / 2, waterline, CELL / 2 + 4, 80, 1 - math.max(0, (r.t - SINK_TIME) / 0.4))
         love.graphics.setColor(1, 1, 1, 1)
         return
     end

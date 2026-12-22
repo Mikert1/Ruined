@@ -83,6 +83,15 @@ local function flyingStone(x, y, z, vx, vy, vz, piece)
         level = cliffs.levelAt(x, y), glow = 1 }
     function s.draw(self)
         local dx, dy = math.floor(self.x - 8 + 0.5), math.floor(self.y - 24 - self.z + 0.5)
+        if self.sinking then -- in the water: seen through it as it goes down
+            water.drawSunk(function(tint)
+                love.graphics.setColor(tint and tint[1] or 1, tint and tint[2] or 1, tint and tint[3] or 1,
+                    tint and tint[4] or 1)
+                love.graphics.draw(image, quads[self.piece], dx, dy)
+            end, self.x, math.floor(self.y + 0.5), 12, 40, 1 - math.max(0, (self.sinking - 0.9) / 0.3))
+            love.graphics.setColor(1, 1, 1, 1)
+            return
+        end
         if self.glow > 0 then -- still held by the power that tore it out
             rockthrow.drawGlowing(image, quads[self.piece], dx, dy, self.glow)
         else
@@ -203,6 +212,13 @@ function wallbreak.update(dt)
         local s = stones[i]
         if s.gone then
             table.remove(stones, i)
+        elseif s.sinking then -- going down in the water, slowing, then gone
+            s.sinking = s.sinking + dt
+            s.z = -20 * (1 - (1 - math.min(1, s.sinking / 0.9)) ^ 2)
+            if s.sinking >= 1.2 then
+                removeActor(s)
+                table.remove(stones, i)
+            end
         else
             s.glow = math.max(0, s.glow - dt / GLOW_FADE)
             local drag = math.exp(-1.2 * dt)
@@ -219,8 +235,7 @@ function wallbreak.update(dt)
                 s.z = 0
                 if water.isWater(s.x, s.y) then
                     rockthrow.fx.splash(s.x, s.y, 4, s.vx, s.vy, 0, 0.3, 1.4)
-                    removeActor(s)
-                    table.remove(stones, i)
+                    s.sinking, s.glow = 0, 0
                 elseif s.vz < -60 and s.bounces < 2 then
                     s.vz = -s.vz * 0.3
                     s.vx, s.vy = s.vx * 0.5, s.vy * 0.5

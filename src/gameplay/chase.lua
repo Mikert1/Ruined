@@ -1,19 +1,26 @@
 -- The chase, its opening (the sketch: .claude/tools/referance/Scene 3 The chase (sketch).md). The master meets Kane at
--- the gate of his place, gives him the stone and warns him never to put a stone in his body. On the training ground a
--- boulder comes over the east wall at Kane and the master pushes him out of its way. They take cover behind the wall,
--- the master tells him to keep the stone safe, and the wall bursts on him: the figure walks through the hole. "RUN!" The figure chases Kane through the yard until he is out of the gate, then runs along the inside of
--- the wall level with him while he runs round on the road. Too slow, standing still or the wrong way, and it breaks
--- through the wall beside him and has him (the scene goes back to "RUN!"). Round in time, on the road beside the west
--- wall, the wall bursts beside him too and the figure comes out at him: he is cooked, he thinks. Then the master comes
--- running across the yard, faster and faster, and dropkicks it into the gorge at full speed. They cross the rope bridge,
--- and the master cuts it behind them with his sword: "Go!". The figure comes up out of the river on a boulder held by
--- its power, untouched ("GO!" again if Kane stood watching), and lets the boulder land just south of the master. When
--- Kane makes for the summit's stairs it sends a crack lit with its power over the ground to the pine beside them and
--- a stone spike bursts up into its trunk: the pine falls over them before he is there, so the way down is the old
--- footpath west to the other stairs. The master goes for it and is thrown
--- back, and it walks after Kane on the way he went, throwing three rocks at him on the footpath (a cyan ring where each
--- will come down: walking on as he was, he is flung down and it has him). A catch goes back to the summit road.
--- Dev keys (keyboard.lua): F1 plays it from the start, shift + F1 from "RUN!", alt + F1 from the bridge.
+-- the gate of his place, gives him the stone and warns him never to put a stone in his body. A boulder comes at Kane
+-- and the master pushes him out of its way. They take cover behind the east wall, the master tells him to keep the
+-- stone safe, and the wall bursts on him: the figure walks through the hole. "RUN!" Kane runs out of the gate and round
+-- the walls. The figure doesn't chase him: it walks its own way across the yard towards the west wall, at a pace set
+-- by how fast he goes, and as he comes up beside the wall it tears a rock out of the yard's ground and hurls it into
+-- the wall (the wall itself never glows: it should not look like something to keep away from); it bursts as he gets
+-- there and the figure comes out at him: he is cooked, he thinks. Then the master comes running
+-- across the yard, faster and faster, and dropkicks it into the gorge at full speed. Too slow, standing still or the
+-- wrong way, and it tears a boulder out of the ground, stands on it and rides it at him faster than anything, through
+-- any wall in its way: the end of him (the scene goes back to "RUN!"). They cross the rope bridge, and the master cuts
+-- it behind them with his sword: "Go!". The figure comes up out of the river on a boulder held by its power, untouched,
+-- rocks and pebbles coming up with it ("GO!" again if Kane stood watching). It lets them all drop back into the river,
+-- rides the boulder up over the gorge's edge and drives it down into the road's edge by the master, who has run at it
+-- with his sword and leapt: he is smashed away. Then it walks after Kane on the way he went, raising walls of rock
+-- across his way as he goes west (a line lit with its power shows where; standing on it when they come up, he is
+-- thrown down and it rides at him) and walking through them itself. If he makes for the summit's straight stairs, it
+-- kneels and sends a crack lit with its power over the ground to the pine beside them, and a stone spike bursts up
+-- into its trunk: the pine falls over them before he is there, so the way down is the old footpath west to the other
+-- stairs. At the far stairs two walls close in over their head: through before they shut, or it rides at him. A catch
+-- on the summit goes back to the summit road.
+-- Dev keys (keyboard.lua): F1 plays it from the start, shift + F1 from "RUN!", alt + F1 from the bridge, alt + shift +
+-- F1 from the footpath.
 -- The master and the figure are the sketch's drawings (not final; the master will be replaced): the master is only
 -- moved and tilted, he gets no frames of his own. Kane's poses here (lying, crouching) are his own frames, moved.
 local chase = {}
@@ -52,90 +59,131 @@ local CUT_AT, MASTER_CUT = 1200, { 1194, 194 }
 local RIM_BLOCK = { 1197, 168, 8, 46 }
 local BRIDGE = { x = 1192, y = 152, deck0 = 11, deck1 = 389, pivot = 40, shadowY = 176 } -- the tile and its picture's parts
 -- The figure comes up out of the river (RISE, the river's bed) on a boulder held by its power, to the summit's height
--- (DEPTH: four cliff levels), and stands on it (its feet BOULDER_TOP px over the boulder's foot).
-local RISE, DEPTH, BOULDER_TOP = { 1392, 320 }, 4 * 28, 19
+-- (DEPTH: four cliff levels), and stands on it (its feet BOULDER_TOP px over the boulder's foot). It is the boulder it
+-- threw through the west wall: that went on over the road and down into the river, and sank right there.
+local RISE, DEPTH, BOULDER_TOP = { 1392, 320 }, 4 * 28, 21
 -- From the cut until it has landed the boulder and stepped off, Kane is too frightened to run: he can only back away
 -- slowly (FEAR of his pace), facing the gorge and the figure, so the player sees all of it.
-local RISE_TIME, FEAR = 2.2, 0.2                             -- the rise (s)
+local RISE_TIME, FEAR = 2.9, 0.2                             -- the rise (s), from RISE_FROM px under the water
+local RISE_FROM = -100
 local GO_AGAIN_X = 1090                                       -- Kane still east of this after it rose: "GO!" again
--- Then it rides the boulder over and lets it land on the summit next to the master (BOULDER_LAND), by the bridge's
--- end (the master has stepped back to MASTER_GUARD), and steps off (FIGURE_STAND); the boulder stays there. Then it
--- walks after Kane (like on the footpath: touching it is a catch). Once he comes near the summit's straight stairs
--- (within SPIKE.near px of their head SPIKE.head, up and down counted 1/0.8 as far: at a sprint that is about a second
--- away) it goes for the pine beside them (its trunk's foot TREE_FOOT) at once: it kneels, its hands on the ground
+-- Then (CARRY, in s from its start) it lets the rocks that came up with it go: they drop back into the river. From
+-- `wind` it winds up where it floats (rising `up` px and drawing back `back` px, leaning back, trembling), and at
+-- `dive` it hurls itself and the boulder straight from there down into the ground at `at` (in `fall` s, faster and
+-- faster, afterimages behind it), on the master: he stands guard there after the cut (MASTER_GUARD, his sword out
+-- from `sword`), turns to run as it comes (`flee` s after it goes) but it comes down right behind him and he is thrown
+-- on west ahead of it, the way it was going, tumbling, and skids to MASTER_PUSHED, on his back. With all that power it
+-- doesn't stop there: it ploughs on west along the ground (`slide` s, `span` px) to BOULDER_LAND, digging a furrow from
+-- the pit it struck and pushing the soil up ahead of it (crater.png: a picture for every px of its way), and the figure steps
+-- off (FIGURE_STAND) and walks after Kane (touching it is a catch; see the walls on the footpath). Whenever he comes near
+-- the summit's straight stairs (within SPIKE.near px of their head SPIKE.head, up and down counted 1/0.8 as far: at a
+-- sprint that is about a second away; or onto the footpath's first stretch, east of SPIKE.cut and south of SPIKE.path:
+-- a short cut over the grass) it goes for the pine beside them (its trunk's foot TREE_FOOT) at once: it kneels, its hands on the ground
 -- (figure.kneel), and the ground shakes (SPIKE.rumble) while a crack lit with the power runs over the ground from it to
 -- the pine (SPIKE.speed px/s); the ground there glows (SPIKE.glow s) and a stone spike bursts up out of it (SPIKE.rise
 -- s, assets/textures/world/spike.png, built by .claude/tools/chase/spike_build.py), leaning west, its tip striking the
 -- trunk: about 1.5 s. While the ground shakes he hardly dares to move (SPIKE.nerves of his pace, no sprint), so it
 -- comes down before he is there. The pine falls over the stairs' head (TREE_FALL: its turn, tip to the south-west) and blocks
 -- them at once (STAIRS_BLOCK and boxes along it), so the way down is the footpath west to the other stairs. The spike
--- stays standing, solid.
-local CARRY_TIME = 1.0
--- the master steps back onto the road's north half, west of the bridge's end; the boulder lands south of him (by the
--- road's south edge), so its throw at the pine goes away from him, and he is thrown back north-west, away from it
-local MASTER_GUARD, BOULDER_LAND, FIGURE_STAND = { 1100, 186 }, { 1144, 232 }, { 1122, 228 }
+-- stays standing, solid. It doesn't walk and raises no wall while it kneels.
+local CARRY = { sword = 0.2, wind = 0.55, dive = 0.95, fall = 0.3, up = 34, back = 10, flee = 0.08, slide = 0.8,
+    span = 64, at = { 1160, 233 } }
+-- after the cut the master stands guard by the road's south edge, between Kane and the gorge, right where it comes
+-- down (CARRY.at); it ploughs on 64 px west to BOULDER_LAND (crater.png: its furrow is that long) and steps off there
+local MASTER_GUARD, BOULDER_LAND, FIGURE_STAND = { 1162, 229 }, { 1096, 233 }, { 1076, 229 }
 local TREE_FOOT, TREE_FALL, TREE_LEN = { 1038, 379 }, -2.2, 116
 local STAIRS_BLOCK = { 954, 394, 60, 48 }
 -- at: the middle of its base (its tip is 13 px west of it, 31 px up: on the trunk), tip: where it strikes
 local SPIKE = { at = { 1056, 377 }, tip = { 1043, 346 }, speed = 260, glow = 0.45, rise = 0.12, depth = 36,
-    head = { 984, 392 }, near = 120, path = 280, rumble = 0.45, nerves = 0.35 }
--- The master runs at it (MASTER_TOP, picking up speed) and is thrown back PUSH px; then it walks after Kane on the
--- way he went at FOLLOW_SPEED (he walks 100 sideways). It has him if he dawdles (then back to MASTER_PUSHED: the
--- path's checkpoint). Kane on the far stairs (west of END_X, south of END_Y): the end.
-local PUSH, FOLLOW_SPEED, FOLLOW_DANGER = 84, 70, 90
-local KANE_PATH, MASTER_PUSHED = { 984, 232 }, { 1062, 138 }
-local END_X, END_Y = 620, 410
--- On the footpath it throws three rocks at him while it walks after him: it tears one out of the ground beside it,
--- lifts it (ROCK.lift s), and throws it where he will be when it comes down (ROCK.flight s later, along the footpath at
--- the pace he goes); a cyan ring marks the spot as it flies. Walking on as he was, he is hit: flung down, it runs at him
--- and has him (a catch: back to stagePath). Stopping, or turning back, when the ring shows makes it miss.
--- (one table: the file is at Lua's limit of 200 locals)
-local ROCK = {
-    path = { { 984, 200 }, { 984, 296 }, { 568, 296 }, { 568, 480 } }, -- the way it expects him to go
-    at = { 180, 340, 490 }, -- px along the path: he gets there, it starts a throw (the corner is at 512)
-    lift = 0.45, flight = 0.75, hold = 22, -- s, s, px it holds it up
-    hit = 13,               -- px: what it hits (up and down 0.8 of that)
-    knock = 26, downSpeed = 190, -- px he is flung; how fast it comes for him then
+    head = { 984, 392 }, near = 120, path = 280, cut = 900, rumble = 0.45, nerves = 0.35 }
+-- It walks after Kane on the way he went at FOLLOW_SPEED (he walks 100 sideways). It has him if he dawdles (then back
+-- to KANE_PATH on the summit road: the summit's checkpoint).
+local FOLLOW_SPEED, FOLLOW_DANGER = 70, 90
+local KANE_PATH, MASTER_PUSHED = { 984, 232 }, { 1030, 206 }
+-- On the footpath it raises walls of rock across his way while it walks after him, one when he gets to each of WALL.at
+-- (px along WALL.path, the way it expects him to go; however far off it he is, so over the grass north of it too, and
+-- whether the pine fell or not). A line lit with its power shows where (WALL.tell s), then the
+-- stones burst up out of the ground one after another (WALL.zip s apart, WALL.rise s each), from its closed end to its
+-- open one. It goes where he will be by then at the pace he goes (at least WALL.ahead px on), across his way:
+-- WALL.len px long, its open end WALL.near px past his line on his right or his left (WALL.gaps), so he has to go
+-- round it. Standing on the line when a stone comes up (it is solid from halfway), he is thrown down (WALL.knock px)
+-- and it rides at him (the slam). It walks through its own walls: the stones within WALL.part px of it sink back into
+-- the ground. At the far stairs (WALL.gate: their head, where the cut is open between x 552 and 587) two walls close in
+-- over it from both sides once he is within gate.near px, timed by how fast he comes, so he just gets through at the
+-- pace he goes: through (south of gate.below), the end; shut with him outside, it rides at him.
+-- (one table: the file is near Lua's limit of 200 locals)
+local WALL = {
+    path = { { 984, 200 }, { 984, 296 }, { 568, 296 }, { 568, 440 } },
+    at = { 150, 270, 390 }, gaps = { 1, -1, 1 }, -- (the path's corner is at 512); 1 his right, -1 his left
+    tell = 0.7, rise = 0.16, zip = 0.02,         -- s
+    ahead = 40, near = 12, len = 64, step = 8, depth = 30, part = 18, knock = 26, -- px
+    gate = { x = 568, y = 421, x0 = 536, x1 = 600, near = 110, below = 424 },
+    list = {},
+}
+-- The rocks its power brings up out of the river with the boulder, so it comes up with more of an aura: a loose ring
+-- round the boulder, each at its own height and bobbing on its own, pebbles among them and motes of light rising off
+-- it. They come up out of the water a moment after the boulder (the river is x 1352-1430 there); before it rides the
+-- boulder over, it lets them all go and they drop back into the river. list: {rocks_parts.png column (3, 4 medium
+-- rocks a and b; 5-7 small stones a-c), dx, dy (on the ground, from the boulder's foot), dz (height, from its foot's),
+-- delay (s)}. (one table: the file is near Lua's limit of 200 locals)
+local MATES = {
+    list = { { 3, -26, 8, 6, 0.10 }, { 4, 27, 3, -6, 0.25 }, { 5, -14, 9, 27, 0.40 },
+        { 6, 19, -8, 32, 0.18 }, { 7, -30, 6, -14, 0.55 }, { 5, 30, -3, 15, 0.33 },
+        { 7, 13, 9, 45, 0.62 } },
+    rocks = {}, pebbles = {},
 }
 
--- The yard inside the walls (their middle lines: Kane is in it while his feet are), and the figure's way round inside
--- them, about 32 px in from the walls: once he is out, it runs along that level with him, out in the yard where he
--- sees all of it (right behind the wall it stood too close to it)
-local YARD = { x0 = 1672, x1 = 2056, y0 = 88, y1 = 380 }
-local LOOP = { x0 = 1704, x1 = 2024, y0 = 120, y1 = 344 }
--- The walls it breaks through to get him: the hole is two cells, kept 2 cells from the corners, the gate's pillars and
--- the east hole (so the wall on each side of it is a straight run, which has broken ends); within 40 px of the gate
--- or the east hole (`gap`, along the wall) it goes through that instead. n: out of the yard.
-local WALLS = {
-    south = { row = 23, ranges = { { 106, 111 }, { 120, 125 } }, gap = 1876, n = { 0, 1 } }, -- the gate's east half (the boulder is in front of the west half)
-    north = { row = 5, ranges = { { 106, 125 } }, n = { 0, -1 } },
-    west = { col = 104, ranges = { { 7, 20 } }, n = { -1, 0 } },
-    east = { col = 128, ranges = { { 7, 14 }, { 20, 20 } }, gap = 288, n = { 1, 0 } },
-}
-
--- The race. Kane's way round is about 635 px: at KANE_PACE (a good run; he walks 100 px/s sideways, 80 up and down)
+-- The race. Kane's way round is about 640 px: at KANE_PACE (a good run; he walks 100 px/s sideways, 80 up and down)
 -- and REACT s to take in "RUN!", he gets to its end about 7.5 s after it, and he has BUDGET s more. Once he can't make
 -- it any more even at a good pace from where he is (going back to his way first if he left it: what is more than
--- OFF_ROUTE px off it counts), it gets him: the wrong way, or standing still, is the end of him. The screen's edges
+-- OFF_ROUTE px off it counts), it goes for him: the wrong way, or standing still, is the end of him. The screen's edges
 -- darken when he is less than DANGER_SPAN s from that.
 local KANE_PACE, REACT, BUDGET, OFF_ROUTE = 90, 0.4, 1.6, 40
 local DANGER_SPAN = 1.4
--- The figure stands in the east hole FIGURE_WAIT s, then chases him through the yard a little slower than he walks
--- (CHASE_SPEED px/s; up and down everyone goes 0.8 as fast). Once he is out it runs along the inside of the wall level
--- with him (up to SHADOW_SPEED: it never gets ahead of him and stops when he stops). Going for him it runs STRIKE_SPEED.
-local FIGURE_WAIT, CHASE_SPEED, SHADOW_SPEED, STRIKE_SPEED, FIGURE_ACCEL = 1.0, 85, 170, 260, 400 -- (he sprints 150)
-local CATCH = 11                                              -- px: it has him
--- Round in time: AMBUSH_AT px before the end of his way (on the west road, the figure level with him) the west wall
--- bursts beside him. He flinches FLINCH px back and freezes; it comes out and walks at him (FIGURE_STALK px/s) and rears
--- up in front of him, STAND_OFF px from his feet: to his right and a little behind him, so its feet are behind his and
--- the kick sends it over his head (he stays down until it is past), not through him; the hole is on that line. The
--- master is up MASTER_DELAY s after the burst and already running at it while it comes at Kane, picking up speed
--- (MASTER_ACCEL px/s^2, up to MASTER_TOP); once he is REVEAL px from where he leaps, the camera pulls back to show him
--- coming. He leaps LEAP px before his feet meet it and flies through the hole at full speed (LEAP_TIME s, no slow
--- motion), so the kick lands just as it has reached Kane and starts to rear up.
-local AMBUSH_AT, FLINCH, FIGURE_STALK = 10, 8, 24
+-- The figure doesn't chase him (it doesn't care: it walks). It stands in the hole RACE.wait s, then walks its own way
+-- across the yard towards the west wall (RACE.way: south of the stone sword, between the training posts, to where it
+-- throws from), at the pace (RACE.pace px/s, from RACE.start, changing by RACE.accel px/s^2 at most) that gets it there
+-- RACE.lead s before he gets to where the wall will burst (RACE.ideal px before the end of his way) at the pace he
+-- goes now. There (within RACE.reach px of its way's end, and he is RACE.lead s away or it has arrived) the wall's time
+-- is set: it bursts when he gets there at the pace he goes (RACE.min to RACE.max s on; it moves with him by RACE.flex s
+-- per s at most, and never comes after he is too late). RACE.ready s before that a rock (boulder c) tears up out of
+-- the ground beside it (RACE.rock px from its feet: on the wall's side, in RACE.up s) and hangs there, RACE.hover px up; then
+-- it hurls it into the wall (RACE.speed px/s, striking the wall's face RACE.hitX px east of the hole's middle), which
+-- bursts (once he is level with the hole, the rock goes as soon as it is up). The wall itself never glows: lit with
+-- the power it looked like something to keep away from, and a player might turn back. He is there (RACE.cover: the
+-- road beside the wall): the ambush. He isn't: it rides at him (the slam).
+local RACE = {
+    way = { { 2042, 289 }, { 2010, 306 }, { 1790, 313 }, { 1752, 302 } },
+    wait = 0.7, pace = { 45, 100 }, start = 50, accel = 40, reach = 60,
+    lead = 1.5, ideal = 10, min = 0.8, max = 2.6, flex = 0.4,
+    cells = { { 104, 17 }, { 104, 18 } }, hole = { 1672, 288 },
+    cover = { x0 = 1588, x1 = 1660, y0 = 228, y1 = 352 },
+    rock = { -16, -3 }, ready = 0.9, up = 0.3, hover = 16, speed = 340, hitX = 20,
+    lift = 20, fall = 22, hop = 7, out = 50,
+}
+-- Through the wall the rock goes on (RACE.onward) over the road and down the gorge into the river at RISE (going up at
+-- RACE.lift px/s at first, more if it has to, to clear Kane); it sinks there. The burst throws Kane RACE.fall px off his
+-- feet, away from the hole (a hop RACE.hop px high), onto his back; he lies there until the dropkick has sent it over
+-- him. It marches at him at RACE.out px/s (a walk, not a run), from where it threw straight through the hole, and
+-- doesn't stop on the way.
+-- Going for him (the slam): a boulder tears up out of the ground under its feet (in SLAB.up s), it stands on it (its
+-- feet SLAB.top px over the boulder's foot, which floats SLAB.hover px up), winds up (SLAB.windup s) and rides it at
+-- him at up to SLAB.speed px/s (reached in SLAB.accel s), through any wall in its way (it bursts). Within SLAB.hit px it
+-- hits him: he is flung SLAB.fling px, and that is the end of him. (one table: the file is near Lua's limit of locals)
+local SLAB = { up = 0.3, windup = 0.35, top = 18, hover = 6, speed = 1000, accel = 0.07, hit = 14, fling = 34, flash = 0,
+    trail = 10, fade = 0.12, beds = {}, sink = 3 }
+local FIGURE_ACCEL = 400 -- px/s^2: how fast it picks up speed walking after him (on the summit)
+local CATCH = 11         -- px: it has him
+-- Round in time: the rock it threw bursts the west wall beside him and throws him onto his back (RACE.fall). It
+-- marches out of the hole straight at him (RACE.out px/s, no stop) to STAND_OFF px from his feet: to his right and a
+-- little behind him, so the kick sends it over him, not through him (kept level with the hole, which the master flies
+-- through); it would rear up over him there. The master gets up in time to be there MASTER_DELAY s after it would
+-- reach him (worked out from its walk and his run: before, so he catches it in its stride; the user saw it stand
+-- still a moment before the kick) and runs at it, picking up speed (MASTER_ACCEL px/s^2, up to MASTER_TOP); once he is
+-- REVEAL px from where he leaps, the camera pulls back to show him coming. He leaps LEAP px before his feet meet it and
+-- flies through the hole at full speed (LEAP_TIME s, no slow motion), while it marches on.
 local STAND_OFF = { 22, -10 }
-local MASTER_DELAY, MASTER_TOP, MASTER_ACCEL, REVEAL = 0.1, 260, 320, 190
+local MASTER_DELAY, MASTER_TOP, MASTER_ACCEL, REVEAL = -0.2, 260, 320, 190
 local LEAP_TIME = 0.3
 local LEAP = MASTER_TOP * LEAP_TIME
 
@@ -192,18 +240,19 @@ local function project(segs, x, y, seg)
 end
 
 local routeSegs, routeLen = segments(ROUTE)
-ROCK.segs = segments(ROCK.path)
+WALL.segs = segments(WALL.path)
 
 -- ------------------------------------------------------------------ pictures
-local masterImage, masterQuad, figureImage, figureQuads, silhouette, partsImage, boulderQuad, stoneQuads
+local masterImage, masterQuad, figureImage, figureQuads, silhouette, partsImage, boulderQuad
 
 local function loadImages()
     if masterImage then
         return
     end
-    -- the boulder the figure rides: boulder a's stone alone (rocks_parts.png row 0: no shadow, tufts or pebbles)
+    -- the boulder the figure rides out of the river: boulder c's stone alone (rocks_parts.png row 0: no shadow, tufts
+    -- or pebbles), the one it threw through the west wall
     partsImage = love.graphics.newImage("assets/textures/world/rocks_parts.png")
-    boulderQuad = love.graphics.newQuad(0, 0, 48, 48, partsImage:getDimensions())
+    boulderQuad = love.graphics.newQuad(96, 0, 48, 48, partsImage:getDimensions())
     -- the spike it drives up into the pine: the spike, its glow mask, the ground it tears open (48x64 cells, the middle
     -- of its base at (24, 54))
     SPIKE.image = love.graphics.newImage("assets/textures/world/spike.png")
@@ -211,10 +260,45 @@ local function loadImages()
     for i = 0, 2 do
         SPIKE.quads[i] = love.graphics.newQuad(i * 48, 0, 48, 64, SPIKE.image:getDimensions())
     end
-    -- the rocks it throws on the footpath: the medium rocks a and b
-    stoneQuads = {}
-    for i, col in ipairs({ 3, 4 }) do
-        stoneQuads[i] = love.graphics.newQuad(col * 48, 0, 48, 48, partsImage:getDimensions())
+    -- the boulder it rides at him (boulder b's stone alone), and what it leaves on the ground: the hollow it tore out of,
+    -- and the tufts and pebbles that were round it (rocks_parts.png rows 0, 2, 1)
+    SLAB.quad = love.graphics.newQuad(48, 0, 48, 48, partsImage:getDimensions())
+    SLAB.bedQuads = { love.graphics.newQuad(48, 96, 48, 48, partsImage:getDimensions()),
+        love.graphics.newQuad(48, 48, 48, 48, partsImage:getDimensions()) }
+    -- the rock it throws into the west wall (boulder c's stone alone) and the hollow it leaves in the yard
+    RACE.quad = love.graphics.newQuad(96, 0, 48, 48, partsImage:getDimensions())
+    RACE.bedQuads = { love.graphics.newQuad(96, 96, 48, 48, partsImage:getDimensions()),
+        love.graphics.newQuad(96, 48, 48, 48, partsImage:getDimensions()) }
+    -- the crater it drives that boulder into on the summit and the furrow it ploughs from there, drawn at every px of
+    -- its way (assets/textures/world/crater.png, built by .claude/tools/chase/crater_build.py: 168x72 cells, the
+    -- boulder's foot at rest at (48, 48), where it struck 64 px east of that. Stage j, its foot j px east of where it
+    -- rests (0: at rest, 64: it has just struck): the ground at column j % 13, cell row 2 * (j // 13), and under it the
+    -- soil heaped in front of its foot, drawn over the boulder; then, at cell row 10, the glow mask of the pit's
+    -- cracks). craterQuads: 0 the ground at rest, 1 its lip, 2 the glow; craterStages[j]: { ground, lip }
+    SLAB.craterImage = love.graphics.newImage("assets/textures/world/crater.png")
+    local cw, ch = SLAB.craterImage:getDimensions()
+    SLAB.craterStages = {}
+    for j = 0, CARRY.span do
+        local x, y = (j % 13) * 168, math.floor(j / 13) * 144
+        SLAB.craterStages[j] = { love.graphics.newQuad(x, y, 168, 72, cw, ch), love.graphics.newQuad(x, y + 72, 168, 72, cw, ch) }
+    end
+    SLAB.craterQuads = { [0] = SLAB.craterStages[0][1], SLAB.craterStages[0][2],
+        love.graphics.newQuad(0, 720, 168, 72, cw, ch) }
+    -- the walls of rock it raises on the footpath: six stones (32x40 cells, the middle of the foot at (16, 32)), each
+    -- with its glow mask and the ground torn open round its foot (assets/textures/world/rockwall.png, built by
+    -- .claude/tools/chase/rockwall_build.py)
+    WALL.image = love.graphics.newImage("assets/textures/world/rockwall.png")
+    WALL.quads = {}
+    for v = 0, WALL.image:getWidth() / 32 - 1 do
+        WALL.quads[v + 1] = {}
+        for row = 0, 2 do
+            WALL.quads[v + 1][row] = love.graphics.newQuad(v * 32, row * 40, 32, 40, WALL.image:getDimensions())
+        end
+    end
+    -- the rocks that come up with the boulder: the medium rocks and the small stones
+    MATES.quads = {}
+    for col = 3, 7 do
+        MATES.quads[col] = love.graphics.newQuad(col * 48, 0, 48, 48, partsImage:getDimensions())
     end
     -- the master: the sketch's drawing (props.png, cell 22), without its drawn shadow, which would tilt with him
     local data = love.image.newImageData("assets/textures/world/sketch/props.png")
@@ -242,35 +326,45 @@ end
 
 -- ------------------------------------------------------------------ the people
 -- a person drawn from a 48x48 cell with the feet at (24, 43): x, y the feet on the ground, z height, r tilt (round the
--- feet), alpha, flash (s of white)
+-- feet), alpha, flash (s of white); wet: in the water (waterY: the row of its surface there), so what of it is under
+-- the surface (z < 0) is seen through the water (water.drawSunk)
 local function person(image, quad)
     local a = { x = 0, y = 0, z = 0, r = 0, baseY = 0, image = image, quad = quad, alpha = 1, flash = 0 }
-    function a.draw(self)
+    -- tint: {r, g, b, a} to multiply its colours by (seen through the water)
+    function a.body(self, tint)
         local x, y = math.floor(self.x + 0.5), math.floor(self.y + 0.5)
-        love.graphics.setColor(1, 1, 1, self.alpha)
-        if not self.noShadow then
+        local ta = self.alpha * (tint and tint[4] or 1)
+        love.graphics.setColor(1, 1, 1, ta)
+        if not self.noShadow and not self.wet then
             love.graphics.draw(player.shadow, x - 6, y - 1)
         end
         local q = type(self.quad) == "function" and self.quad() or self.quad
         local dy = math.floor(self.y - self.z + 0.5)
+        love.graphics.setColor(tint and tint[1] or 1, tint and tint[2] or 1, tint and tint[3] or 1, ta)
         love.graphics.draw(self.image, q, x, dy, self.r, 1, 1, 24, 43)
         if self.flash > 0 then
             love.graphics.setShader(silhouette)
-            love.graphics.setColor(1, 1, 1, math.min(1, self.flash / 0.08))
+            love.graphics.setColor(1, 1, 1, math.min(1, self.flash / 0.08) * ta)
             love.graphics.draw(self.image, q, x, dy, self.r, 1, 1, 24, 43)
             love.graphics.setShader()
             require("src/gameplay/focusview").resume()
         end
-        if self.extra then
+        if self.extra and not tint then
             self:extra(x, dy) -- e.g. the master's sword
         end
         love.graphics.setColor(1, 1, 1, 1)
+    end
+    function a.draw(self)
+        if self.wet and self.z < 0 then
+            water.drawSunk(function(tint) self:body(tint) end, self.x, self.waterY or math.floor(self.y + 0.5), 36, 72)
+        else
+            self:body()
+        end
     end
     return a
 end
 
 local master, figure, stoneItem, boulder, pine
-local marks = {} -- where its thrown rocks will come down: {x, y, p (how far the rock has flown, 0-1)}
 local eyes = 1 -- the figure's eyes: 1 lit, 2 dim, 3 dark
 
 -- The master's sword, for cutting the bridge (a stand-in: he will be replaced, so it is a few pixels, no frames):
@@ -318,14 +412,18 @@ end
 
 -- the boulder the figure rides (or a rock it throws: `quad`, its shadow's half width `rx`, and `air`: its shadow
 -- also shows while it flies, smaller the higher it is): x, y its foot on the ground under it, z its height over that
--- ground, glow (its power)
+-- ground, glow (its power), noShadow (none at all), wet (in the water, waterY the row of its surface there: what of it
+-- is under the surface, z < 0, is seen through the water), ghosts (cyan afterimages of it, {x, y, z, r, age}, and of
+-- the figure on it `top` px over its foot unless `alone`)
 local function makeBoulder(quad, rx, air)
     local b = { x = 0, y = 0, z = 0, baseY = 0, hidden = true, alpha = 1, glow = 0, flash = 0 }
     local boulderQuad = quad or boulderQuad
     rx = rx or 15
-    function b.draw(self)
+    -- tint: {r, g, b, a} to multiply its colours by (seen through the water)
+    function b.body(self, tint)
         local x, y = math.floor(self.x + 0.5), math.floor(self.y - self.z + 0.5)
-        if self.z < 3 or air then
+        local ta = self.alpha * (tint and tint[4] or 1)
+        if not self.noShadow and not self.wet and (self.z < 3 or air) then
             local k = 1 / (1 + math.max(0, self.z) / 50)
             love.graphics.setColor(38 / 255, 37 / 255, 37 / 255, 85 / 255 * self.alpha * (0.5 + 0.5 * k))
             love.graphics.ellipse("fill", math.floor(self.x + 0.5), math.floor(self.y + 0.5) - 1, rx * k, rx * k * 0.3)
@@ -334,16 +432,42 @@ local function makeBoulder(quad, rx, air)
             -- held by the power: a cyan outline round it
             love.graphics.setShader(silhouette)
             local p = 0.55 + 0.25 * math.sin(love.timer.getTime() * 9)
-            love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], self.glow * p * self.alpha)
+            love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], self.glow * p * ta)
             for _, o in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
                 love.graphics.draw(partsImage, boulderQuad, x + o[1], y + o[2], 0, 1, 1, 24, 44)
             end
             love.graphics.setShader()
             require("src/gameplay/focusview").resume()
         end
-        love.graphics.setColor(1, 1, 1, self.alpha)
+        love.graphics.setColor(tint and tint[1] or 1, tint and tint[2] or 1, tint and tint[3] or 1, ta)
         love.graphics.draw(partsImage, boulderQuad, x, y, 0, 1, 1, 24, 44)
+        if self.lip and not tint then -- in its furrow: the soil heaped in front of its foot
+            love.graphics.draw(SLAB.craterImage, self.lip.quad or SLAB.craterQuads[1], self.lip.x - 48, self.lip.y - 48)
+        end
         love.graphics.setColor(1, 1, 1, 1)
+    end
+    function b.draw(self)
+        if self.ghosts and #self.ghosts > 0 then
+            love.graphics.setShader(silhouette)
+            for _, g in ipairs(self.ghosts) do
+                local a = 0.5 * (1 - g.age / SLAB.fade)
+                if a > 0 then
+                    love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], a)
+                    love.graphics.draw(partsImage, boulderQuad, g.x, g.y - g.z, 0, 1, 1, 24, 44)
+                    if not self.alone then
+                        love.graphics.draw(figureImage, figureQuads[1], g.x, g.y - g.z - (self.top or SLAB.top), g.r,
+                            1, 1, 24, 43)
+                    end
+                end
+            end
+            love.graphics.setShader()
+            require("src/gameplay/focusview").resume()
+        end
+        if self.wet and self.z < 0 then
+            water.drawSunk(function(tint) self:body(tint) end, self.x, self.waterY or math.floor(self.y + 0.5), 30, 80)
+        else
+            self:body()
+        end
     end
     return b
 end
@@ -398,13 +522,16 @@ local function makeCast()
         end
         love.graphics.setColor(1, 1, 1, 1)
     end
-    SPIKE.actor, SPIKE.crack = spike, nil
+    SPIKE.actor, SPIKE.crack, SPIKE.started = spike, nil, false
     objectsManager.actors = { master, figure, stoneItem, boulder, spike }
-    marks = {}
+    MATES.rocks, MATES.pebbles, MATES.floating = {}, {}, false
+    WALL.list, WALL.closing, WALL.gate.shut = {}, nil, nil
+    SLAB.beds, SLAB.flash = {}, 0
+    RACE.flying, RACE.landed = nil, nil
     objectsManager.onGround = function()
         chase.drawBridge()
         wallbreak.drawGround()
-        chase.drawMarks()
+        chase.drawWalls()
         chase.drawCrack()
     end
 end
@@ -540,6 +667,14 @@ local function lie()
     player.isMoving = false
 end
 
+-- thrown off his feet: his standing frame facing the wall (`quad`) turning onto his back, e 0..1 (lying, his head to
+-- the west), z off the ground
+function RACE.fallPose(quad, e, z)
+    player.pose = { image = player.sheet, quad = quad, r = -math.pi / 2 * e, ox = 16, oy = 30.5 - 4.5 * e,
+        dx = 2 * e, dy = 4 * e - z }
+    player.isMoving = false
+end
+
 -- crouching: his body 4 px lower over his boots, the knees bent under it
 local function crouch(dir)
     player.pose = { image = player.sheet, ox = 16, parts = {
@@ -662,8 +797,9 @@ local line           -- what is being said: {who, text, t, cps, hold, big, stopA
 local fade = { a = 0, target = 0, speed = 2 }
 local caption        -- a small line at the bottom of the screen
 local danger, dangerShown = 0, 0
-local phase          -- "opening", "run", "strike" (too late: it goes for him), "caught", "west" (round in time: the
-                     -- wall bursts beside him, the master's dropkick), "bridge", "end"
+local phase          -- "opening", "run", "slam" (too late, down or shut out: it rides at him), "caught" (it touched
+                     -- him), "west" (round in time: the wall bursts beside him, the master's dropkick), "bridge", "cut",
+                     -- "rise", "carry", "pursuit", "downed" (a wall threw him down), "end"
 local race
 
 local function say(who, text, opts)
@@ -684,14 +820,16 @@ end
 
 -- ------------------------------------------------------------------ setting the stage
 -- Colliders the scene adds (the rim where the bridge was, the fallen pine, the boulder): like the map's own (a layer
--- and properties), so the figure walks round them. The bump world outlives a reload, so they are taken out by hand.
+-- and properties), so the figure walks round them; `passable` ones (the walls of rock it raises) only stop Kane. The
+-- bump world outlives a reload, so they are taken out by hand.
 local blockers = {}
 local bridge -- the cut bridge: {phi (how far the deck has swung down), v, alpha, shadowA}
 
-local function addBlock(x, y, w, h)
-    local item = { layer = { name = "chase" }, properties = {} }
+local function addBlock(x, y, w, h, passable)
+    local item = { layer = { name = "chase" }, properties = {}, passable = passable }
     world:add(item, x, y, w, h)
     blockers[#blockers + 1] = item
+    return item
 end
 
 local function clearBlocks()
@@ -733,8 +871,9 @@ local function giveControl()
     player.scripted, player.noMove, player.pose, player.fear = false, false, nil, nil
 end
 
--- the wall cells tremble (their tiles jitter a pixel) for t s, dust trickling from the joints
-local function tremble(cells, t)
+-- the wall cells tremble (their tiles jitter a pixel) for t s, dust trickling from the joints, glowing more and more
+-- (with `untilFn`: until it says so; t is then how long it will likely be)
+local function tremble(cells, t, untilFn)
     local entries, cx, cy = {}, 0, 0
     for _, e in ipairs(objectsManager.trees) do
         local j
@@ -752,7 +891,7 @@ local function tremble(cells, t)
     fx.play("rip", cx, cy, 0.7, 0.75)
     fx.ring(cx, cy, 6, 30, 0.6, 0.45, GLOW, 0.8) -- the power takes hold of the wall: it lights up cyan
     local s = 0
-    while s < t do
+    while (untilFn and not untilFn()) or (not untilFn and s < t) do
         -- the cells it breaks glow fully, the stones round them less; flickering at first, like a rock gripped
         local g = math.min(1, 0.35 + s / math.max(0.05, t) * 0.9)
         if s < 0.25 and math.floor(s * 24) % 2 == 1 then
@@ -780,16 +919,12 @@ local function tremble(cells, t)
 end
 
 -- ------------------------------------------------------------------ the race (after "RUN!")
-local caught, ambush, strike, stageRun, stagePath
+local caught, ambush, slam, stageRun, stagePath
 local retry -- the stage a catch goes back to: stageRun, or stagePath once it walks after him on the summit
 
-local function inYard(x, y)
-    return x > YARD.x0 and x < YARD.x1 and y > YARD.y0 and y < YARD.y1
-end
-
--- what the figure walks round: the map's solid things (not the player, not the scene's people)
+-- what the figure walks round: the map's solid things (not the player, not the scene's people, not its own walls)
 local function mapSolid(item)
-    return type(item) == "table" and item.layer ~= nil and item.properties ~= nil
+    return type(item) == "table" and item.layer ~= nil and item.properties ~= nil and not item.passable
 end
 
 -- its feet's box at (x, y) is in something solid
@@ -894,11 +1029,21 @@ end
 local function startRace()
     phase = "run"
     local kx, ky = kane()
-    race = { seg = 1, t = 0, trail = { { kx, ky } }, ki = 1, scan = 0, fv = 0, mv = 0, left = 0, mode = "wait" }
+    race = { seg = 1, t = 0, trail = { { kx, ky } }, ki = 1, scan = 0, fv = 0, left = 0, mode = "in the hole", fp = 0,
+        kpace = KANE_PACE }
     retry = stageRun -- also after the whole opening (F1), not only shift + F1
     giveControl()
     playerCamera.zoomMul = 1
     playerCamera.zoomRate = 4
+end
+
+-- the wall's time: it bursts at race.charge.at (when he will be there, eta s from now); RACE.ready s before, it starts
+-- the throw (RACE.throw)
+local function startCharge(eta, due)
+    local c = { t0 = race.t }
+    c.at = math.max(race.t + RACE.min, math.min(race.t + RACE.max, race.t + eta))
+    c.at = math.max(race.t + RACE.min * 0.5, math.min(c.at, due))
+    race.charge = c
 end
 
 local function updateRace(dt)
@@ -907,46 +1052,284 @@ local function updateRace(dt)
     race.seg = seg
     race.t = race.t + dt
     recordTrail(kx, ky)
-    local inside = inYard(kx, ky)
+    -- his pace along his way (smoothed over about half a second)
+    if race.lastP and dt > 0 then
+        race.kpace = lerp(race.kpace, math.max(0, (p - race.lastP) / dt), math.min(1, dt * 1.6))
+    end
+    race.lastP = p
     -- how late he is: when he would get to the end at a good pace from here (back to his way first, if he left it),
     -- against when he has to be there
     local arriveK = race.t + (routeLen - p + math.max(0, off - OFF_ROUTE)) / KANE_PACE
     local due = REACT + routeLen / KANE_PACE + BUDGET
     race.left = due - arriveK
     danger = math.max(0, math.min(1, (arriveK - (due - DANGER_SPAN)) / DANGER_SPAN))
-    if arriveK > due then
-        strike()
+    local c = race.charge
+    if not c and arriveK > due then
+        slam() -- too slow, standing still, or the wrong way
         return
     end
-    -- the figure: it stands in the hole a moment, then goes for him in the yard; once he is out it runs along the
-    -- inside of the wall level with him
-    if race.t > FIGURE_WAIT then
-        figure.inRace = true -- (its walk in through the hole stops)
-        local tx, ty, v
-        if inside then
-            -- (it slows down only as it gets to him, not at each point of his way it follows)
-            v = figureSpeed(CHASE_SPEED, gap(figure, kx, ky), dt)
-            tx, ty = chaseTarget(kx, ky, v)
-            race.mode = "chase"
-        else
-            tx, ty = math.max(LOOP.x0, math.min(LOOP.x1, kx)), math.max(LOOP.y0, math.min(LOOP.y1, ky))
-            v = figureSpeed(SHADOW_SPEED, gap(figure, tx, ty), dt)
-            race.mode = "beside"
+    -- when he will be where the wall bursts, at the pace he goes now
+    local eta = math.max(0, routeLen - RACE.ideal - p + math.max(0, off - OFF_ROUTE)) / math.max(55, race.kpace)
+    -- the figure: a moment in the hole, then its own way to the west wall, walking, at the pace that gets it there
+    -- RACE.lead s before him
+    if race.t > RACE.wait then
+        if not figure.inRace then
+            figure.inRace = true -- (its walk in through the hole stops)
+            local way = { { figure.x, figure.y } }
+            for i = 2, #RACE.way do
+                way[i] = RACE.way[i]
+            end
+            race.way, race.wayLen = segments(way)
+            race.fv = RACE.start
         end
-        moveTowards(figure, tx, ty, v, dt, true)
+        local left = race.wayLen - race.fp
+        if left > 0.5 and not (c and c.lifted) then -- (it stops to throw)
+            local want = math.max(RACE.pace[1], math.min(RACE.pace[2], left / math.max(0.25, eta - RACE.lead)))
+            race.fv = race.fv + math.max(-RACE.accel * dt, math.min(RACE.accel * dt, want - race.fv))
+            race.fp = math.min(race.wayLen, race.fp + race.fv * dt)
+            figure.x, figure.y = pointAt(race.way, race.fp)
+            figure.z = math.abs(math.sin(clock * (4 + race.fv / 15))) * 0.9 -- its steps
+            race.mode = string.format("walks %.0f px/s", race.fv)
+        else
+            figure.z = 0
+            race.mode = "in the yard"
+        end
+        if not c and left < RACE.reach and (left < 1 or eta <= RACE.lead) then
+            startCharge(eta, due)
+            c = race.charge
+        end
     end
     if dist(kx, ky, figure.x, figure.y) < CATCH then
         caught()
         return
     end
-    -- round in time: on the west road, almost at the turn to the bridge, with it level with him behind the wall
-    if not inside and p >= routeLen - AMBUSH_AT and figure.x <= LOOP.x0 + 4 and math.abs(figure.y - ky) < 24 then
-        ambush()
+    local cv = RACE.cover
+    local there = kx > cv.x0 and kx < cv.x1 and ky > cv.y0 and ky < cv.y1
+    if not c and there then
+        startCharge(0, due) -- he is there before it (at its pace it never is): the wall goes at once
+        c = race.charge
+    end
+    if c then
+        -- the burst moves with him: when he gets there at the pace he goes now (only a little at a time, and no more
+        -- once the rock is thrown)
+        if not c.thrown then
+            local lo = c.t0 + RACE.min
+            local hi = math.max(lo, math.min(c.t0 + RACE.max, due))
+            local est = math.max(lo, math.min(hi, race.t + eta))
+            c.at = c.at + math.max(-RACE.flex * dt, math.min(RACE.flex * dt, est - c.at))
+        end
+        if there and ky < RACE.hole[2] + 6 then
+            c.rush = true -- he is level with the hole: the rock goes as soon as it is up
+        end
+        if not c.lifted and (c.rush or race.t >= c.at - RACE.ready) then
+            c.lifted = true
+            spawn(function() RACE.throw(c) end)
+        end
+        race.mode = string.format("%s, the wall bursts in %.1f s", race.mode, c.at - race.t)
+    end
+    -- the camera: on him, leaning a little towards it (and the rock it holds)
+    local tx, ty = figure.x, figure.y
+    local w = math.max(0, 1 - dist(kx, ky, tx, ty) / 360) * 0.3
+    if c and c.lifted then
+        tx, ty = (figure.x + RACE.hole[1]) / 2, figure.y - 12
+        w = math.max(0, 1 - dist(kx, ky, tx, ty) / 420) * 0.4
+    end
+    look(kx + (tx - kx) * w, ky - 10 + (ty - ky) * w, 6, 1)
+end
+
+-- The throw: a rock tears up out of the yard's ground beside it and hangs there, held, its light gathering;
+-- at the wall's time (c.at; as soon as it is up when he is level with the hole: c.rush) it hurls it into the wall and
+-- the rock shatters on it. The wall bursts: on him, the ambush; not there, it rides at him (the slam).
+function RACE.throw(c)
+    local s = SLAB.make(RACE.quad, true)
+    local x0, y0 = figure.x + RACE.rock[1], figure.y + RACE.rock[2]
+    s.x, s.y, s.z, s.baseY, s.hidden, s.glow = x0, y0, -24, y0, false, 0.5
+    local bed = SLAB.addBed(x0, y0, { { partsImage, RACE.bedQuads[1], -24, -44 },
+        { partsImage, RACE.bedQuads[2], -24, -44 } })
+    figure.flash = 0.1
+    fx.play("rip", x0, y0, 0.8, 0.8)
+    fx.ring(x0, y0, 4, 26, 0.5, 0.35, GLOW, 0.8)
+    for side = -1, 1, 2 do
+        fx.dust(x0 + side * 10, y0, side * 20, fx.rand(-3, 3), 0.5)
+    end
+    for _ = 1, 8 do
+        fx.bit(x0 + fx.rand(-10, 10), y0 + fx.rand(-3, 3), 1, fx.rand(-35, 35), fx.rand(-12, 12), fx.rand(40, 90),
+            fx.pick(fx.SOIL), fx.rand(0.5, 0.8), { bounce = 0.3 })
+    end
+    local r0 = figure.r
+    during(RACE.up, function(p)
+        s.z = lerp(-24, RACE.hover, 1 - (1 - p) ^ 3)
+        bed.a = math.min(1, p * 4)
+        figure.r = lerp(r0, 0.08, p) -- leaning back a little, away from the wall
+        if math.random() < 0.4 then -- soil falling off it
+            fx.bit(s.x + fx.rand(-10, 10), s.y, math.max(0, s.z) + fx.rand(2, 12), fx.rand(-8, 8), fx.rand(-3, 3), 0,
+                fx.pick(fx.SOIL), 0.5)
+        end
+    end)
+    -- held: bobbing, its light gathering, trembling just before it goes
+    local hx, hy = RACE.hole[1] + RACE.hitX, RACE.hole[2] + 2
+    local fly = dist(x0, y0, hx, hy) / RACE.speed
+    local heard = c.rush
+    while not (c.rush or race.t >= c.at - fly) do
+        local left = c.at - fly - race.t
+        if not heard and left <= 0.33 then
+            heard = true -- the power gathering, at its loudest as it goes
+            fx.play("charge", x0, y0, 0.8, 1.1)
+        end
+        s.glow = math.min(1, s.glow + frameDt)
+        s.z = RACE.hover + math.sin(clock * 3) * 1.2
+        s.x = x0 + ((left < 0.3 and math.random() < 0.5) and (math.random() < 0.5 and -1 or 1) or 0)
+        if math.random() < 0.3 then -- motes drawn into it
+            local a = fx.rand(0, math.pi * 2)
+            fx.bit(x0 + math.cos(a) * 22, y0 + math.sin(a) * 9, s.z + fx.rand(0, 16), -math.cos(a) * 45,
+                -math.sin(a) * 18, 0, GLOW, 0.4, { gravity = 0 })
+        end
+        coroutine.yield()
+    end
+    c.thrown = true
+    -- thrown: it leans into it, and the rock flies at the wall, cyan afterimages behind it
+    s.x, s.glow = x0, 1
+    figure.r, figure.flash = -0.14, 0.08
+    fx.play("launch", x0, y0, 0.8, 1.15)
+    fx.ring(x0, y0, 4, 30, 0.5, 0.25, GLOW, 0.8)
+    local z0, d, travelled, lastGhost = s.z, dist(x0, y0, hx, hy), 0, 0
+    while travelled < d do
+        if frameDt > 0 then
+            for i = #s.ghosts, 1, -1 do
+                local g = s.ghosts[i]
+                g.age = g.age + frameDt
+                if g.age > SLAB.fade then
+                    table.remove(s.ghosts, i)
+                end
+            end
+            local step = math.min(d - travelled, RACE.speed * frameDt)
+            local n = math.max(1, math.ceil(step / 4))
+            for k = 1, n do
+                travelled = travelled + step / n
+                local p = travelled / d
+                s.x, s.y, s.z = lerp(x0, hx, p), lerp(y0, hy, p), lerp(z0, 6, p)
+                if travelled - lastGhost >= SLAB.trail then
+                    lastGhost = travelled
+                    table.insert(s.ghosts, { x = math.floor(s.x + 0.5), y = math.floor(s.y + 0.5),
+                        z = math.floor(s.z + 0.5), r = 0, age = frameDt * (1 - k / n) })
+                end
+            end
+            s.baseY = s.y
+        end
+        coroutine.yield()
+    end
+    -- it strikes the wall: the wall bursts, and it goes on through the hole
+    fx.chips(hx, hy, 8, 14, -1, 0, 170)
+    for _ = 1, 6 do
+        fx.dust(hx + fx.rand(-4, 8), hy + fx.rand(-6, 6), fx.rand(-10, 30), fx.rand(-12, 12), fx.rand(0.4, 0.7), 1)
+    end
+    if phase ~= "run" then
+        s.hidden = true
         return
     end
-    -- the camera: on him, leaning a little towards it
-    local w = math.max(0, 1 - dist(kx, ky, figure.x, figure.y) / 360) * 0.3
-    look(kx + (figure.x - kx) * w, ky - 10 + (figure.y - ky) * w, 6, 1)
+    local kx, ky = kane()
+    local cv = RACE.cover
+    RACE.flying, RACE.landed = s, nil
+    local clear
+    if kx > cv.x0 and kx < cv.x1 and ky > cv.y0 and ky < cv.y1 then
+        ambush()
+        clear = { { kx, ky, 33 }, { race.beat.fallTo.x, race.beat.fallTo.y, 18 } } -- standing, and lying
+    else
+        slam({ burst = RACE.cells })
+    end
+    RACE.onward(s, clear)
+end
+
+-- the cyan afterimages behind a flying rock fade
+function RACE.ageGhosts(s)
+    for i = #s.ghosts, 1, -1 do
+        local g = s.ghosts[i]
+        g.age = g.age + frameDt
+        if g.age > SLAB.fade then
+            table.remove(s.ghosts, i)
+        end
+    end
+end
+
+-- Through the wall it goes on: over the road (and over Kane, whom the burst threw down: its arc clears where he stood
+-- and where he falls, `clear`, never through him) and down the gorge's ledges into the river, where it sinks at RISE:
+-- the figure comes up on it there later. Its way in the ground's plane is a straight line to RISE as seen from the
+-- summit (RISE's y less DEPTH: wallbreak.overEdge moves it down the map a level at a time as it drops), its height an
+-- arc that ends on the water, DEPTH under the summit's ground: the lowest that clears him (higher, it seemed to slide
+-- along the rope bridge on the screen).
+function RACE.onward(s, clear)
+    local x0, y0, z0 = s.x, s.y, s.z
+    local x1, y1 = RISE[1], RISE[2] - DEPTH
+    local len, g = dist(x0, y0, x1, y1), 420
+    local function flight(vz) -- its time down to the river
+        return (vz + math.sqrt(vz * vz + 2 * g * (z0 + DEPTH))) / g
+    end
+    local vz, T = RACE.lift, 0
+    for _ = 1, 30 do
+        T = flight(vz)
+        local ok = true
+        for k = 0, 48 do -- the rock (26 px tall) over him on the screen ({x, y, how tall he is})? higher, then
+            local t = T * k / 48
+            local x, y = lerp(x0, x1, t / T), lerp(y0, y1, t / T)
+            local bottom = y - (z0 + vz * t - g * t * t / 2)
+            for _, c in ipairs(clear or {}) do
+                if math.abs(x - c[1]) < 24 and bottom > c[2] - c[3] and bottom - 26 < c[2] + 4 then
+                    ok = false
+                end
+            end
+        end
+        if ok then
+            break
+        end
+        vz = vz + 10
+    end
+    local a = { x = x0, y = y0, z = z0, level = cliffs.levelAt(x0, y0) }
+    local L0 = a.level
+    local t, lastGhost = 0, 0
+    while t < T do
+        if frameDt > 0 then
+            RACE.ageGhosts(s)
+            local t1 = math.min(T, t + frameDt)
+            local n = math.max(1, math.ceil((t1 - t) * len / T / 4))
+            for k = 1, n do
+                local tt = t + (t1 - t) * k / n
+                local px, py = a.x, a.y
+                local drop = (L0 - a.level) * cliffs.HEIGHT
+                a.x, a.y = lerp(x0, x1, tt / T), lerp(y0, y1, tt / T) + drop
+                a.z = z0 + vz * tt - g * tt * tt / 2 + drop
+                wallbreak.overEdge(a, px, py)
+                if tt < 0.4 and len * tt / T - lastGhost >= SLAB.trail then
+                    lastGhost = len * tt / T
+                    table.insert(s.ghosts, { x = math.floor(a.x + 0.5), y = math.floor(a.y + 0.5),
+                        z = math.floor(a.z + 0.5), r = 0, age = frameDt * (1 - k / n) })
+                end
+            end
+            t = t1
+            s.x, s.y, s.z, s.baseY = a.x, a.y, a.z, a.y
+            s.glow = math.max(0.3, 1 - t * 0.8)
+        end
+        coroutine.yield()
+    end
+    -- into the river: a big splash, and it sinks, a faint light under the water where it went down
+    RACE.flying, RACE.landed = nil, clock
+    s.z = 0
+    if not water.isWater(s.x, s.y) then
+        s.glow = 0
+        fx.play("land", s.x, s.y, 0.8, 0.8)
+        return
+    end
+    fx.splash(s.x, s.y, 30, (x1 - x0) / T * 0.3, (y1 - y0) / T * 0.3, 1.3, 1, 0.65)
+    fx.shake(0.3)
+    fx.ring(s.x, s.y, 3, 20, 0.5, 0.5, GLOW, 0.5, 0.15)
+    -- down it goes, slowing, seen through the water, its light going out
+    s.wet, s.waterY = true, math.floor(s.y + 0.5)
+    during(1.6, function(p)
+        RACE.ageGhosts(s)
+        s.z = -40 * (1 - (1 - p) ^ 2)
+        s.alpha = 1 - math.max(0, (p - 0.75) / 0.25)
+        s.glow = 0.3 * (1 - p)
+    end)
+    s.hidden = true
 end
 
 -- caught: it has him; the scene goes back to "RUN!"
@@ -972,6 +1355,303 @@ caught = function()
         fadeTo(0, 0.5)
         retry() -- this task stops here (resetTasks)
     end)
+end
+
+-- ------------------------------------------------------------------ the slam: it rides a boulder at him
+-- the boulder it rides: coming up out of the ground it shows only above the ground's line in front of its foot; riding,
+-- cyan afterimages of it and the figure stay behind it a moment (ghosts: {x, y, z, r, age}). (Or, `quad` and `alone`:
+-- a rock it throws, its afterimages without the figure)
+function SLAB.make(quad, alone)
+    quad = quad or SLAB.quad
+    local s = makeBoulder(quad, 15, true)
+    s.ghosts, s.alone = {}, alone
+    local body = s.body
+    function s.body(self, tint)
+        if self.z < 0 and not self.wet then
+            love.graphics.setShader()
+            love.graphics.stencil(function()
+                love.graphics.rectangle("fill", self.x - 30, self.y + 1 - 80, 60, 80)
+            end, "replace", 1)
+            love.graphics.setStencilTest("greater", 0)
+            require("src/gameplay/focusview").resume()
+            body(self, tint)
+            love.graphics.setStencilTest()
+        else
+            body(self, tint)
+        end
+    end
+    objectsManager.actors[#objectsManager.actors + 1] = s
+    return s
+end
+
+-- what stays on the ground where a rock tore out of it or came down into it (drawn under everything standing): parts
+-- {image, quad, ox, oy} from (x, y); a its alpha
+function SLAB.addBed(x, y, parts)
+    local bed = { x = x, y = y, a = 0, parts = parts }
+    SLAB.beds[#SLAB.beds + 1] = bed
+    return bed
+end
+
+-- the crater the boulder it rides makes, driven down into the summit, and the furrow it ploughs from there to (x, y),
+-- where it rests (crater.png): the boulder sits SLAB.sink px down in its end, the soil heaped in front of its foot
+-- drawn over it; glow: the power still in the pit's cracks. ploughing: it has just struck (SLAB.plough shows it on its
+-- way)
+function SLAB.crater(x, y, glow, ploughing)
+    local bed = SLAB.addBed(x, y, { { SLAB.craterImage, SLAB.craterQuads[0], -48, -48 } })
+    bed.a, bed.glow, bed.glowQuad = 1, glow or 0, SLAB.craterQuads[2]
+    if ploughing then
+        SLAB.plough(bed, CARRY.span)
+    else
+        boulder.y, boulder.baseY, boulder.noShadow, boulder.lip = y + SLAB.sink, y, true, { x = x, y = y }
+    end
+    return bed
+end
+
+-- the crater with the boulder's foot j px east of where it will rest: the furrow dug that far, the soil it pushes
+-- heaped in front of it (and drawn over it)
+function SLAB.plough(bed, j)
+    local q = SLAB.craterStages[j]
+    bed.parts[1][2] = q[1]
+    boulder.lip = { x = bed.x, y = bed.y, quad = q[2] }
+end
+
+-- a prop of the map (`name`, its foot within 24 px of (x, y)) smashed: off the map with its colliders, splinters
+-- flying (quiet: no splinters, for a retry). (The sign by the summit road stands where the boulder comes down.)
+function SLAB.smash(name, x, y, quiet)
+    for i, e in ipairs(objectsManager.trees) do
+        if e.name == name and dist(e.x + 24, e.y + 44, x, y) < 24 then
+            table.remove(objectsManager.trees, i)
+            local list = _G.currentWorld.bump_collidables or {}
+            for k = #list, 1, -1 do
+                local item = list[k]
+                if item.layer == e.layer and item.x >= e.x and item.y >= e.y and item.x + item.width <= e.x + 48
+                    and item.y + item.height <= e.y + 48 then
+                    if world:hasItem(item) then
+                        world:remove(item)
+                    end
+                    table.remove(list, k)
+                end
+            end
+            if not quiet then
+                local wood = { { 0.62, 0.50, 0.33 }, { 0.48, 0.38, 0.25 }, { 0.36, 0.27, 0.17 } }
+                for _ = 1, 10 do
+                    fx.bit(e.x + 24 + fx.rand(-6, 6), e.y + 44, fx.rand(4, 20), fx.rand(-110, 20), fx.rand(-40, 40),
+                        fx.rand(60, 140), fx.pick(wood), 0.9, { bounce = 0.3 })
+                end
+                fx.play("plank", e.x + 24, e.y + 44, 0.7, 0.8)
+            end
+            return true
+        end
+    end
+end
+
+-- It goes for him: a boulder tears up out of the ground under its feet, it stands on it, winds up and rides it at him
+-- faster than anything, bursting any wall between them, and hits him: the end of him (back to the stage's start).
+-- opts.burst: wall cells that burst first (the charged wall, when he wasn't there)
+function SLAB.go(opts)
+    if opts.burst then
+        wallbreak.burst(opts.burst, -1, 0, { power = 230 })
+        hitStop(0.05)
+    end
+    local s = SLAB.make()
+    local x0, y0 = figure.x, figure.y - 0.5
+    s.x, s.y, s.z, s.baseY, s.hidden, s.glow = x0, y0, -24, y0, false, 0.7
+    local bed = SLAB.addBed(x0, y0, { { partsImage, SLAB.bedQuads[1], -24, -44 },
+        { partsImage, SLAB.bedQuads[2], -24, -44 } })
+    figure.r, figure.kneel = 0, false
+    local function ride()
+        figure.x, figure.y, figure.z = s.x, s.y + 0.5, math.max(0, s.z + SLAB.top)
+        s.baseY = s.y
+    end
+    local function frame(rate, zoom) -- both of them in view (Kane always: at most 110 px towards it)
+        local kx, ky = kane()
+        local w = math.min(0.5, 110 / math.max(1, dist(kx, ky, s.x, s.y)))
+        look(kx + (s.x - kx) * w, ky + (s.y - ky) * w - 12, rate, zoom)
+    end
+    -- its eyes on him: the ground under it tears open and the boulder comes up under its feet
+    figure.flash = 0.12
+    fx.play("rip", x0, y0, 0.9, 0.7)
+    fx.ring(x0, y0, 4, 30, 0.5, 0.35, GLOW, 0.9)
+    fx.shake(0.4)
+    for _ = 1, 10 do
+        fx.bit(x0 + fx.rand(-12, 12), y0 + fx.rand(-3, 3), 1, fx.rand(-40, 40), fx.rand(-15, 15), fx.rand(40, 100),
+            fx.pick(fx.SOIL), fx.rand(0.5, 0.9), { bounce = 0.3 })
+    end
+    for side = -1, 1, 2 do
+        fx.dust(x0 + side * 10, y0, side * 24, fx.rand(-4, 4), 0.6, 1)
+    end
+    during(SLAB.up, function(p)
+        s.z = lerp(-24, SLAB.hover, 1 - (1 - p) ^ 3)
+        bed.a = math.min(1, p * 4)
+        ride()
+        frame(6, 1.05)
+        if math.random() < 0.4 then -- soil falling off it
+            fx.bit(s.x + fx.rand(-10, 10), s.y, math.max(0, s.z) + fx.rand(2, 12), fx.rand(-8, 8), fx.rand(-3, 3), 0,
+                fx.pick(fx.SOIL), 0.5)
+        end
+    end)
+    -- it winds up: it trembles, its light gathering
+    fx.play("charge", x0, y0, 0.8, 1.15) -- (at its loudest as it goes)
+    during(SLAB.windup, function(p)
+        s.glow = 0.7 + 0.3 * p
+        s.x = x0 + ((p > 0.3 and math.random() < 0.5) and (math.random() < 0.5 and -1 or 1) or 0)
+        s.z = SLAB.hover + math.sin(p * math.pi) * 1.5
+        ride()
+        frame(6, 1.05)
+        if math.random() < 0.5 then
+            local a = fx.rand(0, math.pi * 2)
+            fx.bit(x0 + math.cos(a) * 28, y0 + math.sin(a) * 12, fx.rand(6, 26), -math.cos(a) * 60, -math.sin(a) * 26, 0,
+                GLOW, 0.4, { gravity = 0 })
+        end
+    end)
+    s.x = x0
+    -- it goes
+    fx.play("launch", x0, y0, 1, 1.0)
+    fx.ring(x0, y0, 4, 46, 0.5, 0.3, GLOW, 1)
+    fx.ring(x0, y0 - SLAB.hover - 12, 2, 18, 1, 0.15, { 1, 1, 1 }, 0.9)
+    fx.shake(0.6)
+    for k = 1, 8 do
+        local a = k / 8 * math.pi * 2
+        fx.dust(x0 + math.cos(a) * 10, y0 + math.sin(a) * 5, math.cos(a) * 40, math.sin(a) * 18, fx.rand(0.4, 0.7), 1)
+    end
+    -- the walls in the map: a wall cell in its way bursts as it gets there
+    local cells = {}
+    for _, e in ipairs(objectsManager.trees) do
+        if e.layerName == "stonewall" then
+            cells[e.cellX .. "," .. e.cellY] = true
+        end
+    end
+    local hitWall
+    local function burstAt(cx, cy, dx, dy)
+        -- the cell and the next one along the wall's run, on the side it comes through
+        local other
+        if cells[(cx - 1) .. "," .. cy] or cells[(cx + 1) .. "," .. cy] then
+            local side = (s.x % 16 < 8) and -1 or 1
+            other = cells[(cx + side) .. "," .. cy] and { cx + side, cy } or { cx - side, cy }
+        else
+            local side = (s.y % 16 < 8) and -1 or 1
+            other = cells[cx .. "," .. (cy + side)] and { cx, cy + side } or { cx, cy - side }
+        end
+        local list = { { cx, cy } }
+        if cells[other[1] .. "," .. other[2]] then
+            list[2] = other
+        end
+        for _, b in ipairs(list) do
+            cells[b[1] .. "," .. b[2]] = nil
+        end
+        wallbreak.burst(list, dx, dy, { power = 300 })
+        if not hitWall then -- (one hit stop: a slanting ride goes through a few cells of a run, one after another)
+            hitWall = true
+            hitStop(0.03)
+        end
+    end
+    local v, travelled, lastGhost = 0, 0, 0
+    local kx, ky = kane()
+    local ux, uy = 0, 0
+    while true do
+        kx, ky = kane()
+        local d = gap(s, kx, ky)
+        if d < SLAB.hit then
+            break
+        end
+        if frameDt > 0 then
+            v = math.min(SLAB.speed, v + SLAB.speed / SLAB.accel * frameDt)
+            local dl = math.max(0.01, dist(s.x, s.y, kx, ky))
+            ux, uy = (kx - s.x) / dl, (ky - s.y) / dl
+            -- in steps of at most 4 px, so it never skips a wall's cell
+            local step = math.min(d - SLAB.hit * 0.5, v * frameDt)
+            local n = math.max(1, math.ceil(step / 4))
+            for i = #s.ghosts, 1, -1 do
+                local g = s.ghosts[i]
+                g.age = g.age + frameDt
+                if g.age > SLAB.fade then
+                    table.remove(s.ghosts, i)
+                end
+            end
+            for k = 1, n do
+                moveTowards(s, kx, ky, step / n / frameDt, frameDt, false)
+                local cx, cy = math.floor(s.x / 16), math.floor(s.y / 16)
+                if cells[cx .. "," .. cy] then
+                    burstAt(cx, cy, ux, uy)
+                end
+                WALL.shatterNear(s.x, s.y)
+                -- its afterimages all along the way (older the further back, as if left in the steps of this frame)
+                travelled = travelled + step / n
+                if travelled - lastGhost >= SLAB.trail then
+                    lastGhost = travelled
+                    table.insert(s.ghosts, { x = math.floor(s.x + 0.5), y = math.floor(s.y + 0.5),
+                        z = math.floor(s.z + 0.5), r = figure.r, age = frameDt * (1 - k / n) })
+                end
+            end
+            -- standing on it, leaning into the ride; dust blown up under it
+            s.z = SLAB.hover + math.sin(clock * 30) * 0.5
+            figure.r = lerp(figure.r, (ux >= 0 and 1 or -1) * 0.28, math.min(1, frameDt * 12))
+            ride()
+            if math.random() < 0.6 then
+                fx.dust(s.x + fx.rand(-6, 6), s.y, -ux * 30, -uy * 18, fx.rand(0.3, 0.5))
+            end
+        end
+        frame(10, 1.1)
+        coroutine.yield()
+    end
+    -- it hits him
+    kx, ky = kane()
+    takeControl()
+    danger = 1
+    hitStop(0.12)
+    SLAB.flash = 1
+    figure.flash = 0.16
+    fx.shake(1.4)
+    fx.play("land", kx, ky, 1, 0.65)
+    fx.play("stone", kx, ky, 1, 0.75)
+    fx.play("soft", kx, ky, 1, 0.55)
+    fx.ring(kx, ky, 4, 60, 0.5, 0.4, GLOW, 1)
+    fx.ring(kx, ky, 2, 26, 0.5, 0.2, { 1, 1, 1 }, 1)
+    fx.star(kx, ky - 16)
+    fx.chips(kx, ky, 6, 12, ux, uy, 150)
+    for k = 1, 10 do
+        local a = math.atan2(uy, ux) + (k / 10 - 0.5) * 2.4
+        fx.dust(kx + math.cos(a) * 6, ky + math.sin(a) * 3, math.cos(a) * fx.rand(30, 60), math.sin(a) * fx.rand(12, 24),
+            fx.rand(0.5, 0.8), 1)
+    end
+    lie()
+    local ax, ay = player.x, player.y
+    local tx, ty = ax + ux * SLAB.fling, ay + uy * SLAB.fling * 0.8
+    spawn(function()
+        during(0.3, function(p)
+            local e = 1 - (1 - p) ^ 2
+            player.x, player.y = world:move(player, lerp(ax, tx, e), lerp(ay, ty, e), function(_, other)
+                return mapSolid(other) and "slide" or nil
+            end)
+        end)
+    end)
+    -- the boulder stops dead where it hit him and drops
+    local z0 = s.z
+    s.ghosts = {}
+    spawn(function()
+        during(0.15, function(p)
+            s.z = z0 * (1 - p * p)
+            figure.r = lerp(figure.r, 0, p)
+            ride()
+        end)
+        s.glow = 0.3
+    end)
+    waitReal(0.25)
+    fadeTo(1, 0.3)
+    waitReal(0.5)
+    fadeTo(0, 0.5)
+    retry() -- this task stops here (resetTasks)
+end
+
+-- too slow, the wrong way, standing still, down, or shut out: it goes for him
+slam = function(opts)
+    phase = "slam"
+    danger = 1
+    figure.inRace, figure.kneel = true, false
+    if race then
+        race.mode = "slam"
+    end
+    spawn(function() SLAB.go(opts or {}) end)
 end
 
 -- where a kick from (x, y) at height z lands it: worked out like its flight (drag, gravity, the gorge's ledges)
@@ -1020,12 +1700,22 @@ local function kick()
     end
     slow(1, 6)
     playerCamera.zoomRate = 4
-    -- he stays down until it has flown past him, over his head; then he is up and his own again
+    -- he stays down until it has flown past him, over him; then he gets up and is his own again
     spawn(function()
         local kx, t = kane(), 0
         while figure.x > kx - 8 and t < 0.5 do
             t = t + frameReal
             coroutine.yield()
+        end
+        local beat = race and race.beat
+        if beat and beat.fallQuad then
+            during(0.3, function(p)
+                RACE.fallPose(beat.fallQuad, 1 - p * p, math.sin(p * math.pi) * 2)
+            end)
+            crouch("right")
+            local x, y = kane()
+            fx.dust(x - 5, y, -8, 1, 0.3)
+            wait(0.12)
         end
         kaneAnim("idle", "right")
         giveControl()
@@ -1057,9 +1747,11 @@ local function kick()
         figure.r = (turn < math.pi) and math.pi / 2 or -math.pi / 2
         if water.isWater(figure.x, figure.y) then
             fx.splash(figure.x, figure.y, 16, vx, vy, 1, 1, 0.75)
-            during(0.7, function(p)
-                figure.alpha = 1 - p
-                figure.z = -6 * p
+            -- down it goes, slowing, seen through the water
+            figure.wet, figure.waterY, figure.noShadow = true, math.floor(figure.y + 0.5), true
+            during(1.6, function(p)
+                figure.z = -26 * (1 - (1 - p) ^ 2)
+                figure.alpha = 1 - math.max(0, (p - 0.7) / 0.3)
             end)
             figure.hidden = true
         else
@@ -1073,8 +1765,8 @@ local function kick()
     end)
     -- the master drops onto the road and is up again
     local x1, y1, z1 = master.x, master.y, master.z
-    during(0.28, function(p)
-        master.x, master.y = lerp(x1, x1 - 10, p), lerp(y1, y1 + 4, p)
+    during(0.28, function(p) -- (beside Kane's feet, not on them: he lies there)
+        master.x, master.y = lerp(x1, x1 - 2, p), lerp(y1, y1 - 7, p)
         master.z = lerp(z1, 0, p * p)
         master.r = lerp(1.3, 0, p)
     end)
@@ -1096,41 +1788,57 @@ end
 ambush = function()
     phase = "west"
     local kx, ky = kane()
-    local w = WALLS.west
-    -- the hole's middle on the line it will stand on in front of him (the master flies through it along that line)
-    local r0 = math.max(w.ranges[1][1], math.min(w.ranges[1][2], math.floor((ky + STAND_OFF[2]) / 16 + 0.5) - 1))
-    local hx, hy = wallbreak.burst({ { w.col, r0 }, { w.col, r0 + 1 } }, -1, 0, { power = 230 })
+    local hx, hy = wallbreak.burst(RACE.cells, -1, 0, { power = 230 })
     hitStop(0.06)
     takeControl()
     danger = 1
     local beat = {}
     race.beat = beat
-    -- he flinches back from it and freezes there, crouching, facing it
+    -- the burst throws him off his feet, away from the hole, onto his back, and he lies there
+    local ux, uy = kx - hx, (ky - hy) * 0.6
+    local ul = math.sqrt(ux * ux + uy * uy)
+    if ul < 1 then
+        ux, uy, ul = -1, 0, 1
+    end
+    ux, uy = ux / ul, uy / ul
+    beat.fallTo = { x = kx + ux * RACE.fall, y = ky + uy * RACE.fall * 0.8 }
+    beat.fallQuad = frameQuad("right", 0, 40)
+    beat.stand = { x = beat.fallTo.x + STAND_OFF[1],
+        y = math.max(hy - 12, math.min(hy + 12, beat.fallTo.y + STAND_OFF[2])) }
     spawn(function()
-        kaneAnim("idle", "right")
-        during(0.16, function(p)
-            kaneAt(lerp(kx, kx - FLINCH, 1 - (1 - p) ^ 2), ky)
-        end)
-        crouch("right")
-    end)
-    -- it: out of the hole through the dust, its eyes flaring; then slowly at him; right in front of him it rears up
-    spawn(function()
-        local fx0, fy0 = figure.x, figure.y
-        figure.flash = 0.15
-        during(0.45, function(p)
+        local ax, ay = player.x, player.y
+        local tx, ty = ax + ux * RACE.fall, ay + uy * RACE.fall * 0.8
+        fx.play("soft", kx, ky, 0.9, 0.8)
+        fx.star(kx + 2, ky - 24)
+        during(0.42, function(p)
             local e = 1 - (1 - p) ^ 2
-            figure.x, figure.y = lerp(fx0, hx - 16, e), lerp(fy0, hy, e)
-            figure.z = math.sin(p * math.pi) * 1.5
+            player.x, player.y = world:move(player, lerp(ax, tx, e), lerp(ay, ty, e), function(_, other)
+                return mapSolid(other) and "slide" or nil
+            end)
+            RACE.fallPose(beat.fallQuad, math.min(1, p * 1.4), math.sin(math.min(1, p * 1.25) * math.pi) * RACE.hop)
         end)
-        wait(0.3)
-        local rearing = false
-        while not beat.leap do
+        RACE.fallPose(beat.fallQuad, 1, 0)
+        local x, y = kane()
+        fx.dust(x - 8, y, -14, 2, 0.5)
+        fx.dust(x + 6, y, 10, 2, 0.4)
+        fx.play("skid", x, y, 0.6, 1.0)
+        fx.shake(0.3)
+    end)
+    -- it: its eyes flaring, from where it threw, through the hole and the dust, straight at him: a march (it doesn't
+    -- stop and doesn't hurry); right in front of him it rears up
+    spawn(function()
+        figure.flash = 0.15
+        beat.arrive = clock + dist(figure.x, figure.y, beat.stand.x, beat.stand.y) / RACE.out
+        local rearing, steps = false, 0
+        while not beat.kicked do -- (on through the master's leap: he catches it in its stride)
             local kx2, ky2 = kane()
-            local tx, ty = kx2 + STAND_OFF[1], ky2 + STAND_OFF[2]
+            -- in front of him, but level with the hole (the master flies through it along that line)
+            local tx, ty = kx2 + STAND_OFF[1], math.max(hy - 12, math.min(hy + 12, ky2 + STAND_OFF[2]))
             if not rearing and gap(figure, tx, ty) > 0.5 then
-                moveTowards(figure, tx, ty, FIGURE_STALK, frameDt, false)
-                figure.z = math.abs(math.sin(clock * 5)) * 0.8
-                figure.r = lerp(figure.r, -0.12, math.min(1, frameDt * 4))
+                moveTowards(figure, tx, ty, RACE.out, frameDt, false)
+                steps = steps + frameDt
+                figure.z = math.abs(math.sin(steps * 6)) * 1.1
+                figure.r = lerp(figure.r, -0.08, math.min(1, frameDt * 4)) -- leaning into its march
             else
                 -- right in front of him: it rears up to strike, slowly, and trembles there
                 rearing = true
@@ -1146,10 +1854,19 @@ ambush = function()
     -- the master: up when the wall goes, and after it, faster and faster (between the training posts or north of
     -- them), to where he leaps from: LEAP px before his feet meet it
     spawn(function()
-        wait(MASTER_DELAY)
+        local via = { 1800, hy >= 300 and 313 or 272 }
+        -- (off screen) he gets up in time to be there MASTER_DELAY s after it has reached Kane: his run from a
+        -- standstill (MASTER_ACCEL, up to MASTER_TOP) to where he leaps, the leap
+        local run = dist(master.x, master.y, via[1], via[2])
+            + dist(via[1], via[2], beat.stand.x + 7 + LEAP, beat.stand.y)
+        local reach = MASTER_TOP * MASTER_TOP / (2 * MASTER_ACCEL)
+        local tRun = run <= reach and math.sqrt(2 * run / MASTER_ACCEL)
+            or MASTER_TOP / MASTER_ACCEL + (run - reach) / MASTER_TOP
+        waitUntil(function()
+            return beat.arrive and clock >= beat.arrive + MASTER_DELAY - (0.2 + tRun + LEAP_TIME)
+        end)
         during(0.2, function(t) master.r = lerp(-1.5, 0, t) end)
         local v, puff = 0, 0
-        local via = { 1800, hy >= 300 and 313 or 272 }
         while true do
             v = math.min(MASTER_TOP, v + MASTER_ACCEL * frameDt)
             local lx, ly = figure.x + 7 + LEAP, figure.y
@@ -1178,6 +1895,7 @@ ambush = function()
             master.z = lerp(mz0, 0, p) + math.sin(p * math.pi) * 10 + (11 + figure.z) * p
             master.r = lerp(mr0, 1.3, math.min(1, p * 1.5))
         end)
+        beat.kicked = true
         kick()
     end)
     -- the camera: on him and it, closing in slowly; when the master is near, back and over to the hole, so you see
@@ -1186,7 +1904,14 @@ ambush = function()
         playerCamera.zoomRate = 1.5
         while not beat.leap do
             local kx2, ky2 = kane()
-            if beat.masterLeft and beat.masterLeft < REVEAL then
+            local r = RACE.flying
+            if r then
+                beat.rx, beat.ry = r.x, r.y - r.z
+            end
+            if r or (RACE.landed and clock < RACE.landed + 0.45 and beat.rx) then
+                -- first the rock going on into the river (him and it in view)
+                look((kx2 + beat.rx) / 2, (ky2 + beat.ry) / 2 - 12, 4, 1)
+            elseif beat.masterLeft and beat.masterLeft < REVEAL then
                 playerCamera.zoomRate = 4
                 look(lerp((kx2 + figure.x) / 2, hx + 40, 0.6), (ky2 + hy) / 2 - 12, 5, 1.2)
             else
@@ -1195,90 +1920,6 @@ ambush = function()
             coroutine.yield()
         end
     end)
-end
-
--- Too late, or the wrong way: it goes for him. In the yard it runs at him. Outside it breaks through the wall between
--- them, right beside him (or comes out of the gate or the east hole, when one is right there). The master is too far.
-strike = function()
-    phase = "strike"
-    danger = 1
-    figure.inRace = true
-    local kx, ky = kane()
-    local s = { stage = "run" }
-    race.strike, race.ki, race.scan, race.mode = s, 0, 0, "strike"
-    if inYard(kx, ky) then
-        return
-    end
-    -- the side of the yard he is beyond (at a corner, the one he is further beyond)
-    local side, over
-    for _, o in ipairs({ { "west", YARD.x0 - kx }, { "east", kx - YARD.x1 }, { "north", YARD.y0 - ky },
-        { "south", ky - YARD.y1 } }) do
-        if not over or o[2] > over then
-            side, over = o[1], o[2]
-        end
-    end
-    local wall = WALLS[side]
-    local along = wall.row and kx or ky -- where he is along that wall
-    local mid
-    if wall.gap and math.abs(along - wall.gap) <= 40 then
-        mid = wall.gap
-    else
-        -- two cells with their middle where he is, as near as the wall allows
-        local want, c = math.floor(along / 16 + 0.5) - 1, nil
-        for _, r in ipairs(wall.ranges) do
-            local cc = math.max(r[1], math.min(r[2], want))
-            if not c or math.abs(cc - want) < math.abs(c - want) then
-                c = cc
-            end
-        end
-        mid = (c + 1) * 16
-        s.cells = wall.row and { { c, wall.row }, { c + 1, wall.row } } or { { wall.col, c }, { wall.col, c + 1 } }
-    end
-    -- the hole's (or the gap's) middle on the wall's line, and a step in from it and out of it
-    local lx = wall.row and mid or wall.col * 16 + 8
-    local ly = wall.row and wall.row * 16 + 8 or mid
-    s.n = wall.n
-    s.inX, s.inY = lx - wall.n[1] * 16, ly - wall.n[2] * 16
-    s.outX, s.outY = lx + wall.n[1] * 16, ly + wall.n[2] * 16
-    s.stage = "to"
-end
-
-local function updateStrike(dt)
-    local kx, ky = kane()
-    local s = race.strike
-    race.t = race.t + dt
-    recordTrail(kx, ky)
-    danger = 1
-    race.mode = "strike: " .. s.stage
-    if s.stage == "to" then
-        -- to the wall, inside it, level with him
-        if moveTowards(figure, s.inX, s.inY, STRIKE_SPEED, dt, false) < 0.5 then
-            if s.cells then
-                s.stage = "break"
-                spawn(function()
-                    figure.flash = 0.12
-                    tremble(s.cells, 0.12)
-                    wallbreak.burst(s.cells, s.n[1], s.n[2], { power = 230 })
-                    s.stage = "out"
-                end)
-            else
-                s.stage = "out"
-            end
-        end
-    elseif s.stage == "out" then
-        if moveTowards(figure, s.outX, s.outY, STRIKE_SPEED, dt, false) < 0.5 then
-            s.stage = "run"
-        end
-    elseif s.stage == "run" then
-        local tx, ty = chaseTarget(kx, ky, STRIKE_SPEED)
-        moveTowards(figure, tx, ty, STRIKE_SPEED, dt, true)
-    end
-    figure.z = s.stage == "break" and 0 or math.abs(math.sin(clock * 16)) * 1.5
-    if dist(kx, ky, figure.x, figure.y) < CATCH then
-        caught()
-        return
-    end
-    look((kx + figure.x) / 2, (ky + figure.y) / 2 - 10, 6, 1.2)
 end
 
 -- From here to the opening's script, one block (not indented): the file is at Lua's limit of 200 locals at once, and
@@ -1346,26 +1987,63 @@ function chase.drawBridge()
     love.graphics.setColor(1, 1, 1, 1)
 end
 
--- Where a thrown rock will come down: a cyan ring on the ground the size of what it hits, and a second one closing
--- in on it as the rock comes (drawn without the focus look, like the power's other light)
-function chase.drawMarks()
-    if #marks == 0 then
+-- On the ground, under everything standing: the hollows its rocks tore out of and the crater, the ground torn open round
+-- the foot of each stone of its walls, and the line a wall will come up along (lit with the power, pulsing, with
+-- where its stones will be shown faintly; the light is drawn without the focus look, like the power's other light)
+function chase.drawWalls()
+    local function part(image, quad, x, y)
+        love.graphics.draw(image, quad, x, y)
+    end
+    for _, bed in ipairs(SLAB.beds) do
+        if bed.a > 0 then
+            love.graphics.setColor(1, 1, 1, bed.a)
+            for _, p in ipairs(bed.parts) do
+                part(p[1], p[2], math.floor(bed.x + p[3] + 0.5), math.floor(bed.y + p[4] + 0.5))
+            end
+            if bed.glow and bed.glow > 0 then -- the power still in its cracks
+                local p = bed.parts[1]
+                love.graphics.setShader()
+                love.graphics.setBlendMode("add")
+                love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], bed.glow)
+                part(p[1], bed.glowQuad, math.floor(bed.x + p[3] + 0.5), math.floor(bed.y + p[4] + 0.5))
+                love.graphics.setBlendMode("alpha")
+                require("src/gameplay/focusview").resume()
+            end
+        end
+    end
+    if #WALL.list == 0 then
+        love.graphics.setColor(1, 1, 1, 1)
         return
     end
+    for _, w in ipairs(WALL.list) do
+        for _, q in ipairs(w.pieces) do
+            if q.torn then
+                love.graphics.setColor(1, 1, 1, math.min(1, q.torn * 4))
+                love.graphics.draw(WALL.image, WALL.quads[q.v][2], q.x - 16, q.y - 32)
+            end
+        end
+    end
     love.graphics.setShader()
-    love.graphics.setLineStyle("rough")
-    love.graphics.setLineWidth(1)
-    local pulse = 0.5 + 0.5 * math.sin(love.timer.getTime() * 18)
-    for _, m in ipairs(marks) do
-        local x, y = math.floor(m.x + 0.5) + 0.5, math.floor(m.y + 0.5) + 0.5
-        local rx, ry = ROCK.hit, ROCK.hit * 0.8
-        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.10 + 0.12 * m.p)
-        love.graphics.ellipse("fill", x, y, rx, ry)
-        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.45 + 0.35 * pulse)
-        love.graphics.ellipse("line", x, y, rx, ry)
-        local k = 1 + 1.6 * (1 - m.p)
-        love.graphics.setColor(1, 1, 1, 0.25 + 0.5 * m.p)
-        love.graphics.ellipse("line", x, y, rx * k, ry * k)
+    local pulse = 0.55 + 0.45 * math.sin(love.timer.getTime() * 16)
+    for _, w in ipairs(WALL.list) do
+        if w.line > 0 then
+            for _, q in ipairs(w.pieces) do
+                if q.hidden and not q.sunk then
+                    love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.16 * w.line * pulse)
+                    love.graphics.ellipse("fill", q.x + 0.5, q.y + 0.5, 6, 3.5)
+                end
+            end
+            for _, c in ipairs(w.cells) do
+                love.graphics.setColor(0.17, 0.12, 0.08, 0.85 * math.min(1, w.line * 2))
+                love.graphics.rectangle("fill", c.x, c.y, 1, 1)
+                love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], w.line * (0.3 + 0.4 * pulse))
+                love.graphics.rectangle("fill", c.x - 1, c.y, 1, 1)
+                love.graphics.rectangle("fill", c.x + 1, c.y, 1, 1)
+                love.graphics.rectangle("fill", c.x, c.y + 1, 1, 1)
+                love.graphics.setColor(0.85, 1, 1, w.line * (0.45 + 0.55 * pulse))
+                love.graphics.rectangle("fill", c.x, c.y, 1, 1)
+            end
+        end
     end
     love.graphics.setColor(1, 1, 1, 1)
     require("src/gameplay/focusview").resume()
@@ -1477,38 +2155,186 @@ local function ride()
     figure.alpha = boulder.alpha
 end
 
+-- The rocks that come up with it (MATES): one, under the water at first (or lying where it fell: `lying`)
+function MATES.make(d, i)
+    local m = makeBoulder(MATES.quads[d[1]], d[1] <= 4 and 8 or 5)
+    m.def, m.phase, m.hover, m.noShadow, m.hidden = d, i * 1.9, 0, true, false
+    local draw = m.draw
+    function m.draw(self) -- once it is up, it bobs on its own
+        local z = self.z
+        self.z = z + self.hover * math.sin(clock * 1.6 + self.phase) * 1.6
+        draw(self)
+        self.z = z
+    end
+    MATES.rocks[i] = m
+    objectsManager.actors[#objectsManager.actors + 1] = m
+    return m
+end
+
+-- made under the water round the rise; pebbles come up among them, and motes of light rise off it while its power
+-- holds them all
+function MATES.start()
+    MATES.rocks, MATES.pebbles, MATES.floating = {}, {}, true
+    for i, d in ipairs(MATES.list) do
+        local m = MATES.make(d, i)
+        m.x, m.y, m.z = RISE[1] + d[2], RISE[2] + d[3], -40
+        m.baseY, m.wet, m.waterY = m.y, true, math.floor(m.y + 0.5)
+    end
+    for i = 1, 9 do
+        local a = (i + fx.rand(-0.3, 0.3)) / 9 * math.pi * 2
+        MATES.pebbles[i] = { dx = math.cos(a) * fx.rand(12, 28), dy = math.sin(a) * fx.rand(4, 9), dz = fx.rand(-12, 40),
+            delay = fx.rand(0.1, 0.7) }
+    end
+    spawn(function()
+        while MATES.floating do
+            if math.random() < 0.35 and not figure.hidden then
+                fx.bit(figure.x + fx.rand(-9, 9), figure.y + fx.rand(-2, 2), figure.z + fx.rand(4, 34), fx.rand(-4, 4),
+                    fx.rand(-1, 1), fx.rand(10, 22), GLOW, fx.rand(0.45, 0.8), { gravity = 0 })
+            end
+            coroutine.yield()
+        end
+    end)
+end
+
+-- s s into the rise: each comes up a little after the boulder (its delay), from under the water (seen through it), out
+-- of it with a small splash, the water running off it
+function MATES.rise(s)
+    local spray = { { 0.85, 0.95, 0.96 }, { 0.68, 0.86, 0.90 } }
+    for _, m in ipairs(MATES.rocks) do
+        local d = m.def
+        local q = math.max(0, math.min(1, (s - d[5]) / (RISE_TIME - d[5])))
+        m.z = lerp(-40, DEPTH + d[4], 1 - (1 - q ^ 1.4) ^ 3)
+        m.hover = math.max(0, math.min(1, (q - 0.5) / 0.5))
+        m.glow = 0.3 + 0.45 * q
+        if not m.broke and m.z > -2 then
+            m.broke = true
+            fx.ring(m.x, m.y, 2, d[1] <= 4 and 12 or 8, 0.5, 0.45, spray[1], 0.8)
+            for _ = 1, d[1] <= 4 and 6 or 3 do
+                local a = fx.rand(0, math.pi * 2)
+                fx.bit(m.x + math.cos(a) * 3, m.y, 1, math.cos(a) * fx.rand(10, 30), math.sin(a) * fx.rand(5, 12),
+                    fx.rand(40, 90), fx.pick(spray), 2, { splash = true })
+            end
+        end
+        if m.broke and q < 0.9 and math.random() < 0.2 then
+            fx.bit(m.x + fx.rand(-4, 4), m.y, m.z + fx.rand(1, 6), fx.rand(-3, 3), fx.rand(-1, 1), fx.rand(-6, 4),
+                fx.pick(spray), 2, { splash = true })
+        end
+    end
+    for _, pb in ipairs(MATES.pebbles) do
+        if not pb.bit and s >= pb.delay then
+            pb.bit = fx.bit(RISE[1] + pb.dx, RISE[2] + pb.dy, 0, 0, 0, 0, fx.pick(fx.PEBBLES), 99,
+                { held = true, hover = 0, phase = fx.rand(0, 6.28) })
+        end
+        if pb.bit then
+            local q = math.max(0, math.min(1, (s - pb.delay) / (RISE_TIME - pb.delay)))
+            pb.bit.hover = (DEPTH + pb.dz) * (1 - (1 - q) ^ 3)
+        end
+    end
+end
+
+-- It lets them go: their light flickers out and they drop into the river under them (and sink, seen through the
+-- water), the pebbles too. One splash
+-- sound for them all, when the first goes in (a row of splashes at different pitches would be heard as a tune).
+function MATES.sink()
+    MATES.floating = false
+    local spray = { { 0.85, 0.95, 0.96 }, { 0.68, 0.86, 0.90 } }
+    local heard = false
+    for i, m in ipairs(MATES.rocks) do
+        spawn(function()
+            local g0 = m.glow
+            during(0.1 + 0.02 * i, function(p)
+                m.glow = (math.floor(p * 10) % 2 == 0) and g0 or g0 * 0.3
+            end)
+            m.glow, m.hover = 0, 0
+            local vz = fx.rand(-8, 12)
+            while m.z > 0 do
+                vz = vz - 420 * frameDt
+                m.z = m.z + vz * frameDt
+                coroutine.yield()
+            end
+            m.z = 0
+            local big = m.def[1] <= 4
+            if not heard then
+                heard = true
+                fx.play("splash", m.x, m.y, 0.9, 0.85)
+                fx.shake(0.15)
+            end
+            fx.ring(m.x, m.y, 2, big and 16 or 10, 0.5, 0.5, spray[1], 0.9)
+            fx.ring(m.x, m.y, 2, big and 10 or 6, 0.5, 0.45, spray[2], 0.7, 0.15)
+            for _ = 1, big and 10 or 5 do
+                local a = fx.rand(0, math.pi * 2)
+                local sp = fx.rand(15, 50)
+                fx.bit(m.x + math.cos(a) * 3, m.y, 1, math.cos(a) * sp, math.sin(a) * sp * 0.5, fx.rand(60, 130),
+                    fx.pick(spray), 2, { splash = true })
+            end
+            -- and down it goes, slowing, seen through the water
+            during(1.3, function(p)
+                m.z = -(big and 32 or 26) * (1 - (1 - p) ^ 2)
+                m.alpha = 1 - math.max(0, (p - 0.7) / 0.3)
+            end)
+            m.hidden = true
+        end)
+    end
+    for _, pb in ipairs(MATES.pebbles) do
+        local b = pb.bit
+        if b then
+            b.held, b.vx, b.vy, b.vz, b.splash = false, fx.rand(-6, 6), fx.rand(-2, 2), fx.rand(0, 10), true
+            b.life = b.age + 3
+        end
+    end
+end
+
 -- Up out of the river on the boulder, held by its power, to the summit's height; it stands there as if nothing had
 -- touched it
 local function rise()
-    boulder.x, boulder.y, boulder.z, boulder.baseY = RISE[1], RISE[2], -14, RISE[2]
-    boulder.hidden, boulder.alpha, boulder.glow = false, 0, 0
+    boulder.x, boulder.y, boulder.z, boulder.baseY = RISE[1], RISE[2], RISE_FROM, RISE[2]
+    boulder.hidden, boulder.alpha, boulder.glow = false, 1, 0.4
+    boulder.wet, boulder.waterY = true, RISE[2]
     figure.hidden, figure.r, figure.flash, figure.noShadow = false, 0, 0, true
+    figure.wet, figure.waterY = true, RISE[2]
     eyes = 1
     ride()
+    MATES.start() -- the rocks that come up with it, under the water yet
     -- the water stirs: rings of light under it
     for i = 0, 2 do
         fx.ring(RISE[1], RISE[2], 3, 24, 0.5, 0.6, GLOW, 0.7, i * 0.22)
     end
     fx.play("rip", RISE[1], RISE[2], 0.5, 0.6)
-    wait(0.7)
-    fx.play("charge", RISE[1], RISE[2], 0.8, 0.8)
-    local broke = false
+    wait(0.35)
+    -- a dark shape comes up under the water, its outline lit (seen through the water: figure.wet, boulder.wet); its
+    -- head breaks the surface (the splash), then the boulder (spray), and up it goes to the summit's height
+    local head, broke, heard = false, false, false
     local p = 0
     local function step(p)
-        local e = 1 - (1 - p) ^ 3
-        boulder.z = lerp(-14, DEPTH, e)
-        boulder.alpha = math.max(0, math.min(1, (boulder.z + 14) / 12))
+        local e = 1 - (1 - p ^ 1.8) ^ 3
+        boulder.z = lerp(RISE_FROM, DEPTH, e)
         boulder.glow = 0.4 + 0.6 * p
         ride()
+        if not heard and p * RISE_TIME > 0.35 then
+            heard = true
+            fx.play("charge", RISE[1], RISE[2], 0.8, 0.8)
+        end
+        if not head and figure.z + 28 > 0 then
+            head = true
+            fx.splash(RISE[1], RISE[2], 14, 0, 0, 0.7, 0.9, 0.8)
+        end
         if not broke and boulder.z > -2 then
-            broke = true
-            fx.splash(RISE[1], RISE[2], 30, 0, 0, 1, 0.9, 0.8)
+            broke = true -- (no second splash sound: two at different pitches read as a tune)
+            local spray = { { 0.85, 0.95, 0.96 }, { 0.68, 0.86, 0.90 } }
+            fx.ring(RISE[1], RISE[2], 3, 26, 0.5, 0.5, spray[1], 0.9)
+            for _ = 1, 14 do
+                local a = fx.rand(0, math.pi * 2)
+                local sp = fx.rand(20, 60)
+                fx.bit(RISE[1] + math.cos(a) * 10, RISE[2], 1, math.cos(a) * sp, math.sin(a) * sp * 0.5,
+                    fx.rand(60, 140), fx.pick(spray), 2, { splash = true })
+            end
         end
         -- water running off it, back into the river
         if broke and boulder.z < DEPTH - 10 and math.random() < 0.6 then
             fx.bit(RISE[1] + fx.rand(-12, 12), RISE[2], boulder.z + fx.rand(2, 14), fx.rand(-6, 6), fx.rand(-2, 2),
                 fx.rand(-10, 10), fx.pick({ { 0.85, 0.95, 0.96 }, { 0.68, 0.86, 0.90 } }), 2, { splash = true })
         end
+        MATES.rise(p * RISE_TIME)
     end
     while p < 1 do
         step(p)
@@ -1518,43 +2344,224 @@ local function rise()
     step(1)
 end
 
--- It rides the boulder up out of the gorge and lets it land on the summit next to the master, by the bridge's end,
--- and steps off. The boulder lies there (solid) until it throws it.
-local figureDown -- it stands on the summit (touching it is a catch; the master's blast waits for that)
+-- It lets the rocks that came up with it go (they drop back into the river), winds up where it floats, and hurls
+-- itself and the boulder straight from there down into the ground by the road (CARRY), on the master: he turns to
+-- run, but it comes down right behind him and he is thrown away north-west. It doesn't stop there: it ploughs on west
+-- along the ground, a furrow behind it, and the figure steps off at its end.
 local function carry()
+    local C = CARRY
+    local A, B = C.at, BOULDER_LAND
     local x0, g0 = boulder.x, boulder.y - DEPTH -- its foot where the summit's ground would be under it
-    during(CARRY_TIME, function(u)
-        local p = u * u * (3 - 2 * u)
-        local x, g = lerp(x0, BOULDER_LAND[1], p), lerp(g0, BOULDER_LAND[2], p)
-        local h = 26 * math.sin(math.pi * p)
-        -- over the gorge it is high over the river; over the summit, over the summit's ground
+    local xw, hw = x0 + C.back, C.up            -- where it winds up to (the same ground y, C.up px higher)
+    boulder.wet, figure.wet = false, false
+    boulder.ghosts, boulder.alone, boulder.top = {}, false, BOULDER_TOP
+    C.diving = false
+    figure.flash = 0.08
+    fx.ring(RISE[1], RISE[2], 6, 44, 0.5, 0.45, GLOW, 0.6)
+    MATES.sink()
+    local t, heard, puff, v = 0, false, 0, 0
+    local hit = C.dive + C.fall
+    local len, lastGhost = dist(xw, g0 - hw, A[1], A[2]), 0 -- its way down on the screen
+    local function at(t0, t1)
+        return math.max(0, math.min(1, (t - t0) / (t1 - t0)))
+    end
+    while t < hit do
+        -- the boulder: where it floats; winding up (up and back a little, trembling); hurled down, faster and faster
+        local x, g, h, lean = x0, g0, 0, 0
+        if t >= C.wind and t < C.dive then
+            local u = at(C.wind, C.dive)
+            local e = u * u * (3 - 2 * u)
+            x, h = lerp(x0, xw, e), hw * e
+            if u > 0.5 and math.random() < 0.5 then
+                x = x + (math.random() < 0.5 and -1 or 1)
+            end
+            lean = 0.18 * e -- leaning back
+            if not heard then
+                heard = true -- the power gathering, at its loudest as it goes
+                fx.play("charge", x, g, 0.8, 1.0)
+            end
+            boulder.glow = 1
+        elseif t >= C.dive then
+            C.diving = true
+            local e = at(C.dive, hit) ^ 1.7
+            x, g, h = lerp(xw, A[1], e), lerp(g0, A[2], e), hw * (1 - e)
+            lean = -0.24
+        end
         local gorge = x > RIM_BLOCK[1]
         boulder.x, boulder.y, boulder.z = x, gorge and g + DEPTH or g, gorge and h + DEPTH or h
         boulder.baseY = g
         ride()
-        figure.r = -0.12 * math.sin(math.pi * p)
-    end)
-    -- it lands: a thud by the master; the figure steps off
-    boulder.x, boulder.y, boulder.z, boulder.baseY = BOULDER_LAND[1], BOULDER_LAND[2], 0, BOULDER_LAND[2]
-    ride()
-    boulder.glow = 0.3
-    fx.play("land", BOULDER_LAND[1], BOULDER_LAND[2], 1, 0.8)
-    fx.shake(0.5)
-    for side = -1, 1, 2 do
-        fx.dust(BOULDER_LAND[1] + side * 12, BOULDER_LAND[2], side * 22, 0, 0.7, 1)
+        figure.r = lean
+        RACE.ageGhosts(boulder)
+        if C.diving and frameDt > 0 then -- afterimages behind it, as on the slam's ride
+            local d = len * at(C.dive, hit) ^ 1.7
+            if d - lastGhost >= SLAB.trail then
+                lastGhost = d
+                table.insert(boulder.ghosts, { x = math.floor(boulder.x + 0.5), y = math.floor(boulder.y + 0.5),
+                    z = math.floor(boulder.z + 0.5), r = lean, age = 0 })
+            end
+        end
+        -- the master, on guard: his sword out; he braces as it winds up; as it comes he turns and runs (too late)
+        if t >= C.sword and t < C.dive + C.flee then
+            master.sword = master.sword or { a = -0.6 }
+            master.sword.a = lerp(-0.6, -1.1, at(C.sword, C.sword + 0.2))
+            if t >= C.wind then
+                local u = at(C.wind, C.wind + 0.15)
+                master.sword.a = lerp(-1.1, -1.7, u)
+                master.r = lerp(0, -0.1, u)
+            end
+        elseif t >= C.dive + C.flee then
+            v = math.min(190, v + 750 * frameDt)
+            master.x, master.y = master.x - v * frameDt, master.y - v * 0.12 * frameDt
+            master.z = math.abs(math.sin(clock * 16)) * 1.4
+            master.r = -0.22 -- leaning into his run
+            if master.sword then
+                master.sword.a = lerp(master.sword.a, 2.4, math.min(1, frameDt * 12))
+            end
+            puff = puff - frameDt
+            if puff <= 0 then
+                puff = 0.06
+                fx.dust(master.x + 4, master.y, 20, fx.rand(-3, 3), 0.3)
+            end
+        end
+        coroutine.yield()
+        t = t + frameDt
     end
-    boulder.block = #blockers + 1
-    addBlock(BOULDER_LAND[1] - 12, BOULDER_LAND[2] - 6, 24, 6)
-    wait(0.35)
+    -- it comes down right behind him: the ground bursts open, and he is thrown away
+    local ax, ay = A[1], A[2]
+    boulder.x, boulder.y, boulder.z, boulder.baseY = ax, ay, 0, ay
+    local crater = SLAB.crater(B[1], B[2], 1, true)
+    boulder.noShadow = true -- (the crater's pictures have its shadow)
+    SLAB.smash("sign", 1168, 240)
+    ride()
+    figure.r = -0.1
+    hitStop(0.12)
+    SLAB.flash = 0.6
+    figure.flash = 0.1
+    fx.shake(1.3)
+    fx.play("land", ax, ay, 1, 0.6)
+    fx.play("stone", ax, ay, 1, 0.7)
+    fx.play("soft", master.x, master.y, 0.9, 0.6)
+    fx.ring(ax, ay, 6, 70, 0.5, 0.45, GLOW, 1)
+    fx.ring(ax, ay, 4, 34, 0.5, 0.22, { 1, 1, 1 }, 0.9)
+    for k = 1, 12 do
+        local a = k / 12 * math.pi * 2
+        local w = -25 -- (more of it thrown west, the way it was going)
+        fx.dust(ax + math.cos(a) * 12, ay + math.sin(a) * 5, math.cos(a) * fx.rand(30, 55) + w,
+            math.sin(a) * fx.rand(12, 22), fx.rand(0.5, 0.9), 1)
+        fx.bit(ax + math.cos(a) * 9, ay + math.sin(a) * 4, 2, math.cos(a) * fx.rand(30, 70) + w,
+            math.sin(a) * fx.rand(15, 30), fx.rand(70, 130), fx.pick(fx.SOIL), 0.8, { bounce = 0.3 })
+        if k % 3 == 0 then -- sods of turf torn up with it
+            fx.bit(ax + math.cos(a) * 14, ay + math.sin(a) * 6, 2, math.cos(a) * fx.rand(40, 80) + w,
+                math.sin(a) * fx.rand(18, 34), fx.rand(80, 140), { 0.36, 0.62, 0.29 }, 0.7, { bounce = 0.2 })
+        end
+    end
+    fx.chips(ax, ay, 6, 8, 0, -1, 90)
+    fx.star(master.x + 5, master.y - master.z - 18)
+    master.sword = nil
+    -- he is thrown on ahead of it, west, the way it was going (and a little off its way, north), tumbling head over
+    -- heels; he comes down, bounces once and skids onto his back
+    spawn(function()
+        local mx, my, mz, mr = master.x, master.y, master.z, master.r
+        local P = MASTER_PUSHED
+        local lx, ly = lerp(mx, P[1], 0.78), lerp(my, P[2], 0.78) -- where he first comes down
+        local bx, by = lerp(mx, P[1], 0.9), lerp(my, P[2], 0.9)   -- and after his bounce
+        during(0.42, function(p)
+            local e = 1 - (1 - p) ^ 1.4
+            master.x, master.y = lerp(mx, lx, e), lerp(my, ly, e)
+            master.z = lerp(mz, 0, p) + math.sin(p * math.pi) * 20
+            master.r = lerp(mr, -1.5 - 2 * math.pi, p) -- a full turn and more, head over heels
+        end)
+        fx.shake(0.4)
+        fx.play("soft", lx, ly, 0.8, 0.7)
+        fx.dust(lx, ly, -30, 0, 0.55)
+        fx.dust(lx + 6, ly, 10, 2, 0.4)
+        during(0.14, function(p)
+            master.x, master.y = lerp(lx, bx, p), lerp(ly, by, p)
+            master.z = math.sin(p * math.pi) * 4
+            master.r = -1.5 + math.sin(p * math.pi) * 0.25
+        end)
+        fx.dust(bx, by, -20, 0, 0.45)
+        fx.play("skid", bx, by, 0.6, 0.9)
+        during(0.24, function(p)
+            local e = 1 - (1 - p) ^ 2
+            master.x, master.y, master.z = lerp(bx, P[1], e), lerp(by, P[2], e), 0
+            master.r = -1.5
+        end)
+        master.x, master.y, master.z, master.r = P[1], P[2], 0, -1.5
+        fx.dust(P[1] - 6, P[2], -10, 1, 0.4)
+    end)
+    -- Kane, if he stands where it ploughs on: out of its way first (to the side he is on; ahead of it, on west too)
+    local kx, ky = kane()
+    local cy = ay - 6
+    if kx > B[1] - 30 and kx < ax + 16 and math.abs(ky - cy) < 18 then
+        local dx, dy = kx < B[1] - 16 and -12 or 0, (ky < cy and cy - 20 or cy + 16) - ky
+        spawn(function()
+            local px0, py0 = player.x, player.y
+            during(0.2, function(p)
+                player.x, player.y = world:move(player, px0 + dx * p, py0 + dy * p, function(_, other)
+                    return mapSolid(other) and "slide" or nil
+                end)
+            end)
+        end)
+    end
+    -- the power leaves it and the pit's cracks
+    spawn(function()
+        during(1.2, function(p)
+            boulder.glow = math.max(0, 1 - p * 1.5)
+            crater.glow = (1 - p) ^ 1.5
+        end)
+        boulder.glow, crater.glow = 0, 0
+    end)
+    -- it ploughs on west along the ground, the figure riding it, digging its furrow (the crater's picture for where its
+    -- foot is, px by px: the furrow dug that far, the soil heaped up in front of it), soil and turf thrown up ahead of
+    -- it and to the sides, slowing to a stop (as with friction)
+    fx.play("skid", ax, ay, 1, 0.55)
+    local spray = 0
+    during(C.slide, function(p)
+        local e = 1 - (1 - p) ^ 2
+        local j = math.floor(C.span * (1 - e) + 0.5)
+        local x, g = B[1] + j, lerp(ay, B[2], e)
+        boulder.x, boulder.baseY, boulder.y = x, g, g + SLAB.sink * math.min(1, p * 2)
+        SLAB.plough(crater, j)
+        ride()
+        figure.r = lerp(-0.1, 0.14, math.min(1, p * 2.5)) -- thrown back as it brakes
+        RACE.ageGhosts(boulder)
+        local speed = 1 - p
+        spray = spray + frameDt
+        while spray > 0.025 do
+            spray = spray - 0.025
+            local side = math.random() < 0.5 and -1 or 1
+            fx.bit(x - 12 + fx.rand(-2, 2), g - 6 + side * fx.rand(2, 6), 2, -fx.rand(30, 90) * speed - 10,
+                side * fx.rand(15, 45), fx.rand(50, 110), fx.pick(fx.SOIL), 0.7, { bounce = 0.3 })
+            fx.dust(x - 10, g - 6 + side * 4, -40 * speed + fx.rand(-8, 8), side * fx.rand(4, 14), fx.rand(0.35, 0.6))
+            if math.random() < 0.3 then
+                fx.bit(x - 4, g - 6 + side * 8, 2, -fx.rand(10, 40) * speed, side * fx.rand(20, 50), fx.rand(60, 110),
+                    { 0.36, 0.62, 0.29 }, 0.7, { bounce = 0.2 })
+            end
+        end
+    end)
+    -- at rest at the end of its furrow
+    boulder.x, boulder.y, boulder.baseY = B[1], B[2] + SLAB.sink, B[2]
+    boulder.noShadow, boulder.ghosts = true, nil
+    SLAB.plough(crater, 0)
+    fx.shake(0.4)
+    fx.play("land", B[1], B[2], 0.6, 0.9)
+    for k = -2, 2 do
+        fx.dust(B[1] - 14, B[2] - 6 + k * 3, -fx.rand(20, 40), k * 6, fx.rand(0.45, 0.7), 1)
+    end
+    addBlock(B[1] - 12, B[2] - 6, 24, 6)
+    -- the figure stands on it a moment, and steps off
+    wait(0.45)
     local fx0, fy0, fz0 = figure.x, figure.y, figure.z
     figure.noShadow = false
     during(0.3, function(p)
         figure.x, figure.y = lerp(fx0, FIGURE_STAND[1], p), lerp(fy0, FIGURE_STAND[2], p)
         figure.z = lerp(fz0, 0, p) + 6 * math.sin(math.pi * p)
+        figure.r = lerp(0.14, 0, p)
     end)
     figure.z, figure.r = 0, 0
     fx.dust(FIGURE_STAND[1], FIGURE_STAND[2], 0, 0, 0.4)
-    figureDown = true
 end
 
 -- He makes for the stairs: it sees it. It kneels and puts its hands on the ground, the ground shakes (he hardly dares
@@ -1567,6 +2574,7 @@ local function spikePine(instant)
     if instant then
         fx0, fy0 = FIGURE_STAND[1], FIGURE_STAND[2]
     end
+    SPIKE.started = true
     local cells, len = crackCells(fx0, fy0 + 1, SPIKE.at[1] + 2, SPIKE.at[2] - 1)
     SPIKE.crack = { cells = cells, shown = 0, glow = 1, pool = 0, torn = false }
     local c = SPIKE.crack
@@ -1664,7 +2672,7 @@ local function spikePine(instant)
     fx.chips(SPIKE.tip[1] - 2, SPIKE.tip[2] + 31, 31, 8, -1, -0.3, 80)
     fx.star(SPIKE.tip[1] - 2, SPIKE.tip[2])
     fellPine(false)
-    SPIKE.done = true
+    SPIKE.done, SPIKE.wasDown = true, true -- (a retry on the summit keeps it down)
     figure.kneel = false -- it stands up again
     -- the power leaves it and the crack
     spawn(function()
@@ -1675,53 +2683,6 @@ local function spikePine(instant)
     end)
 end
 
--- The master goes for it the moment it stamps, and it throws him back with its power, without even a look
-local function push()
-    local v, puff = 0, 0
-    -- he comes at it from his side (so it throws him back the way he came, not into the gorge)
-    local ax, ay = master.x - figure.x, master.y - figure.y
-    local al = math.max(1, math.sqrt(ax * ax + ay * ay))
-    ax, ay = ax / al * 12, ay / al * 10
-    while true do
-        v = math.min(MASTER_TOP, v + MASTER_ACCEL * frameDt)
-        local left = moveTowards(master, figure.x + ax, figure.y + ay, v, frameDt, false)
-        local s = v / MASTER_TOP
-        master.z = math.abs(math.sin(clock * (9 + 8 * s))) * (0.8 + 0.8 * s)
-        master.r = -0.2 * s
-        puff = puff - frameDt
-        if puff <= 0 then
-            puff = 0.08
-            fx.dust(master.x + 4, master.y, 18 * s, fx.rand(-3, 3), 0.25 + 0.2 * s)
-        end
-        if left < 14 and figureDown then
-            break
-        end
-        coroutine.yield()
-    end
-    -- the blast
-    hitStop(0.07)
-    figure.flash = 0.12
-    fx.shake(0.6)
-    fx.play("launch", figure.x, figure.y, 0.9, 1.05)
-    fx.play("soft", master.x, master.y, 0.9, 0.7)
-    fx.ring(figure.x, figure.y, 4, 42, 0.5, 0.35, GLOW, 0.9)
-    fx.ring(figure.x, figure.y - 14, 2, 16, 1, 0.2, { 1, 1, 1 }, 0.8)
-    local dx, dy = master.x - figure.x, master.y - figure.y
-    local d = math.max(1, math.sqrt(dx * dx + dy * dy))
-    local mx, my = master.x, master.y
-    local tx, ty = mx + dx / d * PUSH, my + dy / d * PUSH * 0.8
-    during(0.55, function(p)
-        local e = 1 - (1 - p) ^ 2
-        master.x, master.y = lerp(mx, tx, e), lerp(my, ty, e)
-        master.z = math.sin(p * math.pi) * 16
-        master.r = lerp(0, -1.5 - 2 * math.pi, e) -- a full turn, then on his back
-    end)
-    master.z, master.r = 0, -1.5
-    fx.dust(tx - 4, ty, -12, 2, 0.5)
-    fx.dust(tx + 4, ty, 12, 2, 0.5)
-    fx.play("skid", tx, ty, 0.6, 0.9)
-end
-
 -- it walks after Kane, on the way he went: a catch goes back to stagePath
 local function startPursuit(delay)
     phase = "pursuit"
@@ -1729,124 +2690,287 @@ local function startPursuit(delay)
     race.fv, race.ki, race.scan = 0, #race.trail, 0
     race.wait = delay or 0
     race.mode = "follow"
-    race.throws, race.rock, race.pseg, race.kvx, race.kvy, race.lk = 0, false, 1, 0, 0, nil
+    race.walls, race.wallBusy, race.pseg, race.kvx, race.kvy, race.lk = 0, false, 1, 0, 0, nil
+    race.kneel = false
 end
 
--- where it throws: where he will be when the rock comes down
-local function aimAt(kx, ky)
-    -- Where he will be T s from now if he goes on along the footpath as he goes now (his speed `base` as if sideways:
-    -- everyone walks 0.8 as fast up and down)
-    local function alongPath(p, seg, T, base)
-        while T > 0 and seg <= #ROCK.segs do
-            local s = ROCK.segs[seg]
-            local v = base * (math.abs(s.b[2] - s.a[2]) > math.abs(s.b[1] - s.a[1]) and 0.8 or 1)
-            local room = s.start + s.len - p
-            if room >= v * T then
-                p, T = p + v * T, 0
-            else
-                p, T, seg = s.start + s.len, T - room / v, seg + 1
-            end
-        end
-        return pointAt(ROCK.segs, p)
-    end
-    local vx, vy = race.kvx, race.kvy
-    local sp = math.sqrt(vx * vx + (vy / 0.8) ^ 2) -- as if sideways
-    if sp < 15 then
-        return kx, ky -- standing: at him
-    end
-    local p, seg, off = project(ROCK.segs, kx, ky, race.pseg)
-    local s = ROCK.segs[seg]
-    local dx, dy = (s.b[1] - s.a[1]) / s.len, (s.b[2] - s.a[2]) / s.len
-    if off < 30 and vx * dx + vy * dy > 0.5 * math.sqrt(vx * vx + vy * vy) then
-        -- on along the footpath (round its corner), keeping how far beside it he walks
-        local px, py = pointAt(ROCK.segs, p)
-        local ax, ay = alongPath(p, seg, ROCK.flight, math.min(sp, 100 * player.SPRINT))
-        return ax + (kx - px), ay + (ky - py)
-    end
-    return kx + vx * ROCK.flight, ky + vy * ROCK.flight -- elsewhere: on the way he goes
-end
-
+-- ------------------------------------------------------------------ the walls of rock on the footpath
 local knockDown
 
--- One rock: torn out of the ground beside it, lifted as it walks on, thrown where he will be
-local function throwRock(n)
-    local st = makeBoulder(stoneQuads[(n - 1) % #stoneQuads + 1], 8, true)
-    table.insert(objectsManager.actors, st)
-    local side = n % 2 == 1 and -1 or 1
-    local function beside()
-        return figure.x + side * 13, figure.y + 3
-    end
-    local gx, gy = beside()
-    st.x, st.y, st.z, st.baseY, st.hidden, st.glow = gx, gy, 0, gy, false, 0.6
-    -- its eyes on him; the ground tears open
-    figure.flash = 0.1
-    fx.play("rip", gx, gy, 0.55, 1.25)
-    fx.play("charge", gx, gy, 0.35, 1.25)
-    fx.dust(gx, gy, side * 10, 0, 0.45)
-    for _ = 1, 6 do
-        fx.bit(gx + fx.rand(-5, 5), gy, 2, fx.rand(-24, 24), fx.rand(-8, 8), fx.rand(30, 70),
-            fx.pick({ { 0.36, 0.27, 0.18 }, { 0.45, 0.34, 0.22 }, { 0.30, 0.40, 0.22 } }), fx.rand(0.5, 0.9))
-    end
-    -- up, beside it as it walks on
-    during(ROCK.lift, function(p)
-        st.x, st.y = beside()
-        st.baseY = st.y
-        st.z = ROCK.hold * (1 - (1 - p) ^ 2) + (p > 0.8 and (math.random() < 0.5 and -0.5 or 0.5) or 0)
-        st.glow = 0.6 + 0.4 * p
-    end)
-    if phase ~= "pursuit" then
-        -- he is down already, or at the end: it lets it drop
-        st.glow = 0
-        local z0 = st.z
-        during(0.25, function(p) st.z = z0 * (1 - p * p) end)
-        st.z = 0
-        race.rock = false
-        return
-    end
-    -- the blast: where he will be
-    local kx, ky = kane()
-    local tx, ty = aimAt(kx, ky)
-    local x0, y0, z0 = st.x, st.y, st.z
-    figure.flash = 0.08
-    fx.play("launch", x0, y0, 0.55, 1.35)
-    fx.ring(x0, y0 - z0, 3, 20, 0.5, 0.25, GLOW, 0.8)
-    local mark = { x = tx, y = ty, p = 0 }
-    marks[#marks + 1] = mark
-    local d = dist(x0, y0, tx, ty)
-    local arc = 30 + d * 0.15
-    local dirx, diry = (tx - x0) / math.max(1, d), (ty - y0) / math.max(1, d)
-    during(ROCK.flight, function(p)
-        st.x, st.y = lerp(x0, tx, p), lerp(y0, ty, p)
-        st.baseY = st.y
-        st.z = lerp(z0, 0, p) + arc * math.sin(math.pi * p)
-        st.glow = 1 - p
-        mark.p = p
-    end)
-    for i, m in ipairs(marks) do
-        if m == mark then
-            table.remove(marks, i)
-            break
-        end
-    end
-    -- it comes down so hard it bursts (nothing is left lying in the way)
-    st.hidden = true
-    fx.play("land", tx, ty, 0.8, 1.15)
-    fx.play("stone", tx, ty, 0.8, 1.0)
-    fx.shake(0.35)
-    fx.star(tx, ty - 6)
-    fx.dust(tx - 8, ty, -18, 0, 0.55, 1)
-    fx.dust(tx + 8, ty, 18, 0, 0.55, 1)
-    fx.dust(tx, ty + 2, dirx * 20, diry * 12, 0.5, 1)
-    fx.chips(tx, ty, 4, 14, dirx, diry, 70)
-    local kx2, ky2 = kane()
-    local hit = (kx2 - tx) ^ 2 + ((ky2 - ty) / 0.8) ^ 2 < ROCK.hit * ROCK.hit
-    if hit and phase == "pursuit" then
-        knockDown(dirx, diry)
-    end
-    race.rock = false
+-- one stone of a wall, under the ground yet: x, y the middle of its foot, v its picture (1-6), (nx, ny) along the
+-- wall; up (0-1: how far it is out of the ground), glow (its power), torn (0-1: the ground torn open round it)
+function WALL.piece(x, y, v, nx, ny)
+    local q = { x = x, y = y, baseY = y, v = v, up = 0, glow = 1, hidden = true }
+    -- its box: 8 px along the wall, about as much across it (the feet's depth of the view: 6 across an east-west one)
+    local hw, hh = 4 * math.abs(nx) + 4 * math.abs(ny), 4 * math.abs(ny) + 3 * math.abs(nx)
+    q.box = { x - hw, y - hh, hw * 2, hh * 2 }
+    q.draw = WALL.drawPiece
+    objectsManager.actors[#objectsManager.actors + 1] = q
+    return q
 end
 
--- the rock flung him down: he lies there and it runs at him (`updateDowned`; touching him is a catch)
+-- a stone, sorted with Kane by its foot: coming up, only what is above the ground's line in front of its foot shows
+function WALL.drawPiece(self)
+    if self.up <= 0 then
+        return
+    end
+    local x, y = self.x - 16, self.y - 32 + math.floor((1 - self.up) * WALL.depth + 0.5)
+    local stencil = self.up < 1
+    if stencil then
+        love.graphics.setShader()
+        love.graphics.stencil(function()
+            love.graphics.rectangle("fill", self.x - 20, self.y + 6 - 60, 40, 60)
+        end, "replace", 1)
+        love.graphics.setStencilTest("greater", 0)
+        require("src/gameplay/focusview").resume()
+    end
+    local quads = WALL.quads[self.v]
+    if self.glow > 0 then
+        -- held by the power: its outline and a little sheen, and its cracks lit
+        rockthrow.drawGlowing(WALL.image, quads[0], x, y, self.glow * 0.6)
+        love.graphics.setShader()
+        love.graphics.setBlendMode("add")
+        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], self.glow)
+        love.graphics.draw(WALL.image, quads[1], x, y)
+        love.graphics.setBlendMode("alpha")
+        require("src/gameplay/focusview").resume()
+    else
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.draw(WALL.image, quads[0], x, y)
+    end
+    if stencil then
+        love.graphics.setStencilTest()
+    end
+    love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- the line a wall will come up along: a pixel every px from its first stone to its last, wavering a pixel now and then
+-- (across the wall: along (ux, uy))
+function WALL.line(spots, ux, uy)
+    local a, b = spots[1], spots[#spots]
+    local len = math.max(1, math.ceil(dist(a[1], a[2], b[1], b[2])))
+    local cells, wob = {}, 0
+    for k = 0, len do
+        if k % 5 == 0 then
+            wob = math.max(-1, math.min(1, wob + math.random(-1, 1)))
+        end
+        local t = k / len
+        cells[#cells + 1] = { x = math.floor(lerp(a[1], b[1], t) + ux * wob + 0.5),
+            y = math.floor(lerp(a[2], b[2], t) + uy * wob + 0.5) }
+    end
+    return cells
+end
+
+-- Where wall n goes: across his way where he will be when it is up, at the pace he goes now (standing: across the path
+-- ahead of him), its open end WALL.near px past his line on his right or left (WALL.gaps[n], else the other side). Each
+-- stone on his level's ground, clear of anything solid and of the figure; the stones across his line must all be
+-- there, and there must be room for him past the open end. Nil when there is no room for it.
+function WALL.place(n)
+    local kx, ky = kane()
+    local level = cliffs.levelAt(kx, ky)
+    local vx, vy = race.kvx, race.kvy
+    local sp = math.sqrt(vx * vx + vy * vy)
+    local ux, uy
+    if sp > 20 then
+        ux, uy = vx / sp, vy / sp
+    else
+        local _, seg = project(WALL.segs, kx, ky, race.pseg)
+        local s = WALL.segs[seg]
+        ux, uy = (s.b[1] - s.a[1]) / s.len, (s.b[2] - s.a[2]) / s.len
+    end
+    local ahead = math.max(WALL.ahead, sp * (WALL.tell + WALL.rise + 0.1))
+    local cx, cy = kx + ux * ahead, ky + uy * ahead
+    local function free(x, y, w, h)
+        local _, len = world:queryRect(x, y, w, h, mapSolid)
+        return len == 0 and cliffs.levelAt(x + w / 2, y + h / 2) == level
+    end
+    for _, side in ipairs({ WALL.gaps[n], -WALL.gaps[n] }) do
+        local nx, ny = -uy * side, ux * side -- from its closed end to its open one
+        local ok, spots = true, {}
+        for d = -(WALL.len - WALL.near), WALL.near, WALL.step do
+            local x, y = cx + nx * d, cy + ny * d
+            if free(x - 4, y - 4, 8, 6) and cliffs.levelAt(x, y + 5) == level
+                and dist(x, y, figure.x, figure.y) > 22 then
+                spots[#spots + 1] = { x, y }
+            elseif math.abs(d) <= 8 then
+                ok = false
+            end
+        end
+        local ex, ey = cx + nx * (WALL.near + 14), cy + ny * (WALL.near + 14)
+        if ok and #spots >= 4 and free(ex - 7, ey - 3, 14, 6) then
+            return { cx = cx, cy = cy, ux = ux, uy = uy, nx = nx, ny = ny, spots = spots }
+        end
+    end
+end
+
+-- a stone is solid (from halfway up): if he stands where it comes up, it throws him down, back the way he came
+function WALL.solid(q, w)
+    local b = q.box
+    if phase == "pursuit" and player.x < b[1] + b[3] and player.x + 12 > b[1] and player.y < b[2] + b[4]
+        and player.y + 2 > b[2] then
+        knockDown(-w.ux, -w.uy)
+    end
+    q.item = addBlock(b[1], b[2], b[3], b[4], true)
+end
+
+-- one stone bursting up out of the ground (fast, a little past its height, and back)
+function WALL.risePiece(q, w)
+    if q.sunk then
+        return
+    end
+    q.hidden = false
+    fx.dust(q.x, q.y + 1, fx.rand(-10, 10), fx.rand(-4, 4), fx.rand(0.35, 0.55))
+    fx.bit(q.x + fx.rand(-3, 3), q.y, 2, fx.rand(-25, 25), fx.rand(-10, 10), fx.rand(50, 100), fx.pick(fx.SOIL), 0.6,
+        { bounce = 0.3 })
+    during(WALL.rise, function(p)
+        if q.sunk then
+            return
+        end
+        q.up = 1 + 2.2 * (p - 1) ^ 3 + 1.2 * (p - 1) ^ 2
+        q.torn = math.max(q.torn or 0, p)
+        if not q.item and p >= 0.4 then
+            WALL.solid(q, w)
+        end
+    end)
+    if not q.sunk then
+        q.up = 1
+    end
+end
+
+-- Wall n: the line lights up where it will be, then it comes up across his way, from its closed end to its open one
+function WALL.raise(n)
+    local spot = WALL.place(n)
+    if not spot then
+        race.wallBusy = false
+        return
+    end
+    local w = { pieces = {}, cells = WALL.line(spot.spots, spot.ux, spot.uy), line = 0, ux = spot.ux, uy = spot.uy }
+    for i, s in ipairs(spot.spots) do
+        w.pieces[i] = WALL.piece(s[1], s[2], (n * 3 + i) % #WALL.quads + 1, spot.nx, spot.ny)
+    end
+    WALL.list[#WALL.list + 1] = w
+    fx.play("rip", spot.cx, spot.cy, 0.55, 0.95)
+    during(WALL.tell, function(p)
+        w.line = math.min(1, 0.4 + p)
+        if math.random() < 0.45 then -- grit hopping along it
+            local q = w.pieces[math.random(#w.pieces)]
+            fx.bit(q.x + fx.rand(-3, 3), q.y + fx.rand(-2, 2), 0, fx.rand(-6, 6), fx.rand(-3, 3), fx.rand(20, 45),
+                fx.pick(fx.PEBBLES), 0.35)
+        end
+    end)
+    fx.play("launch", spot.cx, spot.cy, 0.7, 1.2)
+    fx.play("stone", spot.cx, spot.cy, 0.8, 0.85)
+    fx.shake(0.45)
+    for i, q in ipairs(w.pieces) do
+        spawn(function()
+            wait((i - 1) * WALL.zip)
+            WALL.risePiece(q, w)
+        end)
+    end
+    wait(#w.pieces * WALL.zip + WALL.rise)
+    race.wallBusy = false
+    -- the power goes out of it
+    during(0.6, function(p)
+        w.line = 1 - p
+        for _, q in ipairs(w.pieces) do
+            q.glow = math.min(q.glow, 1 - p)
+        end
+    end)
+end
+
+-- The far stairs: two walls close in over their head from both sides, the last stone (in the middle) T s on. T is
+-- worked out from his pace when it starts, so that at that pace he gets there just before the gap is too narrow for
+-- him (three of its four steps in); standing about, he has to run for it.
+function WALL.close()
+    local G = WALL.gate
+    local kx, ky = kane()
+    local sp = math.sqrt(race.kvx ^ 2 + (race.kvy / 0.8) ^ 2)
+    local d = math.sqrt((kx - G.x) ^ 2 + ((ky - G.y) / 0.8) ^ 2)
+    local T = math.max(0.8, math.min(2.2, (d / math.max(60, sp) + 0.15) * 4 / 3))
+    local spots = {}
+    for x = G.x0, G.x1, WALL.step do
+        spots[#spots + 1] = { x, G.y }
+    end
+    local w = { pieces = {}, cells = WALL.line(spots, 0, 1), line = 1, ux = 0, uy = 1 }
+    for i, s in ipairs(spots) do
+        w.pieces[i] = WALL.piece(s[1], s[2], (i * 5) % #WALL.quads + 1, 1, 0)
+    end
+    WALL.list[#WALL.list + 1] = w
+    G.T = T
+    fx.play("rip", G.x, G.y, 0.7, 0.85)
+    fx.play("launch", G.x, G.y, 0.7, 1.1)
+    local n = #w.pieces
+    for i, q in ipairs(w.pieces) do
+        local k = math.min(i - 1, n - i) -- 0 at both ends, the most in the middle
+        spawn(function()
+            wait(T * k / math.floor(n / 2))
+            WALL.risePiece(q, w)
+        end)
+    end
+    wait(T + WALL.rise)
+    G.shut = true
+    fx.play("stone", G.x, G.y, 0.9, 0.75)
+    fx.shake(0.35)
+    during(0.6, function(p)
+        w.line = 1 - p
+        for _, q in ipairs(w.pieces) do
+            q.glow = math.min(q.glow, 1 - p)
+        end
+    end)
+end
+
+-- a stone goes: it sinks back into the ground (or, `smash`: it shatters)
+function WALL.drop(q, smash)
+    q.sunk = true
+    if q.item and world:hasItem(q.item) then
+        world:remove(q.item)
+    end
+    if q.hidden then
+        return -- (not up yet: it stays down)
+    end
+    if smash then
+        q.hidden = true
+        fx.chips(q.x, q.y, 8, 8, 0, -1, 90)
+        fx.dust(q.x, q.y, fx.rand(-20, 20), fx.rand(-8, 8), 0.5, 1)
+        return
+    end
+    fx.dust(q.x, q.y + 1, fx.rand(-8, 8), fx.rand(-3, 3), 0.45)
+    spawn(function()
+        local u0 = q.up
+        during(0.22, function(p)
+            q.up = u0 * (1 - p)
+        end)
+        q.hidden = true
+    end)
+end
+
+-- it walks through its own walls: the stones in its way sink back into the ground for it
+function WALL.sinkNear(x, y)
+    for _, w in ipairs(WALL.list) do
+        for _, q in ipairs(w.pieces) do
+            if not q.sunk and (q.x - x) ^ 2 + ((q.y - y) / 0.8) ^ 2 < WALL.part * WALL.part then
+                if not q.hidden and not w.sank then
+                    w.sank = true
+                    fx.play("skid", q.x, q.y, 0.45, 0.7)
+                end
+                WALL.drop(q, false)
+            end
+        end
+    end
+end
+
+-- riding at him it smashes through them
+function WALL.shatterNear(x, y)
+    for _, w in ipairs(WALL.list) do
+        for _, q in ipairs(w.pieces) do
+            if not q.sunk and (q.x - x) ^ 2 + ((q.y - y) / 0.8) ^ 2 < 18 * 18 then
+                WALL.drop(q, true)
+            end
+        end
+    end
+end
+
+-- a wall came up under him: he is thrown down, and it goes for him (the slam)
 knockDown = function(dx, dy)
     local function bumpFilter(_, other)
         return mapSolid(other) and "slide" or nil
@@ -1854,19 +2978,17 @@ knockDown = function(dx, dy)
     phase = "downed"
     takeControl()
     danger = 1
-    race.fv, race.wait = 0, 0.35
     hitStop(0.07)
     local kx, ky = kane()
     fx.shake(0.8)
     fx.play("soft", kx, ky, 1, 0.75)
-    fx.play("land", kx, ky, 0.7, 1.4)
     fx.star(kx, ky - 22)
     lie()
     spawn(function()
         local ax, ay = player.x, player.y
-        local tx, ty = ax + dx * ROCK.knock, ay + dy * ROCK.knock * 0.8
+        local tx, ty = ax + dx * WALL.knock, ay + dy * WALL.knock * 0.8
         local puff = 0
-        during(0.4, function(p)
+        during(0.35, function(p)
             local e = 1 - (1 - p) ^ 2
             local nx, ny = world:move(player, lerp(ax, tx, e), lerp(ay, ty, e), bumpFilter)
             player.x, player.y = nx, ny
@@ -1879,23 +3001,10 @@ knockDown = function(dx, dy)
         end)
         fx.play("skid", player.x + 6, player.y + 1, 0.6, 1.1)
     end)
-end
-
-local function updateDowned(dt)
-    local kx, ky = kane()
-    recordTrail(kx, ky)
-    if race.wait > 0 then
-        race.wait = race.wait - dt
-    else
-        local v = figureSpeed(ROCK.downSpeed, gap(figure, kx, ky), dt)
-        local tx, ty = chaseTarget(kx, ky, v)
-        moveTowards(figure, tx, ty, v, dt, true)
-        if dist(kx, ky, figure.x, figure.y) < CATCH + 3 then
-            caught()
-            return
-        end
-    end
-    look((kx + figure.x) / 2, (ky + figure.y) / 2 - 10, 5, 1.2)
+    spawn(function()
+        wait(0.3)
+        slam()
+    end)
 end
 
 local function updatePursuit(dt)
@@ -1903,53 +3012,71 @@ local function updatePursuit(dt)
     recordTrail(kx, ky)
     if race.wait > 0 then
         race.wait = race.wait - dt
+    elseif race.kneel then
+        figure.z = 0 -- on its knees: it doesn't walk
     else
         local v = figureSpeed(FOLLOW_SPEED, gap(figure, kx, ky), dt)
         local tx, ty = chaseTarget(kx, ky, v)
         moveTowards(figure, tx, ty, v, dt, true)
         figure.z = math.abs(math.sin(clock * 6)) * 0.9 -- walking, not running
+        WALL.sinkNear(figure.x, figure.y)
     end
     local d = dist(kx, ky, figure.x, figure.y)
     if phase == "pursuit" then
-        -- his speed (smoothed), and the rocks: one at a time, when he gets to ROCK.at along the footpath
+        -- his speed (smoothed), and the walls: one at a time, when he gets to WALL.at along the footpath
         if race.lk and dt > 0 then
             local a = math.min(1, dt * 20)
             race.kvx = lerp(race.kvx, (kx - race.lk[1]) / dt, a)
             race.kvy = lerp(race.kvy, (ky - race.lk[2]) / dt, a)
         end
         race.lk = { kx, ky }
-        local p, seg, off = project(ROCK.segs, kx, ky, race.pseg)
+        local p, seg = project(WALL.segs, kx, ky, race.pseg)
         race.pseg = seg
-        if not race.rock and race.throws < #ROCK.at and off < 60 and p >= ROCK.at[race.throws + 1] then
-            race.throws = race.throws + 1
-            race.rock = true
-            local n = race.throws
-            spawn(function() throwRock(n) end)
+        if not race.wallBusy and not race.kneel and race.walls < #WALL.at and p >= WALL.at[race.walls + 1] then
+            race.walls = race.walls + 1
+            race.wallBusy = true
+            local n = race.walls
+            spawn(function() WALL.raise(n) end)
+        end
+        -- near the summit's straight stairs (or onto the footpath's first stretch): it brings the pine down, at once
+        if not SPIKE.started and (dist(kx, (ky - SPIKE.head[2]) / 0.8 + SPIKE.head[2], SPIKE.head[1], SPIKE.head[2])
+                < SPIKE.near or (kx < SPIKE.head[1] + 20 and kx > SPIKE.cut and ky > SPIKE.path)) then
+            race.kneel = true
+            spawn(function()
+                spikePine(false)
+                race.kneel, race.wait, race.fv = false, 0.15, 0 -- it turns to him again
+            end)
+        end
+        -- the far stairs: their head closes as he comes
+        local G = WALL.gate
+        if not WALL.closing and ky < G.y and math.sqrt((kx - G.x) ^ 2 + ((ky - G.y) / 0.8) ^ 2) < G.near then
+            WALL.closing = true
+            spawn(WALL.close)
         end
         danger = math.max(0, math.min(1, (FOLLOW_DANGER - d) / 60))
         if d < CATCH then
             caught()
             return
         end
-        if kx < END_X and ky > END_Y then
+        if kx > G.x0 + 12 and kx < G.x1 - 12 and ky > G.below then
             theEnd()
-        end
-    elseif phase == "stand" then
-        -- on the summit, before the pine: it walks after him; standing about, it has him
-        danger = math.max(0, math.min(1, (FOLLOW_DANGER - d) / 60))
-        if d < CATCH then
-            caught()
+        elseif G.shut and ky < G.y then
+            slam() -- shut, with him on this side of it
             return
         end
     end
-    local w = math.max(0, 1 - d / 300) * 0.3
-    look(kx + (figure.x - kx) * w, ky - 10 + (figure.y - ky) * w, 6, 1)
+    if race.kneel then
+        look((kx + TREE_FOOT[1] - 40) / 2, (ky + TREE_FOOT[2] + 30) / 2 - 10, 5, 1) -- him and the stairs
+    else
+        local w = math.max(0, 1 - d / 300) * 0.3
+        look(kx + (figure.x - kx) * w, ky - 10 + (figure.y - ky) * w, 6, 1)
+    end
 end
 
 -- the script from the cut on (Kane has control all the way: the player can walk while it happens)
 local function overTheBridge()
     phase = "cut"
-    figureDown = false
+    SPIKE.wasDown = false
     addBlock(RIM_BLOCK[1], RIM_BLOCK[2], RIM_BLOCK[3], RIM_BLOCK[4]) -- no going back onto it now
     -- he is too frightened to run: he backs away slowly, his eyes on the gorge, then on it
     player.fear = { slow = FEAR, face = function()
@@ -1985,17 +3112,20 @@ local function overTheBridge()
         end
     end
     cutBridge(false)
-    -- the camera: him and the gorge while he is near it; it keeps him in view if he walks on
+    -- the camera: him and the gorge while he is near it; it keeps him in view if he walks on. While it comes up (and
+    -- floats there) it looks lower, at the water where it rises (wy), so what comes up under the surface is seen
     spawn(function()
-        while phase == "cut" or phase == "rise" or phase == "carry" or phase == "stand" do
+        while phase == "cut" or phase == "rise" or phase == "carry" do
             local x, y = kane()
             local w = math.max(0, math.min(1, (x - 900) / 260)) * 0.5
-            local tx, ty = RISE[1], 205
-            if phase == "carry" or phase == "stand" then
-                tx, ty = figure.x, figure.y - 10 -- on the summit now, by the master
-                w = math.max(0, 1 - dist(x, y, tx, ty) / 300) * 0.4
+            local tx, ty, wy = RISE[1], 205, nil
+            if phase == "carry" and CARRY.diving then
+                tx, ty = CARRY.at[1] - 24, CARRY.at[2] - 30 -- where it comes down, on the master, and ploughs on
+                w = math.max(0, 1 - dist(x, y, tx, ty) / 300) * 0.5
+            elseif phase ~= "cut" then -- (and up with it as it rises out of the water and winds up)
+                ty, wy = RISE[2] - 20 - math.max(0, boulder.z) * 0.9, 0.6
             end
-            look(lerp(x, tx, w), lerp(y - 8, ty, w), 3, lerp(1, 1.15, w * 2))
+            look(lerp(x, tx, w), lerp(y - 8, ty, wy or w), 3, lerp(1, 1.15, w * 2))
             coroutine.yield()
         end
     end)
@@ -2011,7 +3141,7 @@ local function overTheBridge()
         end
         during(0.2, function(p) master.r = lerp(0.22, 0, p) end)
         master.sword = nil
-        walk(master, { MASTER_GUARD }, 60) -- a step back from the edge
+        walk(master, { MASTER_GUARD }, 60) -- on guard by the road's south edge, between Kane and the gorge
     end)
     wait(0.7)
     say(master, "Go!", { hold = 0.8 })
@@ -2025,45 +3155,12 @@ local function overTheBridge()
         -- still watching
         say(master, "GO!", { big = true, cps = 99, hold = 0.9 })
     end
-    -- it lets the boulder land next to the master and steps off
+    -- it drops the rocks and drives the boulder down by the master, on him, and steps off
     phase = "carry"
     carry()
     player.fear = nil -- he can move again
-    -- he can go: once he makes for the stairs (the corner of the road), or after a while anyway, it throws the boulder
-    -- into the pine beside them
-    -- it walks after him; once he comes near the stairs it brings the pine down, at once
-    phase = "stand"
-    race.fv, race.ki, race.scan, race.wait, race.mode = 0, #race.trail, 0, 0.3, "follow"
-    retry = stagePath -- had here: back to the summit road, the pine already down
-    waitUntil(function()
-        local x, y = kane()
-        -- near the stairs, or already down at the footpath (a short cut over the grass)
-        return dist(x, (y - SPIKE.head[2]) / 0.8 + SPIKE.head[2], SPIKE.head[1], SPIKE.head[2]) < SPIKE.near
-            or (x < SPIKE.head[1] + 20 and y > SPIKE.path)
-    end)
-    danger = 0
-    phase = "throw"
-    spawn(function()
-        -- the camera: him and the stairs
-        while phase == "throw" or phase == "push" do
-            local x, y = kane()
-            look((x + TREE_FOOT[1] - 40) / 2, (y + TREE_FOOT[2] + 30) / 2 - 10, 5, 1)
-            coroutine.yield()
-        end
-    end)
-    -- the master goes for it the moment it kneels
-    spawn(function()
-        wait(0.35)
-        push()
-        waitUntil(function() return SPIKE.done end) -- it stays on its knees until the pine is struck
-        if phase == "throw" or phase == "push" then
-            startPursuit(0.15) -- the moment the master is down it turns to Kane
-        end
-    end)
-    spikePine(false)
-    if phase == "throw" then
-        phase = "push"
-    end
+    -- it walks after him: walls of rock as he goes west, the pine if he makes for the stairs
+    startPursuit(0.3)
 end
 
 -- the master follows Kane over the bridge, a little behind him on the way he went
@@ -2127,16 +3224,21 @@ stageRun = function()
     startRace()
 end
 
--- The summit after the pine fell (a catch on the footpath starts here again): the bridge cut, the pine over the
--- stairs, the spike by the stump, the boulder by the road, the master thrown back, the figure on the road, Kane on the summit road
+-- The summit after the boulder came down (a catch on the summit starts here again): the bridge cut, the boulder in its
+-- crater by the road, the master thrown back, the figure on the road, Kane on the summit road; the pine over the
+-- stairs and the spike by the stump if it fell before (or from alt + shift + F1)
 stagePath = function()
     resetTasks()
     line, caption = nil, nil
     reloadMap()
     cutBridge(true)
-    fellPine(true)
     restBoulder(BOULDER_LAND[1], BOULDER_LAND[2])
-    spikePine(true)
+    SLAB.crater(BOULDER_LAND[1], BOULDER_LAND[2])
+    SLAB.smash("sign", 1168, 240, true)
+    if SPIKE.wasDown then
+        fellPine(true)
+        spikePine(true)
+    end
     master.x, master.y, master.r, master.z = MASTER_PUSHED[1], MASTER_PUSHED[2], -1.5, 0
     figure.hidden, figure.x, figure.y, figure.z, figure.alpha, figure.r = false, FIGURE_STAND[1], FIGURE_STAND[2], 0, 1, 0
     figure.noShadow = false
@@ -2175,11 +3277,11 @@ function part.stageBridge()
     race = { trail = { { 1624, 262 } }, ki = 1, scan = 0, fv = 0, t = 0 }
     phase = "bridge"
     retry = stagePath
+    SPIKE.wasDown = false
     giveControl()
 end
 
-part.updateBridge, part.updateDowned, part.updatePursuit = updateBridge, updateDowned, updatePursuit
-part.figureDown = function() return figureDown end
+part.updateBridge, part.updatePursuit = updateBridge, updatePursuit
 end
 
 local function opening()
@@ -2342,7 +3444,8 @@ local function opening()
     startRace()
 end
 
--- from: nil the start, "run" from "RUN!", "bridge" from right after the dropkick
+-- from: nil the start, "run" from "RUN!", "bridge" from right after the dropkick, "path" from the footpath (after the
+-- pine)
 function chase.start(from)
     if not currentWorld or not player then
         return
@@ -2362,6 +3465,9 @@ function chase.start(from)
         spawn(stageRun)
     elseif from == "bridge" then
         spawn(part.stageBridge)
+    elseif from == "path" then
+        SPIKE.wasDown = true -- (the footpath: the pine already down)
+        spawn(stagePath)
     else
         spawn(opening)
     end
@@ -2394,6 +3500,7 @@ function chase.update(dt, realDt)
     elseif fade.a > fade.target then
         fade.a = math.max(fade.target, fade.a - fade.speed * realDt)
     end
+    SLAB.flash = math.max(0, SLAB.flash - realDt * 6)
     if not chase.active then
         return
     end
@@ -2427,18 +3534,12 @@ function chase.update(dt, realDt)
     end
     if phase == "run" then
         updateRace(dt)
-    elseif phase == "strike" then
-        updateStrike(dt)
     elseif phase == "bridge" then
         part.updateBridge(dt)
-    elseif phase == "pursuit" or phase == "end" or phase == "stand" then
+    elseif phase == "pursuit" or phase == "end" then
         part.updatePursuit(dt)
-    elseif phase == "downed" then
-        part.updateDowned(dt)
-    elseif (phase == "stand" or phase == "throw" or phase == "push") and part.figureDown() and dist(player.x + 6, player.y + 1, figure.x, figure.y) < CATCH then
-        caught() -- it is down on the road: walking into it is the end of him too
     elseif race and race.trail then
-        recordTrail(kane()) -- the cut, the rise, the pine: it walks after him on this later
+        recordTrail(kane()) -- the cut, the rise, the smash: it walks after him on this later
     end
     wallbreak.update(dt)
     -- the people's feet are what they sort by
@@ -2457,7 +3558,7 @@ function chase.update(dt, realDt)
             line = nil
         end
     end
-    if phase ~= "run" and phase ~= "strike" and phase ~= "caught" and phase ~= "west" and phase ~= "pursuit"
+    if phase ~= "run" and phase ~= "slam" and phase ~= "caught" and phase ~= "west" and phase ~= "pursuit"
         and phase ~= "downed" then
         danger = 0
     end
@@ -2534,6 +3635,10 @@ function chase.drawScreen()
         end
         love.graphics.print(text, bx + pad, by + pad)
     end
+    if SLAB.flash > 0 then -- it hit him: a white flash
+        love.graphics.setColor(1, 1, 1, 0.7 * SLAB.flash)
+        love.graphics.rectangle("fill", 0, 0, W, H)
+    end
     if fade.a > 0 then
         love.graphics.setColor(0, 0, 0, fade.a)
         love.graphics.rectangle("fill", 0, 0, W, H)
@@ -2550,24 +3655,29 @@ end
 
 -- for test runs: the master and the figure
 function chase.cast()
-    return master, figure
+    return master, figure, boulder
 end
 
--- where its thrown rocks will come down now (for tests)
-function chase.rockMarks()
-    return marks
+-- for test runs: the walls of rock on the footpath and the far stairs' gate; the race (its charge: t0, at, burst)
+function chase.walls()
+    return WALL.list, WALL.gate
+end
+
+function chase.race()
+    return race, RACE
 end
 
 function chase.status()
     if not chase.active then
-        return "chase: off (F1 from the start, shift + F1 from RUN!, alt + F1 from the bridge)"
+        return "chase: off (F1 from the start, shift + F1 from RUN!, alt + F1 from the bridge, alt + shift + F1 from the footpath)"
     end
     local s = "chase: " .. tostring(phase)
     if race and phase == "pursuit" then
-        s = s .. string.format("  figure %.0f px behind  rocks %d/%d  danger %.2f",
-            dist(player.x + 6, player.y + 1, figure.x, figure.y), race.throws or 0, #ROCK.at, danger)
+        s = s .. string.format("  figure %.0f px behind  walls %d/%d%s  danger %.2f",
+            dist(player.x + 6, player.y + 1, figure.x, figure.y), race.walls or 0, #WALL.at,
+            WALL.gate.shut and "  stairs shut" or (WALL.closing and "  stairs closing" or ""), danger)
     end
-    if race and (phase == "run" or phase == "strike") then
+    if race and phase == "run" then
         s = s .. string.format("  figure: %s  %.1f s to spare  danger %.2f", tostring(race.mode), race.left or 0, danger)
     end
     return s

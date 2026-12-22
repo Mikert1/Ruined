@@ -177,6 +177,68 @@ function water.clip(draw, x0, y0, x1, y1)
     love.graphics.setStencilTest()
 end
 
+-- Something in the water under its surface (sinking, or coming up out of it): draw(tint) draws it where it is. What
+-- is above the waterline wl (the map row of the water's surface where it went in: rows from wl down are under it)
+-- shows as it is (tint nil, or {1, 1, 1, fade}); what is under it is seen through the water: only where there is
+-- water, in bands of SUNK.band rows, each tinted bluer and darker and fainter the deeper it lies (gone at SUNK.deep
+-- px), now and then a band a pixel aside (the surface bends the light). tint = {r, g, b, a}: what to multiply its
+-- colour by. x: its middle, w: half its width (with room for a tilt), h: how far up it reaches over wl, fade: all of
+-- it fainter (0-1). The stencils reset the shader, so the focus look is put back after each.
+local SUNK = { band = 2, deep = 46, near = { 0.8, 0.92, 0.96 }, far = { 0.34, 0.52, 0.68 }, alpha = 0.85 }
+function water.drawSunk(draw, x, wl, w, h, fade)
+    local focus = require("src/gameplay/focusview")
+    fade = fade or 1
+    local x0, x1 = math.floor(x - w), math.ceil(x + w)
+    local function rect(y0, y1)
+        love.graphics.rectangle("fill", x0, y0, x1 - x0, y1 - y0)
+    end
+    love.graphics.setShader()
+    love.graphics.stencil(function() rect(wl - h, wl) end, "replace", 1)
+    love.graphics.setStencilTest("greater", 0)
+    focus.resume()
+    draw(fade < 1 and { 1, 1, 1, fade } or nil)
+    -- under it: where there is water (1), and each band in turn on top of that (2)
+    love.graphics.setShader()
+    if #cells == 0 then
+        love.graphics.stencil(function() rect(wl, wl + SUNK.deep) end, "replace", 1)
+    else
+        love.graphics.stencil(function()
+            love.graphics.setShader(maskShader)
+            for cx = math.floor(x0 / T), math.floor(x1 / T) do
+                for cy = math.floor(wl / T), math.floor((wl + SUNK.deep) / T) do
+                    local shape = shapes[cx] and shapes[cx][cy]
+                    if shape then
+                        love.graphics.draw(maskImage, maskQuads[shape], cx * T, cy * T)
+                    end
+                end
+            end
+            love.graphics.setShader()
+        end, "replace", 1)
+    end
+    for d = 0, SUNK.deep - 1, SUNK.band do
+        local k = (d + SUNK.band / 2) / SUNK.deep
+        local a = SUNK.alpha * (1 - k) ^ 1.6 * fade
+        if a < 0.02 then
+            break
+        end
+        love.graphics.setShader()
+        love.graphics.stencil(function() rect(wl + d, wl + d + SUNK.band) end, "increment", 1, true)
+        love.graphics.setStencilTest("equal", 2)
+        focus.resume()
+        local dx = math.floor(math.sin(water.clock * 2.6 + (wl + d) * 0.83) * (0.6 + 0.5 * k) + 0.5)
+        love.graphics.push()
+        love.graphics.translate(dx, 0)
+        draw({ SUNK.near[1] + (SUNK.far[1] - SUNK.near[1]) * k, SUNK.near[2] + (SUNK.far[2] - SUNK.near[2]) * k,
+            SUNK.near[3] + (SUNK.far[3] - SUNK.near[3]) * k, a })
+        love.graphics.pop()
+        love.graphics.setShader()
+        love.graphics.stencil(function() rect(wl + d, wl + d + SUNK.band) end, "decrement", 1, true)
+    end
+    love.graphics.setStencilTest()
+    love.graphics.setColor(1, 1, 1, 1)
+    focus.resume()
+end
+
 local function cornerAt(c, left, top)
     if top then
         if left then return c[1] else return c[2] end
