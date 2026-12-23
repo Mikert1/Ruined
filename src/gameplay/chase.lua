@@ -18,9 +18,13 @@
 -- kneels and sends a crack lit with its power over the ground to the pine beside them, and a stone spike bursts up
 -- into its trunk: the pine falls over them before he is there, so the way down is the old footpath west to the other
 -- stairs. At the far stairs two walls close in over their head: through before they shut, or it rides at him. A catch
--- on the summit goes back to the summit road.
+-- on the summit goes back to the summit road. Down the stairs, Kane walks east along the second ledge back to the
+-- straight road while the figure, about to jump down after him from the rim, is challenged by the master (a stone at
+-- its head) and fights him on the rim above Kane: one-sided, and it ends with the master thrown off the rim and driven
+-- into the ground in front of Kane. Then it turns to Kane: back on the road, he got away for now; anywhere else, it
+-- rides at him. A catch there goes back to the foot of the stairs.
 -- Dev keys (keyboard.lua): F1 plays it from the start, shift + F1 from "RUN!", alt + F1 from the bridge, alt + shift +
--- F1 from the footpath.
+-- F1 from the footpath, ctrl + shift + F1 from the foot of the far stairs (the fight on the rim).
 -- The master and the figure are the sketch's drawings (not final; the master will be replaced): the master is only
 -- moved and tilted, he gets no frames of his own. Kane's poses here (lying, crouching) are his own frames, moved.
 local chase = {}
@@ -174,6 +178,41 @@ local SLAB = { up = 0.3, windup = 0.35, top = 18, hover = 6, speed = 1000, accel
     trail = 10, fade = 0.12, beds = {}, sink = 3 }
 local FIGURE_ACCEL = 400 -- px/s^2: how fast it picks up speed walking after him (on the summit)
 local CATCH = 11         -- px: it has him
+-- After the far stairs, the fight on the rim. Kane comes down the old stairs onto the second ledge and walks east under
+-- the summit's rim, back to the straight road, and the figure goes to the rim above him (LEDGE.rim) to jump down after
+-- him. It crouches at the edge, and the master, up again after the boulder, comes running along the rim (from
+-- LEDGE.masterFrom to LEDGE.masterAt) and throws a stone at its head: "HEY!" "Your fight is with me!" The mountain
+-- shakes with it, so Kane can't run (his walk at LEDGE.fear of its pace). It is one-sided, and it goes along with him:
+-- on the rim the figure walks east at his pace (LEDGE.march: lead px from his x, at min to max px/s, never past fmax),
+-- the master giving ground ahead of it (gap px, never past mmax), along LEDGE.rimLine. Two stones come up round it
+-- (LEDGE.volley: dx, dy from its feet, rocks_parts.png column) and go at him one after another: he cuts the first in
+-- two and bats the second back, which it stops in the air and lets drop. That is all up there (the user wanted the
+-- smash early, to leave time for the ground): a crack runs to his feet, a spike of rock bursts up under him and throws
+-- him off the rim,
+-- down in front of Kane (LEDGE.ahead s on at his pace, beside his way on the side away from the rim), and it leaps
+-- after him and comes down on him, driving him into the ground (pit.png). He climbs out, and they fight on the ground
+-- (LEDGE.groundBox), the master given ground towards the ledge's south edge: his trick, vaulting the slab it raises
+-- and landing a cut (its eyes go out a moment; nothing: its power throws him back); a rock it tears out of the ground
+-- and drives into him, which he takes on his sword; a slab that takes his cut and is shoved into him. (Each comes only
+-- if Kane still needs more than LEDGE.beats' second number of s to the next stairs, LEDGE.left; the first is how long
+-- it takes. LEDGE.beats.rim: from the stone at its head until he is out of the pit.) Its end waits for Kane: once those are done, it comes when he is LEDGE.near px from the road, or at
+-- LEDGE.deadline (LEDGE.budget s after he would have got there at LEDGE.pace from where he was when the stone hit),
+-- whichever is first. The master calls to Kane, and a slab bursts up under him and swings him off the ledge, down onto
+-- the level below (LEDGE.fling: the x range he lands in, at y LEDGE.below), where he lies (to meet Kane again later in
+-- the chase). It turns to Kane about LEDGE.after s after its end came. On the road (the normal path, LEDGE.road) he has
+-- got away for now: it walks after him, and the next stairs (south of LEDGE.endY) are the end of what is built.
+-- Anywhere else, it rides at him (the slam). Once it is down on the ledge, touching it is a catch. A catch goes back
+-- to the foot of the far stairs (part.stageLedge).
+local LEDGE = {
+    road = { x0 = 952, x1 = 1016, y0 = 462, y1 = 780 }, endY = 758,
+    rim = { 640, 428 }, masterFrom = { 952, 388 }, masterAt = { 752, 427 }, rimLine = { { 846, 427 }, { 858, 410 } },
+    march = { lead = -10, min = 0, max = 75, fmax = 845, gap = 55, mmax = 900 },
+    volley = { { -14, -5, 5 }, { 13, -7, 7 } },
+    groundBox = { 600, 936, 500, 700 }, fling = { 720, 770 }, below = 812,
+    fear = 0.6, pace = 58, near = 60, budget = 0.8, after = 2.7,
+    walk = { 60, 48 }, beats = { rim = 4.7, vault = { 1.8, 3.8 }, rock = { 1.3, 3.3 }, shield = { 1.5, 3.5 } },
+    ahead = 1.0, zoomOut = 0.875,
+}
 -- Round in time: the rock it threw bursts the west wall beside him and throws him onto his back (RACE.fall). It
 -- marches out of the hole straight at him (RACE.out px/s, no stop) to STAND_OFF px from his feet: to his right and a
 -- little behind him, so the kick sends it over him, not through him (kept level with the hole, which the master flies
@@ -284,6 +323,14 @@ local function loadImages()
     end
     SLAB.craterQuads = { [0] = SLAB.craterStages[0][1], SLAB.craterStages[0][2],
         love.graphics.newQuad(0, 720, 168, 72, cw, ch) }
+    -- the pit it drives the master into on the second ledge (assets/textures/world/pit.png, built by
+    -- .claude/tools/chase/pit_build.py: 96x72 cells, the pit's middle at (48, 40), placed at (48, 48); rows: the ground,
+    -- the rim in front of him (drawn over him), the glow mask of its cracks)
+    LEDGE.pitImage = love.graphics.newImage("assets/textures/world/pit.png")
+    LEDGE.pitQuads = {}
+    for row = 0, 2 do
+        LEDGE.pitQuads[row] = love.graphics.newQuad(0, row * 72, 96, 72, LEDGE.pitImage:getDimensions())
+    end
     -- the walls of rock it raises on the footpath: six stones (32x40 cells, the middle of the foot at (16, 32)), each
     -- with its glow mask and the ground torn open round its foot (assets/textures/world/rockwall.png, built by
     -- .claude/tools/chase/rockwall_build.py)
@@ -368,7 +415,8 @@ local master, figure, stoneItem, boulder, pine
 local eyes = 1 -- the figure's eyes: 1 lit, 2 dim, 3 dark
 
 -- The master's sword, for cutting the bridge (a stand-in: he will be replaced, so it is a few pixels, no frames):
--- master.sword = {a = the blade's angle (0 east, turning clockwise), slash = s since the cut (its white arc)}
+-- master.sword = {a = the blade's angle (0 east, turning clockwise), slash = s since the cut (its white arc); or, a
+-- swing in the fight on the rim: arc0 where it started, arcA its arc's alpha}
 local function drawSword(self, x, dy)
     local s = self.sword
     if not s then
@@ -379,7 +427,19 @@ local function drawSword(self, x, dy)
     local hx = x + 5 * math.cos(r) + 14 * math.sin(r)
     local hy = dy + 5 * math.sin(r) - 14 * math.cos(r)
     love.graphics.setShader()
-    if s.slash and s.slash < 0.2 then
+    if s.arc0 and (s.arcA or 0) > 0 and math.abs(s.a - s.arc0) > 0.2 then
+        -- a swing in the fight on the rim (LEDGE.swing): a white arc from where it started to the blade, fading
+        love.graphics.setLineWidth(2)
+        love.graphics.setColor(1, 1, 1, 0.85 * s.arcA)
+        local pts = {}
+        for i = 0, 10 do
+            local t = s.arc0 + (s.a - s.arc0) * i / 10
+            pts[#pts + 1] = hx + math.cos(t) * 17
+            pts[#pts + 1] = hy + math.sin(t) * 17
+        end
+        love.graphics.line(pts)
+        love.graphics.setLineWidth(1)
+    elseif s.slash and s.slash < 0.2 then
         -- the cut: a white arc across both ropes, fading
         local a = 1 - s.slash / 0.2
         love.graphics.setLineWidth(2)
@@ -523,6 +583,7 @@ local function makeCast()
         love.graphics.setColor(1, 1, 1, 1)
     end
     SPIKE.actor, SPIKE.crack, SPIKE.started = spike, nil, false
+    LEDGE.crack = nil
     objectsManager.actors = { master, figure, stoneItem, boulder, spike }
     MATES.rocks, MATES.pebbles, MATES.floating = {}, {}, false
     WALL.list, WALL.closing, WALL.gate.shut = {}, nil, nil
@@ -539,16 +600,8 @@ end
 -- The crack it sends over the ground to the pine, and the ground it tears open there. SPIKE.crack: {cells (map
 -- pixels in order along it, each {x, y, d: how far along}), shown (px of it out), glow (its light, 0-1), pool (the
 -- ground glowing round the spike's place, 0-1), torn (the crater shows)}
-function chase.drawCrack()
-    local c = SPIKE.crack
-    if not c then
-        return
-    end
-    love.graphics.setShader()
-    if c.torn then
-        love.graphics.setColor(1, 1, 1, 1)
-        love.graphics.draw(SPIKE.image, SPIKE.quads[2], SPIKE.at[1] - 24, SPIKE.at[2] - 54)
-    end
+-- a crack's pixels (c: {cells, shown, glow}): dark soil, and its light along both sides while the power is in it
+function SPIKE.drawCells(c)
     for _, p in ipairs(c.cells) do
         if p.d <= c.shown then
             -- the crack: dark soil, and its light along both sides while the power is in it
@@ -565,6 +618,25 @@ function chase.drawCrack()
             end
         end
     end
+end
+
+function chase.drawCrack()
+    if LEDGE.crack then -- the one it sends to the master's feet on the rim
+        love.graphics.setShader()
+        SPIKE.drawCells(LEDGE.crack)
+        love.graphics.setColor(1, 1, 1, 1)
+        require("src/gameplay/focusview").resume()
+    end
+    local c = SPIKE.crack
+    if not c then
+        return
+    end
+    love.graphics.setShader()
+    if c.torn then
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.draw(SPIKE.image, SPIKE.quads[2], SPIKE.at[1] - 24, SPIKE.at[2] - 54)
+    end
+    SPIKE.drawCells(c)
     if c.pool > 0 then
         -- the ground lit round where it will come up, pulsing
         local pulse = 0.6 + 0.4 * math.sin(love.timer.getTime() * 30)
@@ -799,7 +871,8 @@ local caption        -- a small line at the bottom of the screen
 local danger, dangerShown = 0, 0
 local phase          -- "opening", "run", "slam" (too late, down or shut out: it rides at him), "caught" (it touched
                      -- him), "west" (round in time: the wall bursts beside him, the master's dropkick), "bridge", "cut",
-                     -- "rise", "carry", "pursuit", "downed" (a wall threw him down), "end"
+                     -- "rise", "carry", "pursuit", "downed" (a wall threw him down), "ledge" (the fight on the rim),
+                     -- "finale" (its end), "flee" (he got away to the road: it walks after him), "end"
 local race
 
 local function say(who, text, opts)
@@ -1998,7 +2071,12 @@ function chase.drawWalls()
         if bed.a > 0 then
             love.graphics.setColor(1, 1, 1, bed.a)
             for _, p in ipairs(bed.parts) do
-                part(p[1], p[2], math.floor(bed.x + p[3] + 0.5), math.floor(bed.y + p[4] + 0.5))
+                local x, y = math.floor(bed.x + p[3] + 0.5), math.floor(bed.y + p[4] + 0.5)
+                if p[5] then -- mirrored (p[5]: its width)
+                    love.graphics.draw(p[1], p[2], x + p[5], y, 0, -1, 1)
+                else
+                    part(p[1], p[2], x, y)
+                end
             end
             if bed.glow and bed.glow > 0 then -- the power still in its cracks
                 local p = bed.parts[1]
@@ -2919,6 +2997,24 @@ function WALL.close()
     end)
 end
 
+-- the far stairs' head shut at once (a retry on the second ledge, below them)
+function WALL.shutGate()
+    local G = WALL.gate
+    local spots = {}
+    for x = G.x0, G.x1, WALL.step do
+        spots[#spots + 1] = { x, G.y }
+    end
+    local w = { pieces = {}, cells = WALL.line(spots, 0, 1), line = 0, ux = 0, uy = 1 }
+    for i, s in ipairs(spots) do
+        local q = WALL.piece(s[1], s[2], (i * 5) % #WALL.quads + 1, 1, 0)
+        q.hidden, q.up, q.glow, q.torn = false, 1, 0, 1
+        q.item = addBlock(q.box[1], q.box[2], q.box[3], q.box[4], true)
+        w.pieces[i] = q
+    end
+    WALL.list[#WALL.list + 1] = w
+    WALL.closing, G.shut = true, true
+end
+
 -- a stone goes: it sinks back into the ground (or, `smash`: it shatters)
 function WALL.drop(q, smash)
     q.sunk = true
@@ -3059,7 +3155,7 @@ local function updatePursuit(dt)
             return
         end
         if kx > G.x0 + 12 and kx < G.x1 - 12 and ky > G.below then
-            theEnd()
+            part.startLedge() -- down the old stairs: the fight on the rim
         elseif G.shut and ky < G.y then
             slam() -- shut, with him on this side of it
             return
@@ -3281,7 +3377,1043 @@ function part.stageBridge()
     giveControl()
 end
 
-part.updateBridge, part.updatePursuit = updateBridge, updatePursuit
+-- ------------------------------------------------------------------ after the far stairs: the fight on the rim
+-- (see LEDGE at the top) his way from where he is: how far he is from the road (the normal path), up and down counting
+-- 1 / 0.8
+function LEDGE.toRoad(kx, ky)
+    local R = LEDGE.road
+    local dx = math.max(R.x0 - kx, 0, kx - R.x1)
+    local dy = math.max(R.y0 - ky, 0, ky - R.y1)
+    return math.sqrt(dx * dx + (dy / 0.8) ^ 2)
+end
+
+-- how long he still needs to the next stairs at his frightened pace (LEDGE.walk: across, up and down), from where he is
+function LEDGE.left(kx, ky)
+    local R = LEDGE.road
+    local w = LEDGE.walk
+    return LEDGE.toRoad(kx, ky) * 0.8 / w[1] + math.max(0, LEDGE.endY - math.max(ky, R.y0 + 55)) / w[2]
+end
+
+-- the master's sword swings from angle a0 to a1 in t s (fast at first), its white arc following the blade
+function LEDGE.swing(a0, a1, t)
+    local s = { a = a0, arc0 = a0, arcA = 1 }
+    master.sword = s
+    fx.play("launch", master.x, master.y, 0.3, 1.9) -- the swing (as when he cut the bridge)
+    during(t, function(p)
+        s.a = lerp(a0, a1, 1 - (1 - p) ^ 2)
+    end)
+    spawn(function()
+        during(0.18, function(p)
+            s.arcA = 1 - p
+        end)
+    end)
+end
+
+-- someone runs to (x, y), picking up speed (accel px/s^2, up to top), slowing down at the end unless `through`;
+-- `stop` () -> true stops him on the way. His steps bob him.
+function LEDGE.run(a, x, y, top, accel, through, stop)
+    local v = a.v or 0
+    while gap(a, x, y) > 0.5 and not (stop and stop()) do
+        local d = gap(a, x, y)
+        v = math.min(top, v + accel * frameDt)
+        if not through then
+            v = math.min(v, d * 10)
+        end
+        moveTowards(a, x, y, math.max(v, 20), frameDt, false)
+        a.z = math.abs(math.sin(clock * 14)) * math.min(1.2, v / 80)
+        coroutine.yield()
+    end
+    a.v = through and v or 0
+    a.z = 0
+end
+
+-- the small stone the master throws: a few pixels and its shadow
+function LEDGE.pebble()
+    local p = { x = 0, y = 0, z = 0, baseY = 0, hidden = false }
+    function p.draw(self)
+        local x, y = math.floor(self.x + 0.5), math.floor(self.y - self.z + 0.5)
+        love.graphics.setColor(38 / 255, 37 / 255, 37 / 255, 85 / 255)
+        love.graphics.rectangle("fill", math.floor(self.x + 0.5) - 1, math.floor(self.y + 0.5), 3, 1)
+        love.graphics.setColor(0.36, 0.35, 0.32, 1)
+        love.graphics.rectangle("fill", x - 1, y - 1, 3, 2)
+        love.graphics.setColor(0.72, 0.70, 0.64, 1)
+        love.graphics.rectangle("fill", x - 1, y - 1, 1, 1)
+        love.graphics.setColor(1, 1, 1, 1)
+    end
+    objectsManager.actors[#objectsManager.actors + 1] = p
+    return p
+end
+
+-- a stone it lifts out of the ground (a medium rock or a small stone from rocks_parts.png, column col; rx its shadow's
+-- half width): its hollow stays; it hangs glowing. half: -1 / 1, only its west / east half shows (a stone he cut in two)
+function LEDGE.stone(col, x, y, half, rx)
+    local s = makeBoulder(MATES.quads[col], rx or 4, true)
+    s.x, s.y, s.z, s.baseY, s.hidden, s.glow, s.ghosts, s.alone = x, y, 0, y, false, 1, {}, true
+    if half then
+        local body = s.body
+        function s.body(self, tint)
+            love.graphics.setShader()
+            love.graphics.stencil(function()
+                local cx = math.floor(self.x + 0.5)
+                love.graphics.rectangle("fill", half < 0 and cx - 30 or cx, self.y - self.z - 60, 30, 80)
+            end, "replace", 1)
+            love.graphics.setStencilTest("greater", 0)
+            require("src/gameplay/focusview").resume()
+            body(self, tint)
+            love.graphics.setStencilTest()
+        end
+    end
+    objectsManager.actors[#objectsManager.actors + 1] = s
+    return s
+end
+
+-- a stone flies straight from where it is to (tx, ty) at height tz, at v px/s, cyan afterimages behind it; `stop` (s)
+-- -> true stops it on the way (and fly returns true)
+function LEDGE.fly(s, tx, ty, tz, v, stop)
+    local x0, y0, z0 = s.x, s.y, s.z
+    local T, t, travelled, lastGhost = math.max(0.02, dist(x0, y0, tx, ty) / v), 0, 0, 0
+    while t < T do
+        t = math.min(T, t + frameDt)
+        local p = t / T
+        local px, py = s.x, s.y
+        s.x, s.y, s.z = lerp(x0, tx, p), lerp(y0, ty, p), lerp(z0, tz, p)
+        s.baseY = s.y
+        RACE.ageGhosts(s)
+        travelled = travelled + dist(px, py, s.x, s.y)
+        if travelled - lastGhost >= 6 then
+            lastGhost = travelled
+            s.ghosts[#s.ghosts + 1] = { x = math.floor(s.x + 0.5), y = math.floor(s.y + 0.5), z = math.floor(s.z + 0.5),
+                r = 0, age = 0 }
+        end
+        if stop and stop(s) then
+            return true
+        end
+        coroutine.yield()
+    end
+end
+
+-- a stone drops from where it is to the ground and lies there (a little bounce), its glow going out
+function LEDGE.drop(s, vx)
+    spawn(function()
+        local z0, x0 = s.z, s.x
+        s.ghosts = {}
+        during(math.max(0.12, math.sqrt(math.max(1, z0) / 380 * 2)), function(p)
+            s.z, s.x = z0 * (1 - p * p), x0 + (vx or 0) * p * 0.2
+            s.glow = math.min(s.glow, 1 - p * 0.6)
+        end)
+        fx.play("stone", s.x, s.y, 0.35, 1.5)
+        fx.dust(s.x, s.y, fx.rand(-8, 8), fx.rand(-3, 3), 0.35)
+        during(0.14, function(p)
+            s.z = 3 * math.sin(p * math.pi)
+        end)
+        s.z = 0
+        during(0.4, function(p)
+            s.glow = math.min(s.glow, 0.4 * (1 - p))
+        end)
+        s.glow = 0
+    end)
+end
+
+-- a slab it raises out of the ground in front of it (a stone like the walls on the footpath)
+function LEDGE.slab(x, y, v)
+    local q = WALL.piece(x, y, v, 0, 1)
+    local w = { pieces = { q }, cells = {}, line = 0, ux = 1, uy = 0 }
+    WALL.list[#WALL.list + 1] = w
+    fx.play("rip", x, y, 0.6, 1.0)
+    fx.play("launch", x, y, 0.5, 1.25)
+    fx.ring(x, y, 3, 16, 0.5, 0.25, GLOW, 0.8)
+    spawn(function()
+        WALL.risePiece(q, w)
+        during(0.7, function(p)
+            q.glow = math.min(q.glow, 1 - p * 0.7)
+        end)
+    end)
+    return q
+end
+
+-- the spike of rock that bursts up under the master: the pine's spike mirrored, leaning east, out over the ledge; its
+-- crater on the ground (mirrored too)
+function LEDGE.spike(x, y)
+    local s = { x = x, y = y, baseY = y + 6, up = 0, glow = 1, hidden = false }
+    function s.draw(self)
+        local bx = math.floor(self.x + 0.5)
+        local y0 = self.y - 54 + math.floor((1 - self.up) * SPIKE.depth + 0.5)
+        love.graphics.push()
+        love.graphics.translate(bx, 0)
+        love.graphics.scale(-1, 1)
+        love.graphics.translate(-bx, 0)
+        local stencil = self.up < 1
+        if stencil then -- coming up out of the ground: nothing of it below the ground's line in front of its base
+            love.graphics.setShader()
+            love.graphics.stencil(function()
+                love.graphics.rectangle("fill", bx - 30, self.y + 7 - 80, 60, 80)
+            end, "replace", 1)
+            love.graphics.setStencilTest("greater", 0)
+        end
+        if self.glow > 0 then
+            rockthrow.drawGlowing(SPIKE.image, SPIKE.quads[0], bx - 24, y0, self.glow * 0.5)
+            love.graphics.setShader()
+            love.graphics.setBlendMode("add")
+            love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], self.glow)
+            love.graphics.draw(SPIKE.image, SPIKE.quads[1], bx - 24, y0)
+            love.graphics.setBlendMode("alpha")
+            require("src/gameplay/focusview").resume()
+        else
+            love.graphics.setColor(1, 1, 1, 1)
+            love.graphics.draw(SPIKE.image, SPIKE.quads[0], bx - 24, y0)
+        end
+        if stencil then
+            love.graphics.setStencilTest()
+        end
+        love.graphics.pop()
+        love.graphics.setColor(1, 1, 1, 1)
+    end
+    objectsManager.actors[#objectsManager.actors + 1] = s
+    return s
+end
+
+-- the figure's afterimages as it leaps (cyan silhouettes, fading), drawn just behind it
+function LEDGE.trail()
+    local t = { baseY = 0, ghosts = {}, hidden = false }
+    function t.draw(self)
+        if #self.ghosts == 0 then
+            return
+        end
+        love.graphics.setShader(silhouette)
+        for _, g in ipairs(self.ghosts) do
+            local a = 0.5 * (1 - g.age / SLAB.fade)
+            if a > 0 then
+                love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], a)
+                love.graphics.draw(figureImage, figureQuads[1], g.x, g.y - g.z, g.r, 1, 1, 24, 43)
+            end
+        end
+        love.graphics.setShader()
+        require("src/gameplay/focusview").resume()
+        love.graphics.setColor(1, 1, 1, 1)
+    end
+    objectsManager.actors[#objectsManager.actors + 1] = t
+    return t
+end
+
+-- where the master comes down: in front of Kane where he will be when it lands on him (LEDGE.ahead s on at the pace he
+-- goes, LEDGE.kv): ahead of him and off his way on the side away from the rim (so they fight beside his way, not on it,
+-- and he is driven on towards the ledge's south edge), or beside the road on the cliff's side, a little ahead of him,
+-- if he is on it; never on him, a tree or a rock
+function LEDGE.landing(kx, ky)
+    local R = LEDGE.road
+    local vx, vy = LEDGE.kv[1], LEDGE.kv[2]
+    local px, py = kx + vx * LEDGE.ahead, ky + vy * LEDGE.ahead
+    local s = math.sqrt(vx * vx + vy * vy)
+    local hx, hy, x, y
+    if px >= R.x0 - 8 and py >= R.y0 then
+        hx, hy = 0, 1
+        x, y = R.x0 - 20, py + 24
+    else
+        hx, hy = 1, 0 -- standing: towards the road
+        if s > 10 then
+            hx, hy = vx / s, vy / s
+        end
+        local sx, sy = -hy, hx -- (to his side away from the rim)
+        if sy < 0 then
+            sx, sy = -sx, -sy
+        end
+        x, y = px + hx * 36 + sx * 44, py + hy * 36 + sy * 44
+    end
+    local G = LEDGE.groundBox
+    local function clampIn()
+        x, y = math.max(G[1], math.min(x, R.x0 - 20)), math.max(G[3], math.min(y, G[4]))
+    end
+    clampIn()
+    for _ = 1, 5 do
+        local bad = dist(x, y, px, py) < 26 or dist(x, y, kx, ky) < 26
+        for _, e in ipairs(objectsManager.trees) do
+            if not bad and e.baseY and e.width and math.abs(e.x + e.width / 2 - x) < 20 and math.abs(e.baseY - y) < 14 then
+                bad = true
+            end
+        end
+        if not bad then
+            break
+        end
+        x, y = x + hx * 16, y + hy * 16
+        clampIn()
+    end
+    return x, y
+end
+
+-- the pit it drives him into (pit.png: the ground, the rim in front of him, the glow of its cracks): the ground under
+-- everything standing, the rim as a thing of its own just in front of him, solid for Kane
+function LEDGE.pit(x, y)
+    local bed = SLAB.addBed(x, y, { { LEDGE.pitImage, LEDGE.pitQuads[0], -48, -48 } })
+    bed.a, bed.glow, bed.glowQuad = 1, 1, LEDGE.pitQuads[2]
+    local lip = { x = x, y = y, baseY = y + 1, hidden = false }
+    function lip.draw(self)
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.draw(LEDGE.pitImage, LEDGE.pitQuads[1], math.floor(self.x + 0.5) - 48, math.floor(self.y + 0.5) - 48)
+    end
+    objectsManager.actors[#objectsManager.actors + 1] = lip
+    addBlock(x - 18, y - 16, 36, 13)
+    -- Kane, if he stands on it: out of it first (to the side he is on)
+    local kx, ky = kane()
+    if math.abs(kx - x) < 24 and ky > y - 20 and ky < y + 2 then
+        local dy = (ky < y - 9 and y - 22 or y + 6) - ky
+        spawn(function()
+            local px0, py0 = player.x, player.y
+            during(0.2, function(p)
+                player.x, player.y = world:move(player, px0, py0 + dy * p, function(_, other)
+                    return mapSolid(other) and "slide" or nil
+                end)
+            end)
+        end)
+    end
+    return bed
+end
+
+-- what the camera holds besides him: the fight (both of them, the master only while he is in it; their feet, lifted by
+-- their height), or where it looks while he flies
+function LEDGE.bounds()
+    if LEDGE.lookAt then
+        return LEDGE.lookAt[1], LEDGE.lookAt[2], LEDGE.lookAt[1], LEDGE.lookAt[2]
+    end
+    local x0, y0, x1, y1 = figure.x, figure.y - figure.z, figure.x, figure.y - figure.z
+    if not master.hidden and not LEDGE.mOut then
+        x0, x1 = math.min(x0, master.x), math.max(x1, master.x)
+        y0, y1 = math.min(y0, master.y - master.z), math.max(y1, master.y - master.z)
+    end
+    return x0, y0, x1, y1
+end
+
+-- Kane is through the far stairs: down the old stairs onto the second ledge, the figure goes to the rim above him
+function part.startLedge()
+    phase = "ledge"
+    retry = part.stageLedge
+    LEDGE.ready, LEDGE.finaleAt, LEDGE.deadline, LEDGE.eyesOn, LEDGE.lookAt, LEDGE.crack = false, nil, nil, false, nil,
+        nil
+    LEDGE.kv, LEDGE.kp, LEDGE.zoom = { 0, 0 }, nil, 1
+    LEDGE.marching, LEDGE.fBusy, LEDGE.mBusy, LEDGE.ground, LEDGE.mOut = false, false, false, false, false
+    player.fear = { slow = LEDGE.fear } -- the mountain shakes with it: he can't run
+    master.hidden, master.r, master.z, master.alpha, master.noShadow, master.sword = true, 0, 0, 1, false, nil
+    master.x, master.y, master.v = LEDGE.masterFrom[1], LEDGE.masterFrom[2], 0
+    figure.kneel, figure.r, figure.z, figure.v = false, 0, 0, 0
+    spawn(LEDGE.fight)
+end
+
+-- the line along the summit's rim they fight on (a little north of its edge: LEDGE.rimLine, straight between its
+-- points)
+function LEDGE.rimAt(x)
+    local P = LEDGE.rimLine
+    if x <= P[1][1] then
+        return P[1][2]
+    end
+    for i = 2, #P do
+        if x <= P[i][1] then
+            return lerp(P[i - 1][2], P[i][2], (x - P[i - 1][1]) / (P[i][1] - P[i - 1][1]))
+        end
+    end
+    return P[#P][2]
+end
+
+-- one frame of the fight going along the rim with Kane: the figure walks east at his pace (LEDGE.march), the master
+-- gives ground ahead of it; neither while busy (LEDGE.fBusy, LEDGE.mBusy)
+function LEDGE.marchStep()
+    local F, M, P = figure, master, LEDGE.march
+    local kx = kane()
+    if not LEDGE.fBusy then
+        local v = math.max(P.min, math.min(P.max, LEDGE.kv[1] + (kx + P.lead - F.x) * 1.5))
+        if F.x >= P.fmax then
+            v = 0
+        end
+        F.x = math.min(P.fmax, F.x + v * frameDt)
+        F.y = F.y + (LEDGE.rimAt(F.x) - F.y) * math.min(1, frameDt * 5)
+        F.z = v > 3 and math.abs(math.sin(clock * 7)) * 0.9 or 0
+    end
+    if not LEDGE.mBusy and not M.hidden then
+        if M.x - F.x < P.gap and M.x < P.mmax then
+            local v = math.min(90, math.max(20, (P.gap - (M.x - F.x)) * 4))
+            M.x = math.min(P.mmax, M.x + v * frameDt)
+            M.z = math.abs(math.sin(clock * 14)) * 0.6
+        else
+            M.z = 0
+        end
+        M.y = M.y + (LEDGE.rimAt(M.x) - M.y) * math.min(1, frameDt * 4)
+    end
+end
+
+-- on the ground: the way from the figure to the master (the way he is driven), and a point kept on the ledge
+function LEDGE.away()
+    local dx, dy = master.x - figure.x, master.y - figure.y
+    local l = math.max(1, math.sqrt(dx * dx + dy * dy))
+    return dx / l, dy / l
+end
+
+function LEDGE.onLedge(x, y)
+    local G = LEDGE.groundBox
+    return math.max(G[1], math.min(G[2], x)), math.max(G[3], math.min(G[4], y))
+end
+
+-- the master is driven d px away from it in t s (hop px up, tilted back by tilt, righting himself), his feet
+-- scraping up dust
+function LEDGE.pushed(d, t, hop, tilt)
+    local M = master
+    local ax, ay = LEDGE.away()
+    local x0, y0 = M.x, M.y
+    local x1, y1 = LEDGE.onLedge(x0 + ax * d, y0 + ay * d)
+    during(t, function(p)
+        local e = 1 - (1 - p) ^ 2
+        M.x, M.y = lerp(x0, x1, e), lerp(y0, y1, e)
+        M.z, M.r = hop * math.sin(math.min(1, p * 1.6) * math.pi), tilt * (1 - p)
+        if p > 0.4 and math.random() < 0.4 then
+            fx.dust(M.x, M.y, -ax * 20, -ay * 10, 0.35)
+        end
+    end)
+    M.r, M.z = 0, 0
+end
+
+-- the scene from the far stairs on (Kane walks all the way: the player can walk while it happens)
+function LEDGE.fight()
+    local F, M = figure, master
+    -- it goes to the rim above him, to jump down after him (faster, the further it has to go; round the east end of
+    -- the stones over the stairs' head, so they stay up)
+    local R = LEDGE.rim
+    for _, p in ipairs(F.x < 606 and F.y < 418 and { { 606, 404 }, R } or { R }) do
+        while gap(F, p[1], p[2]) > 0.5 do
+            local v = math.min(140, 70 + gap(F, R[1], R[2]) * 0.5)
+            moveTowards(F, p[1], p[2], v, frameDt, false)
+            F.z = math.abs(math.sin(clock * 7)) * 0.9
+            coroutine.yield()
+        end
+    end
+    F.z = 0
+    -- it crouches at the edge, its eyes on him, about to spring: grit trickles off the rim, it trembles more and more
+    F.kneel, F.flash = true, 0.08
+    LEDGE.eyesOn = true
+    fx.play("rip", F.x, F.y, 0.45, 0.8)
+    -- meanwhile the master comes running along the rim from the east (he got up after the boulder)
+    local hit = false
+    spawn(function()
+        M.hidden = false
+        LEDGE.run(M, 850, 404, 270, 900, true)
+        LEDGE.run(M, LEDGE.masterAt[1], LEDGE.masterAt[2], 270, 900)
+        -- he throws a stone at its head
+        say(M, "HEY!", { big = true, cps = 99, hold = 0.7 })
+        during(0.1, function(p) M.r = -0.25 * p end)
+        local pb = LEDGE.pebble()
+        local x0, y0, z0 = M.x - 4, M.y, 16
+        during(0.3, function(p)
+            M.r = lerp(-0.25, 0.2, math.min(1, p * 3))
+            pb.x, pb.y = lerp(x0, F.x + 1, p), lerp(y0, F.y, p)
+            pb.z = lerp(z0, 19, p) + 10 * 4 * p * (1 - p)
+            pb.baseY = pb.y
+        end)
+        pb.hidden = true
+        hit = true
+        -- tok: it bounces off its head
+        fx.play("stone", F.x, F.y, 0.45, 2.0)
+        fx.star(F.x + 1, F.y - 20)
+        fx.bit(F.x + 2, F.y, 19, 45, 12, 70, fx.PEBBLES[2], 0.9, { bounce = 0.4 })
+        during(0.2, function(p) M.r = lerp(0.2, 0, p) end)
+    end)
+    local s = 0
+    while not hit do
+        s = s + frameDt
+        local k = math.min(1, s / 1.2)
+        F.x = R[1] + ((k > 0.35 and math.random() < 0.3 + 0.5 * k) and (math.random() < 0.5 and -1 or 1) or 0)
+        local kx = kane()
+        F.r = lerp(F.r, kx > F.x + 20 and 0.12 or (kx < F.x - 20 and -0.12 or 0), math.min(1, frameDt * 4))
+        if math.random() < 0.12 then -- grit off the edge, down the face onto the ledge
+            fx.bit(F.x + fx.rand(-8, 8), R[2] + 34, 30, fx.rand(-6, 6), fx.rand(0, 4), 0, fx.pick(fx.SOIL), 0.7)
+        end
+        coroutine.yield()
+    end
+    -- the stone strikes its head: it jerks, rises, its eyes leave Kane
+    F.x, F.kneel, F.flash = R[1] - 2, false, 0.06
+    LEDGE.eyesOn = false
+    eyes = 2
+    local kx, ky = kane()
+    LEDGE.deadline = clock + LEDGE.toRoad(kx, ky) / LEDGE.pace + LEDGE.budget
+    local B = LEDGE.beats
+    LEDGE.readyBy = clock + B.rim + B.vault[1] + B.rock[1] + B.shield[1] -- when its exchanges will be done
+    during(0.22, function(p)
+        F.r = lerp(-0.3, 0, p)
+    end)
+    F.r, eyes = 0, 1
+    -- it turns to him (a ring of its power); from now on the fight goes east with Kane (LEDGE.marchStep), the master
+    -- giving ground before it, sword up
+    fx.ring(F.x, F.y, 3, 22, 0.5, 0.35, GLOW, 0.7)
+    F.flash = 0.06
+    say(M, "Your fight is with me!", { cps = 32, hold = 0.45 })
+    M.sword = { a = -0.6 }
+    spawn(function()
+        during(0.25, function(p) M.sword.a = lerp(-0.6, -1.9, p) end) -- his sword out and up
+    end)
+    LEDGE.marching = true
+    spawn(function()
+        while LEDGE.marching do
+            LEDGE.marchStep()
+            coroutine.yield()
+        end
+    end)
+
+    -- 1. On the rim, as they go: two stones come up out of the ground round it while he talks (their hollows stay),
+    -- carried along with it, and go at him one after another. He cuts the first in two and bats the second back: it
+    -- stops it in the air and lets it drop.
+    local stones = {}
+    fx.play("rip", F.x, F.y, 0.6, 1.1)
+    fx.play("charge", F.x, F.y, 0.5, 1.05)
+    for i, v in ipairs(LEDGE.volley) do
+        local st = LEDGE.stone(v[3], F.x + v[1], F.y + v[2])
+        st.z, st.top, st.ox, st.oy = -6, 18 + i * 3, v[1], v[2]
+        stones[i] = st
+        SLAB.addBed(st.x, st.y, { { partsImage, love.graphics.newQuad(v[3] * 48, 96, 48, 48, partsImage:getDimensions()),
+            -24, -44 }, { partsImage, love.graphics.newQuad(v[3] * 48, 48, 48, 48, partsImage:getDimensions()), -24, -44 } }).a = 1
+        fx.bit(st.x, st.y, 1, fx.rand(-20, 20), fx.rand(-8, 8), fx.rand(40, 80), fx.pick(fx.SOIL), 0.6, { bounce = 0.3 })
+    end
+    local bob, risen = true, 0
+    spawn(function() -- they rise, then bob round it as it walks
+        while bob do
+            risen = risen + frameDt
+            for i, st in ipairs(stones) do
+                if not st.flying then
+                    local u = math.max(0, math.min(1, (risen / 0.5 - (i - 1) * 0.08) / 0.6))
+                    st.x, st.y = F.x + st.ox, F.y + st.oy
+                    st.baseY = st.y
+                    st.z = lerp(-6, st.top, 1 - (1 - u) ^ 3) + (u >= 1 and math.sin(clock * 5 + i) * 1.2 or 0)
+                end
+            end
+            if risen < 0.5 and math.random() < 0.4 then -- motes drawn into them
+                local a = fx.rand(0, math.pi * 2)
+                fx.bit(F.x + math.cos(a) * 30, F.y + math.sin(a) * 12, fx.rand(10, 30), -math.cos(a) * 50,
+                    -math.sin(a) * 20, 0, GLOW, 0.4, { gravity = 0 })
+            end
+            coroutine.yield()
+        end
+    end)
+    wait(0.85)
+    local function fire(st)
+        st.flying = true
+        fx.play("launch", st.x, st.y, 0.55, 1.15) -- (the same pitch for all: different ones would be a tune)
+        F.flash = 0.04
+    end
+    -- the first: he cuts it in two
+    local st = stones[1]
+    fire(st)
+    LEDGE.mBusy = true
+    LEDGE.fly(st, M.x - 2, M.y - 1, 15, 420, function(s1)
+        return s1.x > M.x - 12
+    end)
+    LEDGE.swing(-1.7, -4.0, 0.07)
+    st.hidden = true
+    fx.play("stone", st.x, st.y, 0.7, 1.7)
+    fx.star(st.x, st.y - st.z)
+    local halves = { LEDGE.stone(LEDGE.volley[1][3], st.x, st.y, -1), LEDGE.stone(LEDGE.volley[1][3], st.x, st.y, 1) }
+    for h, hs in ipairs(halves) do
+        hs.z, hs.glow = st.z, 0.6
+        local tx, ty = st.x + 56, st.y + (h == 1 and -26 or 46) -- one north-east over the summit, one off the rim
+        spawn(function()
+            LEDGE.fly(hs, tx, ty, h == 1 and 4 or 0, 300)
+            LEDGE.drop(hs, 30)
+        end)
+    end
+    LEDGE.mBusy = false
+    M.sword = { a = -1.9 }
+    wait(0.4)
+    -- the second: he bats it back; it stops it dead in the air by itself, and lets it fall
+    st = stones[2]
+    fire(st)
+    LEDGE.mBusy = true
+    LEDGE.fly(st, M.x - 4, M.y - 1, 15, 380, function(s3)
+        return s3.x > M.x - 13
+    end)
+    LEDGE.swing(2.5, 4.1, 0.07) -- a backhand, up
+    fx.play("stone", st.x, st.y, 0.75, 1.45)
+    fx.star(st.x, st.y - st.z)
+    LEDGE.mBusy = false
+    LEDGE.fly(st, F.x + 16, F.y - 1, 18, 330)
+    F.flash = 0.08
+    st.glow = 1
+    fx.ring(st.x, st.y - st.z, 2, 14, 1, 0.25, GLOW, 1)
+    fx.play("rip", st.x, st.y, 0.35, 1.4)
+    st.ghosts = {}
+    wait(0.25)
+    LEDGE.drop(st, 0)
+    bob = false
+    M.sword = { a = -1.9 }
+    wait(0.3)
+
+    -- 2. It has had enough of him up here. A crack runs to his feet and a spike of rock bursts up under him, throwing
+    -- him off the rim and down in front of Kane; it leaps after him and comes down on him, driving him into the ground.
+    LEDGE.marching, LEDGE.fBusy, LEDGE.mBusy = false, true, true
+    F.z, M.z = 0, 0
+    F.flash = 0.1
+    fx.ring(F.x, F.y, 4, 34, 0.5, 0.3, GLOW, 1)
+    fx.play("launch", F.x, F.y, 0.8, 0.8)
+    fx.shake(0.7)
+    for side = -1, 1, 2 do
+        fx.dust(F.x + side * 9, F.y, side * 26, 0, 0.45)
+    end
+    local cells, len = crackCells(F.x + 4, F.y + 1, M.x - 2, M.y + 1)
+    LEDGE.crack = { cells = cells, shown = 0, glow = 1 }
+    during(len / 520, function(p)
+        LEDGE.crack.shown = len * p
+    end)
+    local sp = LEDGE.spike(M.x - 2, M.y + 1)
+    SLAB.addBed(sp.x, sp.y, { { SPIKE.image, SPIKE.quads[2], -24, -54, 48 } }).a = 1
+    fx.play("rip", sp.x, sp.y, 0.8, 0.9)
+    fx.play("stone", sp.x, sp.y, 0.9, 0.8)
+    during(0.1, function(p)
+        sp.up = 1 - (1 - p) ^ 2
+    end)
+    sp.up = 1
+    hitStop(0.07)
+    fx.play("soft", M.x, M.y, 0.9, 0.9)
+    fx.star(M.x, M.y - 10)
+    fx.chips(sp.x, sp.y, 4, 10, 1, 0.5, 110)
+    M.sword = nil
+    -- he flies out over the edge, tumbling, to where it means him to land
+    kx, ky = kane()
+    local Lx, Ly = LEDGE.landing(kx, ky)
+    local m0x, m0y = M.x, M.y
+    local trail = LEDGE.trail()
+    LEDGE.lookAt = { (m0x + Lx) / 2, (m0y + Ly) / 2 }
+    spawn(function()
+        during(0.62, function(p)
+            M.x, M.y = lerp(m0x, Lx + 13, p), lerp(m0y, Ly - 4, p)
+            M.z = 46 * 4 * p * (1 - p) + 10 * (1 - p)
+            M.r = -math.pi * 3 * p - 1.5 * p
+        end)
+        M.z, M.r = 0, -1.5
+        fx.play("land", Lx, Ly, 0.6, 0.9)
+        fx.dust(Lx, Ly, fx.rand(-20, 20), 0, 0.5, 1)
+    end)
+    -- it leaps after him
+    wait(0.12)
+    fx.play("launch", F.x, F.y, 0.7, 0.95)
+    fx.dust(F.x, F.y, -20, 4, 0.5, 1)
+    local f0x, f0y = F.x, F.y
+    local T, t, lastGhost = 0.62, 0, 0
+    while t < T do
+        t = math.min(T, t + frameDt)
+        local p = t / T
+        F.x, F.y = lerp(f0x, Lx + 2, p), lerp(f0y, Ly - 3, p)
+        F.z = 40 * 4 * p * (1 - p) + 4
+        F.r = lerp(0, 0.35, math.min(1, p * 3)) * (1 - p)
+        trail.baseY = F.y - 0.5
+        RACE.ageGhosts(trail)
+        lastGhost = lastGhost + frameDt
+        if lastGhost >= 0.035 then
+            lastGhost = 0
+            trail.ghosts[#trail.ghosts + 1] = { x = math.floor(F.x + 0.5), y = math.floor(F.y + 0.5),
+                z = math.floor(F.z + 0.5), r = F.r, age = 0 }
+        end
+        LEDGE.lookAt = { lerp(LEDGE.lookAt[1], Lx, frameDt * 3), lerp(LEDGE.lookAt[2], Ly, frameDt * 3) }
+        coroutine.yield()
+    end
+    -- the smash
+    LEDGE.crack.glow = 0
+    hitStop(0.12)
+    SLAB.flash = 0.7
+    F.flash = 0.14
+    fx.shake(1.3)
+    fx.play("land", Lx, Ly, 1, 0.6)
+    fx.play("stone", Lx, Ly, 1, 0.7)
+    fx.play("soft", Lx, Ly, 1, 0.55)
+    fx.ring(Lx, Ly - 6, 4, 64, 0.5, 0.45, GLOW, 1)
+    fx.ring(Lx, Ly - 6, 2, 26, 0.5, 0.2, { 1, 1, 1 }, 1)
+    fx.star(Lx, Ly - 18)
+    fx.chips(Lx, Ly - 6, 4, 14, 0.6, 0.8, 130)
+    for k = 1, 12 do
+        local a = k / 12 * math.pi * 2
+        fx.dust(Lx + math.cos(a) * 14, Ly - 6 + math.sin(a) * 7, math.cos(a) * fx.rand(30, 60),
+            math.sin(a) * fx.rand(12, 24), fx.rand(0.5, 0.8), 1)
+        fx.bit(Lx + math.cos(a) * 12, Ly - 6 + math.sin(a) * 6, 2, math.cos(a) * fx.rand(40, 90),
+            math.sin(a) * fx.rand(20, 40), fx.rand(60, 130), fx.pick(fx.SOIL), fx.rand(0.6, 1), { bounce = 0.3 })
+    end
+    local pit = LEDGE.pit(Lx, Ly)
+    M.x, M.y, M.z, M.r, M.noShadow = Lx + 13, Ly - 4, -2, -1.5, true
+    F.x, F.y, F.z, F.r = Lx + 2, Ly - 3, 4, 0
+    trail.ghosts = {}
+    LEDGE.ground = true -- (it is down here with Kane now: touching it is a catch)
+    spawn(function()
+        during(1.2, function(p)
+            pit.glow = 1 - p
+        end)
+        pit.glow = 0
+    end)
+    LEDGE.lookAt = nil
+    eyes = 2
+    wait(0.3)
+    -- it steps off him, onto the pit's north-west side (between him and Kane's way, so it drives him away from it, but
+    -- never close to Kane); he isn't done: he climbs out on the other side, sword up
+    kx, ky = kane()
+    local gx, gy
+    for _, o in ipairs({ { -16, -14 }, { -22, -2 }, { -4, -22 } }) do
+        local x, y = LEDGE.onLedge(Lx + o[1], Ly + o[2])
+        if not gx or dist(x, y, kx, ky) >= 24 then
+            gx, gy = x, y
+            if dist(x, y, kx, ky) >= 24 then
+                break
+            end
+        end
+    end
+    during(0.25, function(p)
+        F.x, F.y = lerp(Lx + 2, gx, p), lerp(Ly - 3, gy, p)
+        F.z = 4 * (1 - p) + 3 * math.sin(p * math.pi)
+    end)
+    F.z, eyes = 0, 1
+    local ux, uy = LEDGE.onLedge(Lx + 12, Ly + 10)
+    fx.play("soft", M.x, M.y, 0.5, 1.1)
+    during(0.45, function(p)
+        local e = 1 - (1 - p) ^ 2
+        M.x, M.y = lerp(Lx + 13, ux, e), lerp(Ly - 4, uy, e)
+        M.r, M.z = lerp(-1.5, 0, e), 7 * math.sin(p * math.pi) - 2 * (1 - p)
+        if p > 0.3 and math.random() < 0.3 then
+            fx.bit(M.x + fx.rand(-6, 6), M.y, 4, fx.rand(-20, 20), fx.rand(-6, 6), fx.rand(20, 50), fx.pick(fx.SOIL), 0.6)
+        end
+    end)
+    M.r, M.z, M.noShadow = 0, 0, false
+    fx.dust(M.x, M.y, 14, 4, 0.4)
+    M.sword = { a = -0.6 }
+    during(0.2, function(p) M.sword.a = lerp(-0.6, -1.9, p) end)
+
+    -- 3. On the ground, each only if Kane still needs long enough to the next stairs (LEDGE.beats, LEDGE.left).
+    -- His trick: he comes at it again, it raises a slab in front of itself, he vaults it and lands a cut (its eyes go
+    -- out a moment). Nothing: it rights itself and its power throws him back.
+    if LEDGE.left(kane()) > B.vault[2] then
+        local ax, ay = LEDGE.away()
+        local sx, sy = F.x + ax * 20, F.y + ay * 20 + 1
+        local q
+        LEDGE.run(M, sx + ax * 14, sy + ay * 14, 280, 1000, true, function()
+            if not q and dist(M.x, M.y, sx, sy) < 36 then
+                q = LEDGE.slab(sx, sy, 5)
+            end
+            return dist(M.x, M.y, sx, sy) < 15
+        end)
+        M.v = 0
+        q = q or LEDGE.slab(sx, sy, 5)
+        local vx0, vy0 = M.x, M.y
+        local vx1, vy1 = F.x + ax * 11, F.y + ay * 11 + 1
+        fx.dust(vx0, vy0, -ax * 14, -ay * 6, 0.4)
+        M.sword = { a = -1.9 }
+        during(0.32, function(p)
+            M.x, M.y = lerp(vx0, vx1, p), lerp(vy0, vy1, p)
+            M.z = 24 * 4 * p * (1 - p)
+            M.r = -math.pi * 2 * (1 - (1 - p) ^ 1.5)
+        end)
+        M.r, M.z = 0, 0
+        LEDGE.swing(-1.6, -4.0, 0.08)
+        hitStop(0.09)
+        F.flash, eyes = 0.14, 3
+        fx.play("soft", F.x, F.y, 0.9, 1.2)
+        fx.play("stone", F.x, F.y, 0.55, 1.1)
+        fx.shake(0.4)
+        fx.star(F.x, F.y - 18)
+        WALL.drop(q, false)
+        local sx0, sy0 = F.x, F.y
+        local bx, by = LEDGE.onLedge(sx0 - ax * 11, sy0 - ay * 11)
+        kx, ky = kane()
+        if dist(bx, by, kx, ky) < 22 then -- (never staggering into Kane)
+            bx, by = sx0, sy0
+        end
+        during(0.32, function(p)
+            local e = 1 - (1 - p) ^ 2
+            F.x, F.y = lerp(sx0, bx, e), lerp(sy0, by, e)
+            F.r = -0.38 * math.sin(math.min(1, p * 1.3) * math.pi * 0.5) * (1 - p * 0.4)
+        end)
+        eyes = 2
+        wait(0.12)
+        local r0 = F.r
+        during(0.22, function(p)
+            F.r = lerp(r0, 0, p)
+        end)
+        F.r, eyes, F.flash = 0, 1, 0.1
+        fx.ring(F.x, F.y, 4, 40, 0.5, 0.35, GLOW, 1)
+        fx.ring(F.x, F.y - 14, 2, 14, 1, 0.15, { 1, 1, 1 }, 0.8)
+        fx.play("launch", F.x, F.y, 0.6, 0.9)
+        fx.shake(0.5)
+        LEDGE.pushed(30, 0.34, 6, -0.25)
+        M.sword = { a = -1.9 }
+        wait(0.2)
+    else
+        LEDGE.readyBy = LEDGE.readyBy - B.vault[1]
+    end
+    -- The rock: it tears a rock out of the ground beside itself and drives it into him; he takes it on his sword and
+    -- is driven back, skidding.
+    if LEDGE.left(kane()) > B.rock[2] then
+        local ax, ay = LEDGE.away()
+        local side = ay > 0 and 1 or -1
+        local rk = LEDGE.stone(3, F.x - ay * 15 * side, F.y + ax * 6 * side + 2, nil, 8)
+        rk.z, rk.ghosts = -6, {}
+        SLAB.addBed(rk.x, rk.y, { { partsImage, love.graphics.newQuad(3 * 48, 96, 48, 48, partsImage:getDimensions()),
+            -24, -44 }, { partsImage, love.graphics.newQuad(3 * 48, 48, 48, 48, partsImage:getDimensions()), -24, -44 } }).a = 1
+        fx.play("rip", rk.x, rk.y, 0.7, 0.95)
+        fx.play("charge", rk.x, rk.y, 0.45, 1.0)
+        fx.ring(rk.x, rk.y, 3, 18, 0.5, 0.25, GLOW, 0.8)
+        for _ = 1, 5 do
+            fx.bit(rk.x, rk.y, 1, fx.rand(-24, 24), fx.rand(-8, 8), fx.rand(40, 90), fx.pick(fx.SOIL), 0.6, { bounce = 0.3 })
+        end
+        during(0.35, function(p)
+            rk.z = lerp(-6, 16, 1 - (1 - p) ^ 3)
+        end)
+        M.sword.a = -1.0 -- he braces, the blade across
+        local rx0 = rk.x
+        during(0.3, function(p)
+            rk.z = 16 + math.sin(clock * 6) * 1.2
+            rk.x = rx0 + ((p > 0.6 and math.random() < 0.5) and (math.random() < 0.5 and -1 or 1) or 0)
+        end)
+        rk.x = rx0
+        F.flash = 0.06
+        fx.play("launch", rk.x, rk.y, 0.7, 1.0)
+        ax, ay = LEDGE.away()
+        LEDGE.fly(rk, M.x - ax * 8, M.y - ay * 8, 14, 360)
+        hitStop(0.06)
+        fx.play("stone", M.x, M.y, 0.9, 1.5) -- it meets his blade
+        fx.play("land", M.x, M.y, 0.6, 1.1)
+        fx.star(M.x - ax * 6, M.y - 16)
+        fx.chips(M.x - ax * 6, M.y - 6, 8, 12, -ax, -ay, 100)
+        fx.shake(0.6)
+        rk.glow = 0.6
+        LEDGE.drop(rk, -ax * 30)
+        LEDGE.pushed(44, 0.5, 4, -0.4)
+        M.sword = { a = -1.9 }
+    else
+        LEDGE.readyBy = LEDGE.readyBy - B.rock[1]
+    end
+    -- The shield: he goes at it, a slab it raises takes his cut and is shoved into him.
+    if LEDGE.left(kane()) > B.shield[2] then
+        local ax, ay = LEDGE.away()
+        local sx, sy = F.x + ax * 18, F.y + ay * 18 + 1
+        local q
+        LEDGE.run(M, sx + ax * 11, sy + ay * 11, 260, 800, true, function()
+            if not q and dist(M.x, M.y, sx, sy) < 34 then
+                q = LEDGE.slab(sx, sy, 3)
+            end
+            return dist(M.x, M.y, sx, sy) < 12
+        end)
+        M.v = 0
+        q = q or LEDGE.slab(sx, sy, 3)
+        LEDGE.swing(-1.9, -3.9, 0.09)
+        hitStop(0.05)
+        fx.play("stone", sx, sy, 0.8, 1.55) -- steel on stone
+        fx.star(sx, sy - 14)
+        fx.chips(sx, sy, 14, 6, -ax, -ay, 70)
+        wait(0.16)
+        F.flash = 0.05
+        local qx0, qy0 = q.x, q.y
+        during(0.08, function(p)
+            q.x, q.y = lerp(qx0, qx0 + ax * 9, p), lerp(qy0, qy0 + ay * 9, p)
+        end)
+        WALL.drop(q, true)
+        fx.play("land", q.x, q.y, 0.8, 0.95)
+        fx.shake(0.45)
+        fx.chips(q.x, q.y, 10, 10, ax, ay, 120)
+        LEDGE.pushed(40, 0.42, 9, -0.35)
+        M.sword = { a = -1.9 }
+        wait(0.25)
+    else
+        LEDGE.readyBy = LEDGE.readyBy - B.shield[1]
+    end
+    LEDGE.ready, LEDGE.readyBy = true, clock
+
+    -- until its end comes (it waits for Kane): it walks at him, he gives ground, sword up
+    while not LEDGE.finaleAt do
+        local ax, ay = LEDGE.away()
+        local d = dist(F.x, F.y, M.x, M.y)
+        kx, ky = kane()
+        if d > 36 and dist(F.x + ax * 3, F.y + ay * 3, kx, ky) > 24 then
+            F.x, F.y = F.x + ax * 14 * frameDt, F.y + ay * 14 * frameDt
+            F.z = math.abs(math.sin(clock * 7)) * 0.9
+        else
+            F.z = 0
+        end
+        if d < 46 then
+            M.x, M.y = LEDGE.onLedge(M.x + ax * 14 * frameDt, M.y + ay * 14 * frameDt)
+        end
+        M.sword.a = -1.9 + math.sin(clock * 3) * 0.08
+        coroutine.yield()
+    end
+    F.z = 0
+
+    -- 4. Its end: he calls to Kane, and a slab bursts up under his feet and swings him off the ledge, down onto the
+    -- level below, where he lies (he will meet Kane again, later in the chase)
+    phase = "finale"
+    say(M, "Kane! Keep going!", { cps = 30, stopAt = #"Kane! Keep go" })
+    wait(0.3)
+    F.flash = 0.1
+    fx.ring(F.x, F.y, 4, 30, 0.5, 0.3, GLOW, 1)
+    fx.play("launch", F.x, F.y, 0.8, 0.85)
+    for side = -1, 1, 2 do
+        fx.dust(F.x + side * 9, F.y, side * 26, 0, 0.45)
+    end
+    waitUntil(function() return not line or line.shown >= #"Kane! Keep go" end)
+    local ax, ay = LEDGE.away()
+    LEDGE.slab(M.x - ax * 3, M.y - ay * 3 + 1, 1)
+    wait(0.07)
+    line = nil
+    hitStop(0.08)
+    fx.play("soft", M.x, M.y, 0.9, 0.85)
+    fx.play("stone", M.x, M.y, 0.8, 0.9)
+    fx.star(M.x, M.y - 14)
+    fx.shake(0.8)
+    M.sword = nil
+    local m1x, m1y = M.x, M.y
+    local tx, ty = math.max(LEDGE.fling[1], math.min(LEDGE.fling[2], m1x - 170)), LEDGE.below
+    local d1 = dist(m1x, m1y, tx, ty)
+    local Tf, peak = 0.75 + d1 / 700, 34 + d1 * 0.1
+    LEDGE.lookAt = { (m1x + tx) / 2, (m1y + ty) / 2 - 20 }
+    M.noShadow = true
+    during(Tf, function(p)
+        M.x, M.y = lerp(m1x, tx, p), lerp(m1y, ty, p)
+        M.z = peak * 4 * p * (1 - p)
+        M.r = -math.pi * 2.5 * p
+        LEDGE.lookAt = { lerp(LEDGE.lookAt[1], tx, frameDt * 2.5), lerp(LEDGE.lookAt[2], ty, frameDt * 2.5) }
+    end)
+    -- he comes down on the level below, bounces once and lies there
+    M.z, M.noShadow = 0, false
+    hitStop(0.05)
+    fx.shake(0.6)
+    fx.play("land", tx, ty, 0.8, 0.8)
+    fx.play("soft", tx, ty, 0.7, 0.75)
+    for k = 1, 8 do
+        local a = k / 8 * math.pi * 2
+        fx.dust(tx + math.cos(a) * 8, ty + math.sin(a) * 4, math.cos(a) * fx.rand(20, 40), math.sin(a) * fx.rand(8, 16),
+            fx.rand(0.4, 0.6), 1)
+    end
+    local r0 = M.r % (math.pi * 2)
+    during(0.35, function(p)
+        M.x, M.y = tx - 10 * p, ty + 3 * p
+        M.z = 5 * math.sin(math.min(1, p * 1.8) * math.pi)
+        M.r = lerp(r0, math.pi * 2 - 1.5, 1 - (1 - p) ^ 2)
+    end)
+    M.z, M.r = 0, -1.5
+    LEDGE.down = { M.x, M.y } -- (where he lies: for later)
+    wait(0.3)
+    LEDGE.lookAt, LEDGE.mOut = nil, true
+    -- it turns to Kane
+    eyes, F.flash = 1, 0.08
+    LEDGE.eyesOn = true
+    fx.ring(F.x, F.y, 3, 20, 0.5, 0.25, GLOW, 0.8)
+    wait(0.3)
+    -- on the road (or on down the stairs already): he got away (for now: it walks after him). Anywhere else: it rides
+    -- at him.
+    kx, ky = kane()
+    if LEDGE.toRoad(kx, ky) <= 0 or ky > LEDGE.endY then
+        phase = "flee"
+        player.fear = nil
+        race.trail, race.ki, race.scan, race.fv, race.wait = { { kx, ky } }, 1, 0, 0, 0.3
+    else
+        slam()
+    end
+end
+
+-- he is on the road and it walks after him: the next stairs are the end of what is built; touching it is a catch
+function part.updateFlee(dt)
+    local kx, ky = kane()
+    recordTrail(kx, ky)
+    if race.wait > 0 then
+        race.wait = race.wait - dt
+    else
+        local v = figureSpeed(FOLLOW_SPEED, gap(figure, kx, ky), dt)
+        local tx, ty = chaseTarget(kx, ky, v)
+        moveTowards(figure, tx, ty, v, dt, true)
+    end
+    local d = dist(kx, ky, figure.x, figure.y)
+    danger = math.max(0, math.min(1, (FOLLOW_DANGER - d) / 60))
+    if d < CATCH then
+        caught()
+        return
+    end
+    if ky > LEDGE.endY then -- (south of it is the level below: only the stairs lead there)
+        part.theEnd()
+        return
+    end
+    local w = math.max(0, 1 - d / 300) * 0.3
+    look(kx + (figure.x - kx) * w, ky - 10 + (figure.y - ky) * w, 6, 1)
+end
+
+-- every frame of the fight: when its end comes, the danger, the camera
+function part.updateLedge(dt)
+    local kx, ky = kane()
+    recordTrail(kx, ky)
+    -- the pace he goes (for where the master comes down), smoothed over about an eighth of a second
+    if LEDGE.kp and dt > 0 then
+        local k = math.min(1, dt * 8)
+        LEDGE.kv[1] = lerp(LEDGE.kv[1], (kx - LEDGE.kp[1]) / dt, k)
+        LEDGE.kv[2] = lerp(LEDGE.kv[2], (ky - LEDGE.kp[2]) / dt, k)
+    end
+    LEDGE.kp = { kx, ky }
+    local d = LEDGE.toRoad(kx, ky)
+    if LEDGE.ready and not LEDGE.finaleAt and (d <= LEDGE.near or clock >= LEDGE.deadline) then
+        LEDGE.finaleAt = clock
+    end
+    -- once it is down on the ledge with him, touching it is a catch
+    local df = dist(kx, ky, figure.x, figure.y)
+    if LEDGE.ground and df < CATCH then
+        caught()
+        return
+    end
+    -- the screen's edges: its eyes on him (on the road, less), or falling behind (by when it will be done with the
+    -- master: about LEDGE.after s after its end comes, which is when its exchanges are done (LEDGE.readyBy) or at
+    -- LEDGE.deadline, whichever is later, unless it came already), or close to it
+    if LEDGE.eyesOn then
+        danger = d > 0 and 0.85 or 0.3
+    elseif LEDGE.deadline and d > 0 then
+        local endAt = (LEDGE.finaleAt or math.max(LEDGE.readyBy, LEDGE.deadline)) + LEDGE.after
+        local late = clock + d / LEDGE.pace - endAt + DANGER_SPAN
+        danger = math.max(0, math.min(0.85, late / DANGER_SPAN))
+    else
+        danger = 0
+    end
+    if LEDGE.ground then
+        danger = math.max(danger, math.min(0.85, (40 - df) / 25))
+    end
+    -- the camera: him and the fight above him, heads and all (zoomed out a step, LEDGE.zoomOut, while they don't fit;
+    -- in again once they fit with room to spare); he always stays in view
+    local x0, y0, x1, y1 = LEDGE.bounds()
+    x0, y0, x1, y1 = math.min(x0, kx) - 26, math.min(y0, ky) - 44, math.max(x1, kx) + 26, math.max(y1, ky) + 18
+    local base = math.ceil(playerCamera.globalScale * 16 - 0.0001) / 16
+    local W, H = love.graphics.getWidth() / base, love.graphics.getHeight() / base
+    local fit = math.max((x1 - x0) / W, (y1 - y0) / H)
+    if fit > 1 then
+        LEDGE.zoom = LEDGE.zoomOut
+    elseif fit < 0.92 * LEDGE.zoomOut then
+        LEDGE.zoom = 1
+    end
+    local w, h = W / LEDGE.zoom, H / LEDGE.zoom
+    local tx = math.max(kx + 24 - w / 2, math.min(kx - 24 + w / 2, (x0 + x1) / 2))
+    local ty = math.max(ky + 18 - h / 2, math.min(ky - 44 + h / 2, (y0 + y1) / 2))
+    look(tx, ty, phase == "finale" and 6 or 4, LEDGE.zoom)
+end
+
+-- The second ledge at the foot of the far stairs (a catch there starts here again; ctrl + shift + F1): the stairs'
+-- head shut behind him, the figure on the summit above them, the master on his way (he comes running along the rim)
+function part.stageLedge()
+    resetTasks()
+    line, caption = nil, nil
+    reloadMap()
+    cutBridge(true)
+    restBoulder(BOULDER_LAND[1], BOULDER_LAND[2])
+    SLAB.crater(BOULDER_LAND[1], BOULDER_LAND[2])
+    SLAB.smash("sign", 1168, 240, true)
+    if SPIKE.wasDown then
+        fellPine(true)
+        spikePine(true)
+    end
+    WALL.shutGate()
+    figure.hidden, figure.x, figure.y, figure.z, figure.alpha, figure.r = false, 588, 372, 0, 1, 0
+    figure.noShadow, figure.kneel = false, false
+    eyes = 1
+    takeControl()
+    kaneAt(568, 468)
+    kaneAnim("idle", "down")
+    cut(600, 452)
+    playerCamera.zoomMul = 1
+    playerCamera.zoomRate = 4
+    danger, dangerShown = 0, 0
+    race = { trail = { { 568, 468 } }, ki = 1, scan = 0, fv = 0, t = 0, kvx = 0, kvy = 0 }
+    giveControl()
+    part.startLedge()
+end
+
+part.updateBridge, part.updatePursuit, part.theEnd = updateBridge, updatePursuit, theEnd
 end
 
 local function opening()
@@ -3445,7 +4577,7 @@ local function opening()
 end
 
 -- from: nil the start, "run" from "RUN!", "bridge" from right after the dropkick, "path" from the footpath (after the
--- pine)
+-- pine), "ledge" from the foot of the far stairs (the fight on the rim)
 function chase.start(from)
     if not currentWorld or not player then
         return
@@ -3468,6 +4600,9 @@ function chase.start(from)
     elseif from == "path" then
         SPIKE.wasDown = true -- (the footpath: the pine already down)
         spawn(stagePath)
+    elseif from == "ledge" then
+        SPIKE.wasDown = true
+        spawn(part.stageLedge)
     else
         spawn(opening)
     end
@@ -3538,6 +4673,10 @@ function chase.update(dt, realDt)
         part.updateBridge(dt)
     elseif phase == "pursuit" or phase == "end" then
         part.updatePursuit(dt)
+    elseif phase == "ledge" or phase == "finale" then
+        part.updateLedge(dt)
+    elseif phase == "flee" then
+        part.updateFlee(dt)
     elseif race and race.trail then
         recordTrail(kane()) -- the cut, the rise, the smash: it walks after him on this later
     end
@@ -3559,7 +4698,7 @@ function chase.update(dt, realDt)
         end
     end
     if phase ~= "run" and phase ~= "slam" and phase ~= "caught" and phase ~= "west" and phase ~= "pursuit"
-        and phase ~= "downed" then
+        and phase ~= "downed" and phase ~= "ledge" and phase ~= "finale" and phase ~= "flee" then
         danger = 0
     end
     dangerShown = dangerShown + (danger - dangerShown) * math.min(1, realDt * 3)
@@ -3669,7 +4808,7 @@ end
 
 function chase.status()
     if not chase.active then
-        return "chase: off (F1 from the start, shift + F1 from RUN!, alt + F1 from the bridge, alt + shift + F1 from the footpath)"
+        return "chase: off (F1 from the start, shift + F1 from RUN!, alt + F1 from the bridge, alt + shift + F1 from the footpath, ctrl + shift + F1 from the ledge)"
     end
     local s = "chase: " .. tostring(phase)
     if race and phase == "pursuit" then
@@ -3679,6 +4818,10 @@ function chase.status()
     end
     if race and phase == "run" then
         s = s .. string.format("  figure: %s  %.1f s to spare  danger %.2f", tostring(race.mode), race.left or 0, danger)
+    end
+    if phase == "ledge" or phase == "finale" then
+        s = s .. string.format("  %.0f px to the road%s  danger %.2f", LEDGE.toRoad(player.x + 6, player.y + 1),
+            LEDGE.finaleAt and "  its end" or (LEDGE.ready and "  waiting for him" or ""), danger)
     end
     return s
 end

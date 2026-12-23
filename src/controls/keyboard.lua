@@ -105,14 +105,16 @@ function love.keypressed(key)
         end
         if key == "f1" and game.freeze == false then -- dev: the chase's opening (chase.lua)
             local chase = require("src/gameplay/chase")
+            local shift = love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift")
             if love.keyboard.isDown("lctrl") or love.keyboard.isDown("rctrl") then
-                if chase.active then
+                if shift then
+                    chase.start("ledge") -- ctrl + shift + F1: from the foot of the far stairs (the fight on the rim)
+                elseif chase.active then
                     chase.stop() -- ctrl + F1: stop it
                 end
             else
                 -- F1 from the start, shift + F1 from "RUN!", alt + F1 from the bridge (after the dropkick), alt + shift
                 -- + F1 from the footpath (after the pine)
-                local shift = love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift")
                 if love.keyboard.isDown("lalt") or love.keyboard.isDown("ralt") then
                     chase.start(shift and "path" or "bridge")
                 else
