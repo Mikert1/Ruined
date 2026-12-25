@@ -22,9 +22,14 @@
 -- straight road while the figure, about to jump down after him from the rim, is challenged by the master (a stone at
 -- its head) and fights him on the rim above Kane: one-sided, and it ends with the master thrown off the rim and driven
 -- into the ground in front of Kane. Then it turns to Kane: back on the road, he got away for now; anywhere else, it
--- rides at him. A catch there goes back to the foot of the stairs.
+-- rides at him. A catch there goes back to the foot of the stairs. Down the next stairs, Kane's own stone reacts for
+-- the first time (BLUE): it wants his attention, then, as the figure rides a boulder out over the cliff and dives at
+-- the master lying below, it flies out of his pouch, tears up a rock and smashes it into the boulder, knocking it off
+-- course, and flies back. The figure gets up angry, for the first time. (The next part, where it goes all out, is not
+-- made yet.)
 -- Dev keys (keyboard.lua): F1 plays it from the start, shift + F1 from "RUN!", alt + F1 from the bridge, alt + shift +
--- F1 from the footpath, ctrl + shift + F1 from the foot of the far stairs (the fight on the rim).
+-- F1 from the footpath, ctrl + shift + F1 from the foot of the far stairs (the fight on the rim), ctrl + alt + F1 from
+-- just above the next stairs (the stone reacts).
 -- The master and the figure are the sketch's drawings (not final; the master will be replaced): the master is only
 -- moved and tilted, he gets no frames of his own. Kane's poses here (lying, crouching) are his own frames, moved.
 local chase = {}
@@ -200,7 +205,7 @@ local CATCH = 11         -- px: it has him
 -- whichever is first. The master calls to Kane, and a slab bursts up under him and swings him off the ledge, down onto
 -- the level below (LEDGE.fling: the x range he lands in, at y LEDGE.below), where he lies (to meet Kane again later in
 -- the chase). It turns to Kane about LEDGE.after s after its end came. On the road (the normal path, LEDGE.road) he has
--- got away for now: it walks after him, and the next stairs (south of LEDGE.endY) are the end of what is built.
+-- got away for now: it walks after him, and down the next stairs (south of BLUE.at) the stone reacts (BLUE).
 -- Anywhere else, it rides at him (the slam). Once it is down on the ledge, touching it is a catch. A catch goes back
 -- to the foot of the far stairs (part.stageLedge).
 local LEDGE = {
@@ -212,6 +217,94 @@ local LEDGE = {
     fear = 0.6, pace = 58, near = 60, budget = 0.8, after = 2.7,
     walk = { 60, 48 }, beats = { rim = 4.7, vault = { 1.8, 3.8 }, rock = { 1.3, 3.3 }, shield = { 1.5, 3.5 } },
     ahead = 1.0, zoomOut = 0.875,
+}
+-- The stone reacts (the fourth part; the user, 2026-12-23: "the first time blue reacts". Blue is Kane's stone, the one
+-- the master gave him: it has a will of its own, and like the figure it moves normal stone). At the head of the next
+-- stairs (Kane south of BLUE.top on the road, or off the stairs, south of BLUE.at) the scene has him: he walks on down
+-- by himself (BLUE.walkDown), so a player who stops to look can't stop him (the user, 2026-12-24: show before it
+-- comes out that it tries, "but players might stop walking then"). One thing at a time, each shown before the next
+-- comes (the user, 2026-12-24: "there is just too much happening ... maybe something the figure is distracted with? or
+-- it doesnt have to be all at once with some delays?"; and no figure waiting for the stone, no slow motion):
+-- 1. The stone wants his attention, and tries: its focus flickers out round his pouch and falls back (BLUE.flicker;
+-- until then its light shone through the leather), with a shake in his pouch, stronger each time: as the scene takes
+-- him, on the stairs, and the biggest as he stops at their foot (BLUE.stopY) and looks down at it, "...?", a little
+-- dizzy. The figure comes down the road after him all the while, to the stairs' head behind him (BLUE.head).
+-- 2. It pulls: its focus drifts away towards the master, who lies on the level below where the slab threw him
+-- (LEDGE.down), and Kane is drawn a step after it.
+-- 3. The figure is distracted: the master pushes himself up on his elbow and calls to it (BLUE.call), to draw it away
+-- from Kane, and it turns from Kane and walks off along the ledge's edge to the rim over the master (BLUE.edge). It
+-- never notices the stone (the user, 2026-12-24: it doesn't care, as always, until it is angry).
+-- 4. The stone comes out of the pouch to float over Kane's hand (BLUE.hand; the art of him holding his hand up is
+-- coming), the camera close on him (BLUE.closeZoom), and its focus tries to take hold (the user, 2026-12-24: the ult's
+-- effect, focus, "like it wants to work but it doesnt really work"): the look of focus mode spreads out from it but
+-- only half works (focusview.partial: it flickers, drops out, its edge wanders), pushing further with each pull of the
+-- stone and falling back, and Kane's own look flickers into focus with it. In it stones show clear
+-- (rockthrow.drawSeen), so the eye finds them. From over his hand, at a distance like the figure, it works a rock lying
+-- near him (BLUE.rock, rocks.png column BLUE.rockCol) the way the hero's power throws stone (the ult, rockthrow.lua),
+-- only weaker: its light streams to the rock, a ring runs over the ground round it, it trembles and lights up (its
+-- outline and its cracks), tears free and rises (BLUE.liftPx px; the ult lifts it 18) and is held there, ready, while
+-- the camera draws back to the figure walking on to the rim (it gets there a moment after the rock is up: BLUE.lead).
+-- 5. A boulder tears up out of the ground where its next step comes down (as when it rides at Kane), it steps onto it
+-- and flies up (BLUE.rise px) and at him, faster and faster. It never stops and nothing slows down. As it charges the
+-- rock gathers, turning white, and is blasted away with a small shockwave (BLUE.gather, BLUE.shot: s) into the
+-- boulder's side where it is BLUE.hitAt of the way at him; the focus takes hold of everything for that moment, and
+-- breaks: the colour floods back. The boulder is knocked just off its course: on past his head, it slams down into the
+-- ground beside him (BLUE.miss px from his head; pit.png, mirrored) and the figure is thrown off; the rock bounces back
+-- and drops, and the stone sinks back into his pouch, warm.
+-- 6. The figure gets up and looks at him, and for the first time it is angry: its eyes narrow (figure.png's angry
+-- frames), its power shows round it, the ground cracks round its feet, stones come up out of the grass round it and its
+-- boulder shudders, the ground shakes, he steps back, and its power bursts out. Black: the next part (it goes all out)
+-- is not made yet.
+local BLUE = {
+    at = 764, stopY = 779,
+    -- the scene has him from here (on the road, above the stairs): he walks on down by himself, down the middle of the
+    -- stairs (lane: x), the pace he came, easing to slowTo px/s over the last slowOver px (half that on the stairs, as
+    -- when he walks), the camera closing in to walkZoom
+    top = 694, lane = { 970, 998 }, slowTo = 45, slowOver = 36, walkZoom = 1.15,
+    -- its focus flickering out round his pouch (BLUE.flicker): out to `to` px in rise s, at strength str, held hold s,
+    -- falling back over fall s (and fading); at: s after the scene took him; look: Kane's own look flickers on with it;
+    -- drift: it drifts this far towards the master as it falls (the pull); volume: the shake in his pouch. The mist
+    -- is thick right up to him (focusview's `near` 0: in real focus it thins round the player, and a bubble this small
+    -- would be all clear, only its glowing front showing, like sparks), its front softer (front) and less broken
+    -- (ragged) than the try's
+    flicks = {
+        { to = 22, str = 0.8, rise = 0.06, hold = 0.06, fall = 0.3, volume = 0.5 },
+        { at = 0.5, to = 34, str = 0.85, rise = 0.08, hold = 0.1, fall = 0.4, volume = 0.7, look = 0.6 },
+        { to = 52, str = 0.9, rise = 0.1, hold = 0.16, fall = 0.5, volume = 0.9, look = 0.9 },
+        { to = 34, str = 0.85, rise = 0.06, hold = 0.06, fall = 0.55, volume = 1, look = 0.5, drift = 60 },
+    },
+    flickFront = 0.55, flickRagged = 0.6, flickNear = 0,
+    -- after he stops, the stone's attention and its pull take toCall s until the master's call has reached the figure
+    -- (BLUE.callAt). The figure comes down the road after Kane to the stairs' head (head), at the pace that has it there
+    -- then (stalk: px/s, between these; there before, it comes on down the stairs after him, slowly)
+    toCall = 1.82, head = { 984, 692 }, stalk = { 25, 95 },
+    -- the master: up on his elbow (elbow: his tilt; lying, -1.5), he calls (call); the camera stays on the figure turning
+    -- to him for turnHold s, then goes to Kane, close (closeZoom) while the stone comes out and takes hold of the rock
+    elbow = -1.1, call = "Hey...!", turnHold = 0.85, closeZoom = 1.7,
+    rock = { 930, 826 }, rockCol = 3,
+    edge = { 836, 740 }, rise = 22, hitAt = 0.82, miss = 14,
+    -- the figure's walk to the rim: at a pace (px/s, between these) that has it there about `lead` s after the stone came
+    -- out (worked out when it turns, then again when the stone comes out), so the stone has the rock up and held about
+    -- 0.8 s before it gets there (the camera draws back to it meanwhile); its boulder comes up `onto` px ahead of it. Its
+    -- charge takes T[1] s or more: T[2] + its length / T[3]
+    lead = 2.0, pace = { 34, 95 }, onto = 14, T = { 0.75, 0.5, 450 },
+    -- the stone: out of his pouch (out s), its light takes hold of the rock (grip s), which tears free and rises (lift s,
+    -- liftPx px) and is held there; it gathers (gather s) and is blasted away, shot s to the boulder. (What is left of
+    -- out, grip and lift once the figure is on its way takes at most `quick` s each)
+    out = 0.35, grip = 0.45, lift = 0.35, gather = 0.4, shot = 0.22, liftPx = 8, quick = 0.1,
+    trailLife = 0.25,
+    -- where the stone sits in his pouch, from his feet, by the way he faces (his belt, at his hip)
+    hip = { down = { 3, -10 }, down_left = { 1, -10 }, left = { -1, -10 }, up_left = { -2, -10 }, up = { -3, -10 },
+        up_right = { 2, -10 }, right = { 1, -10 }, down_right = { 3, -10 } },
+    -- where it floats over his hand, held up in front of him, by the way he faces (a guess until the art comes)
+    hand = { down = { -5, -22 }, down_left = { -9, -23 }, left = { -11, -24 }, up_left = { -8, -27 }, up = { 4, -28 },
+        up_right = { 8, -27 }, right = { 11, -24 }, down_right = { 9, -23 } },
+    -- the rock held by its power: a faint aura round it (2 px), its outline (1 px, true)
+    AURA = { { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 },
+        { 1, 0, true }, { -1, 0, true }, { 0, 1, true }, { 0, -1, true } },
+    -- ctrl + alt + F1: the master (if the fight on the rim didn't put him somewhere), the figure, Kane (a few steps
+    -- above BLUE.top)
+    master = { 756, 815 }, from = { 958, 560 }, kane = { 984, 630 },
 }
 -- Round in time: the rock it threw bursts the west wall beside him and throws him onto his back (RACE.fall). It
 -- marches out of the hole straight at him (RACE.out px/s, no stop) to STAND_OFF px from his feet: to his right and a
@@ -347,6 +440,13 @@ local function loadImages()
     for col = 3, 7 do
         MATES.quads[col] = love.graphics.newQuad(col * 48, 0, 48, 48, partsImage:getDimensions())
     end
+    -- the rock Kane's stone uses: lying in the grass (rocks.png), and the hollow it leaves with the tufts round it
+    -- (rocks_parts.png rows 2, 1)
+    BLUE.rocksImage = love.graphics.newImage("assets/textures/world/rocks.png")
+    BLUE.rockQuad = love.graphics.newQuad(BLUE.rockCol * 48, 0, 48, 48, BLUE.rocksImage:getDimensions())
+    BLUE.bedQuads = { love.graphics.newQuad(BLUE.rockCol * 48, 96, 48, 48, partsImage:getDimensions()),
+        love.graphics.newQuad(BLUE.rockCol * 48, 48, 48, 48, partsImage:getDimensions()) }
+    BLUE.rockGlow = love.graphics.newQuad(BLUE.rockCol * 48, 144, 48, 48, partsImage:getDimensions())
     -- the master: the sketch's drawing (props.png, cell 22), without its drawn shadow, which would tilt with him
     local data = love.image.newImageData("assets/textures/world/sketch/props.png")
     local cell = love.image.newImageData(48, 48)
@@ -387,6 +487,17 @@ local function person(image, quad)
         end
         local q = type(self.quad) == "function" and self.quad() or self.quad
         local dy = math.floor(self.y - self.z + 0.5)
+        if self.aura and self.aura > 0 and not tint then
+            -- its power showing round it (the figure, angry): a cyan outline, flickering
+            love.graphics.setShader(silhouette)
+            local p = (0.55 + 0.3 * math.sin(love.timer.getTime() * 23)) * self.aura * ta
+            love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], p)
+            for _, o in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
+                love.graphics.draw(self.image, q, x + o[1], dy + o[2], self.r, 1, 1, 24, 43)
+            end
+            love.graphics.setShader()
+            require("src/gameplay/focusview").resume()
+        end
         love.graphics.setColor(tint and tint[1] or 1, tint and tint[2] or 1, tint and tint[3] or 1, ta)
         love.graphics.draw(self.image, q, x, dy, self.r, 1, 1, 24, 43)
         if self.flash > 0 then
@@ -501,6 +612,14 @@ local function makeBoulder(quad, rx, air)
         end
         love.graphics.setColor(tint and tint[1] or 1, tint and tint[2] or 1, tint and tint[3] or 1, ta)
         love.graphics.draw(partsImage, boulderQuad, x, y, 0, 1, 1, 24, 44)
+        if not tint then -- in focus mode (also the stone's, half working) stone shows clear
+            local k = require("src/gameplay/focusview").at(self.x, self.y) * ta
+            if k > 0.01 then
+                self.glowQuad = self.glowQuad or BLUE.glowOf(boulderQuad)
+                rockthrow.drawSeen(partsImage, boulderQuad, x, y, k, self.glow <= 0 and self.glowQuad or nil, 24, 44,
+                    self.glow <= 0)
+            end
+        end
         if self.lip and not tint then -- in its furrow: the soil heaped in front of its foot
             love.graphics.draw(SLAB.craterImage, self.lip.quad or SLAB.craterQuads[1], self.lip.x - 48, self.lip.y - 48)
         end
@@ -538,19 +657,14 @@ local function makeCast()
     pine = nil
     master = person(masterImage, masterQuad)
     master.extra = drawSword
-    figure = person(figureImage, function() return figureQuads[eyes + (figure.kneel and 3 or 0)] end)
+    -- (figure.angry: frame 7 or 8 of figure.png, its eyes narrowed; otherwise by its eyes, standing or kneeling)
+    figure = person(figureImage, function() return figureQuads[figure.angry or (eyes + (figure.kneel and 3 or 0))] end)
     figure.hidden = true
-    -- the stone the master gives him: a small dark stone with a point of the power's light in it
+    -- the stone the master gives him: a small dark stone with a point of the power's light in it (drawn as when it
+    -- flies out of his pouch later, BLUE.drawStone)
     stoneItem = { x = 0, y = 0, z = 0, baseY = 0, hidden = true }
     function stoneItem.draw(self)
-        local x, y = math.floor(self.x + 0.5), math.floor(self.y - self.z + 0.5)
-        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.35)
-        love.graphics.rectangle("fill", x - 2, y - 1, 5, 4)
-        love.graphics.setColor(0.33, 0.38, 0.46, 1)
-        love.graphics.rectangle("fill", x - 1, y, 3, 2)
-        love.graphics.setColor(0.8, 1, 1, 1)
-        love.graphics.rectangle("fill", x, y, 1, 1)
-        love.graphics.setColor(1, 1, 1, 1)
+        BLUE.drawStone(self.x, self.y - self.z, 0.6)
     end
     -- the spike it drives up into the pine: up = how far it is out of the ground (0-1), glow = its power
     local spike = { x = SPIKE.at[1], y = SPIKE.at[2], baseY = SPIKE.at[2] + 6, hidden = true, up = 0, glow = 0 }
@@ -585,6 +699,7 @@ local function makeCast()
     SPIKE.actor, SPIKE.crack, SPIKE.started = spike, nil, false
     LEDGE.crack = nil
     objectsManager.actors = { master, figure, stoneItem, boulder, spike }
+    BLUE.make()
     MATES.rocks, MATES.pebbles, MATES.floating = {}, {}, false
     WALL.list, WALL.closing, WALL.gate.shut = {}, nil, nil
     SLAB.beds, SLAB.flash = {}, 0
@@ -621,6 +736,14 @@ function SPIKE.drawCells(c)
 end
 
 function chase.drawCrack()
+    if BLUE.cracks and #BLUE.cracks > 0 then -- the ground it cracks round itself, angry
+        love.graphics.setShader()
+        for _, c in ipairs(BLUE.cracks) do
+            SPIKE.drawCells(c)
+        end
+        love.graphics.setColor(1, 1, 1, 1)
+        require("src/gameplay/focusview").resume()
+    end
     if LEDGE.crack then -- the one it sends to the master's feet on the rim
         love.graphics.setShader()
         SPIKE.drawCells(LEDGE.crack)
@@ -2080,10 +2203,15 @@ function chase.drawWalls()
             end
             if bed.glow and bed.glow > 0 then -- the power still in its cracks
                 local p = bed.parts[1]
+                local x, y = math.floor(bed.x + p[3] + 0.5), math.floor(bed.y + p[4] + 0.5)
                 love.graphics.setShader()
                 love.graphics.setBlendMode("add")
                 love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], bed.glow)
-                part(p[1], bed.glowQuad, math.floor(bed.x + p[3] + 0.5), math.floor(bed.y + p[4] + 0.5))
+                if p[5] then
+                    love.graphics.draw(p[1], bed.glowQuad, x + p[5], y, 0, -1, 1)
+                else
+                    part(p[1], bed.glowQuad, x, y)
+                end
                 love.graphics.setBlendMode("alpha")
                 require("src/gameplay/focusview").resume()
             end
@@ -3427,19 +3555,12 @@ function LEDGE.run(a, x, y, top, accel, through, stop)
     a.z = 0
 end
 
--- the small stone the master throws: a few pixels and its shadow
+-- the stone the master throws: a small stone as the map has them (rocks_parts.png row 0, column 6, the flat slab,
+-- 9 px; a few pixels of his own were too small to see), plain (no glow: he has no power), its shadow on the ground
+-- under it while it flies
 function LEDGE.pebble()
-    local p = { x = 0, y = 0, z = 0, baseY = 0, hidden = false }
-    function p.draw(self)
-        local x, y = math.floor(self.x + 0.5), math.floor(self.y - self.z + 0.5)
-        love.graphics.setColor(38 / 255, 37 / 255, 37 / 255, 85 / 255)
-        love.graphics.rectangle("fill", math.floor(self.x + 0.5) - 1, math.floor(self.y + 0.5), 3, 1)
-        love.graphics.setColor(0.36, 0.35, 0.32, 1)
-        love.graphics.rectangle("fill", x - 1, y - 1, 3, 2)
-        love.graphics.setColor(0.72, 0.70, 0.64, 1)
-        love.graphics.rectangle("fill", x - 1, y - 1, 1, 1)
-        love.graphics.setColor(1, 1, 1, 1)
-    end
+    local p = makeBoulder(MATES.quads[6], 4, true)
+    p.hidden = false
     objectsManager.actors[#objectsManager.actors + 1] = p
     return p
 end
@@ -3797,20 +3918,34 @@ function LEDGE.fight()
         say(M, "HEY!", { big = true, cps = 99, hold = 0.7 })
         during(0.1, function(p) M.r = -0.25 * p end)
         local pb = LEDGE.pebble()
-        local x0, y0, z0 = M.x - 4, M.y, 16
+        -- from his hand to its head (the figure is 27 px tall: the stone's foot 17 px up puts it on the head)
+        local x0, y0, z0 = M.x - 4, M.y, 11
         during(0.3, function(p)
             M.r = lerp(-0.25, 0.2, math.min(1, p * 3))
-            pb.x, pb.y = lerp(x0, F.x + 1, p), lerp(y0, F.y, p)
-            pb.z = lerp(z0, 19, p) + 10 * 4 * p * (1 - p)
+            pb.x, pb.y = lerp(x0, F.x + 3, p), lerp(y0, F.y + 1, p)
+            pb.z = lerp(z0, 17, p) + 10 * 4 * p * (1 - p)
             pb.baseY = pb.y
         end)
-        pb.hidden = true
         hit = true
-        -- tok: it bounces off its head
+        -- tok: it bounces off its head, back and away from the rim (north of the line the figure walks along next), and
+        -- drops onto the summit
         fx.play("stone", F.x, F.y, 0.45, 2.0)
         fx.star(F.x + 1, F.y - 20)
-        fx.bit(F.x + 2, F.y, 19, 45, 12, 70, fx.PEBBLES[2], 0.9, { bounce = 0.4 })
-        during(0.2, function(p) M.r = lerp(0.2, 0, p) end)
+        spawn(function() during(0.2, function(p) M.r = lerp(0.2, 0, p) end) end)
+        local bx, by, bz = pb.x, pb.y, pb.z
+        during(0.42, function(p)
+            pb.x, pb.y = bx + 16 * p, by - 14 * p
+            pb.z = math.max(0, bz * (1 - p) + 14 * 4 * p * (1 - p))
+            pb.baseY = pb.y
+        end)
+        pb.z = 0
+        fx.play("stone", pb.x, pb.y, 0.18, 1.4)
+        fx.dust(pb.x, pb.y, 8, fx.rand(-3, 3), 0.4)
+        bx = pb.x
+        during(0.16, function(p) -- a small hop, then it lies there
+            pb.x, pb.z = bx + 4 * p, 3 * 4 * p * (1 - p)
+        end)
+        pb.z = 0
     end)
     local s = 0
     while not hit do
@@ -4298,16 +4433,21 @@ function LEDGE.fight()
     if LEDGE.toRoad(kx, ky) <= 0 or ky > LEDGE.endY then
         phase = "flee"
         player.fear = nil
+        BLUE.lk, BLUE.kv = nil, nil
         race.trail, race.ki, race.scan, race.fv, race.wait = { { kx, ky } }, 1, 0, 0, 0.3
     else
         slam()
     end
 end
 
--- he is on the road and it walks after him: the next stairs are the end of what is built; touching it is a catch
+-- he is on the road and it walks after him; touching it is a catch. At the next stairs, the stone reacts (BLUE)
 function part.updateFlee(dt)
     local kx, ky = kane()
     recordTrail(kx, ky)
+    if BLUE.lk and dt > 0 then -- the pace he goes, smoothed over about a tenth of a second
+        BLUE.kv = lerp(BLUE.kv or 0, dist(kx, ky, BLUE.lk[1], BLUE.lk[2]) / dt, math.min(1, dt * 10))
+    end
+    BLUE.lk = { kx, ky }
     if race.wait > 0 then
         race.wait = race.wait - dt
     else
@@ -4321,8 +4461,9 @@ function part.updateFlee(dt)
         caught()
         return
     end
-    if ky > LEDGE.endY then -- (south of it is the level below: only the stairs lead there)
-        part.theEnd()
+    -- at the stairs' head, on the road (or off the stairs, on the level below: only the stairs lead there)
+    if ky > BLUE.at or (ky > BLUE.top and kx > LEDGE.road.x0 and kx < LEDGE.road.x1) then
+        BLUE.start()
         return
     end
     local w = math.max(0, 1 - d / 300) * 0.3
@@ -4385,9 +4526,9 @@ end
 
 -- The second ledge at the foot of the far stairs (a catch there starts here again; ctrl + shift + F1): the stairs'
 -- head shut behind him, the figure on the summit above them, the master on his way (he comes running along the rim)
-function part.stageLedge()
-    resetTasks()
-    line, caption = nil, nil
+-- the summit as the chase leaves it, for a stage that starts after it: the bridge cut, the boulder in its crater, the
+-- sign gone, the pine and the spike down if they fell, the far stairs shut
+function part.setSummit()
     reloadMap()
     cutBridge(true)
     restBoulder(BOULDER_LAND[1], BOULDER_LAND[2])
@@ -4398,6 +4539,12 @@ function part.stageLedge()
         spikePine(true)
     end
     WALL.shutGate()
+end
+
+function part.stageLedge()
+    resetTasks()
+    line, caption = nil, nil
+    part.setSummit()
     figure.hidden, figure.x, figure.y, figure.z, figure.alpha, figure.r = false, 588, 372, 0, 1, 0
     figure.noShadow, figure.kneel = false, false
     eyes = 1
@@ -4414,6 +4561,1338 @@ function part.stageLedge()
 end
 
 part.updateBridge, part.updatePursuit, part.theEnd = updateBridge, updatePursuit, theEnd
+end
+
+-- ------------------------------------------------------------------ the stone reacts (the fourth part)
+-- (see BLUE at the top)
+
+-- A point in the air given on the master's level (BLUE.base): x, its ground y and its height there, as if that ground
+-- ran on under the cliffs. Put over the ground really under it (a higher level's top is cliffs.HEIGHT px further up
+-- the map for every level, and the point that much lower over it): a.x, a.y, a.z, a.baseY
+function BLUE.place(a, x, gy, gz)
+    local H = cliffs.HEIGHT
+    for L = 4, BLUE.base + 1, -1 do
+        local y = gy - H * (L - BLUE.base)
+        if cliffs.levelAt(x, y) >= L then
+            a.x, a.y, a.z, a.baseY = x, y, gz - H * (L - BLUE.base), y
+            return
+        end
+    end
+    a.x, a.y, a.z, a.baseY = x, gy, gz, gy
+end
+
+-- and back: where something is (x, ground y, height), on the master's level
+function BLUE.plane(a)
+    local up = cliffs.HEIGHT * math.max(0, cliffs.levelAt(a.x, a.y) - BLUE.base)
+    return a.x, a.y + up, a.z + up
+end
+
+-- the figure standing on its boulder
+function BLUE.ride(s)
+    figure.x, figure.y, figure.z = s.x, s.y + 0.5, math.max(0, s.z + SLAB.top)
+end
+
+-- where the stone sits in his pouch: on his belt, at his hip, by the way he faces (from his feet)
+function BLUE.pocket()
+    local kx, ky = kane()
+    local o = BLUE.hip[player.dir] or { 0, -12 }
+    return kx + o[1], ky + o[2]
+end
+
+-- the camera on all of these boxes ({x0, y0, x1, y1}, map px): zoomed out as far as it takes to fit them (down to
+-- `min`), in to at most `max`
+function BLUE.frame(boxes, rate, max, min)
+    local x0, y0, x1, y1 = math.huge, math.huge, -math.huge, -math.huge
+    for _, b in ipairs(boxes) do
+        x0, y0, x1, y1 = math.min(x0, b[1]), math.min(y0, b[2]), math.max(x1, b[3]), math.max(y1, b[4])
+    end
+    x0, y0, x1, y1 = x0 - 16, y0 - 12, x1 + 16, y1 + 10
+    local base = math.ceil(playerCamera.globalScale * 16 - 0.0001) / 16
+    local W, H = love.graphics.getWidth() / base, love.graphics.getHeight() / base
+    local z = math.min(max or 1, 1 / math.max((x1 - x0) / W, (y1 - y0) / H))
+    z = math.max(min or 0.75, math.floor(z * 16) / 16)
+    look((x0 + x1) / 2, (y0 + y1) / 2, rate or 3, z)
+end
+
+-- a box round Kane, round someone standing (or on a boulder: z) or lying
+function BLUE.boxOf(a, lying)
+    if a == "kane" then
+        local kx, ky = kane()
+        return { kx - 10, ky - 34, kx + 10, ky + 4 }
+    end
+    if lying == "elbow" then -- the master, lying with his head to the west, or up on his elbow
+        return { a.x - 34, a.y - a.z - 26, a.x + 4, a.y + 6 }
+    end
+    if lying then
+        return { a.x - 18, a.y - a.z - 14, a.x + 18, a.y + 4 }
+    end
+    return { a.x - 8, a.y - a.z - 30, a.x + 8, a.y + 3 }
+end
+
+-- Kane's stone, out of his pouch: a small dark stone with a point of light in it, a soft light round it and a trail
+-- of light behind it (trail: {x, y, age}, the screen's map px); a: how much its light shows; flare (0-1): its light
+-- flaring up; ring (s): a pulse of its light going out from it; rim (0-1): in its own focus it is seen the way stones are
+-- in focus, with a cyan rim (BLUE.RIM: the 12 pixels round it). (Also the stone the master gives him at the gate.)
+-- Drawn in colour, also in focus mode, like the power's other light
+function BLUE.drawStone(x, y, a, trail, flare, ring, rim)
+    love.graphics.setShader()
+    local f = flare or 0
+    if f > 0 then
+        love.graphics.setBlendMode("add")
+        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.16 * f)
+        love.graphics.circle("fill", math.floor(x + 0.5) + 0.5, math.floor(y + 0.5) + 0.5, 6 + 5 * f)
+        love.graphics.setBlendMode("alpha")
+    end
+    if ring then
+        local p = math.min(1, ring / 0.35)
+        local r = 3 + 12 * (1 - (1 - p) ^ 2)
+        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.8 * (1 - p))
+        local seen = {}
+        for i = 0, 59 do
+            local px = math.floor(x + math.cos(i / 60 * math.pi * 2) * r + 0.5)
+            local py = math.floor(y + math.sin(i / 60 * math.pi * 2) * r + 0.5)
+            if not seen[px * 4096 + py] then
+                seen[px * 4096 + py] = true
+                love.graphics.rectangle("fill", px, py, 1, 1)
+            end
+        end
+    end
+    if trail then
+        for _, p in ipairs(trail) do
+            local k = 1 - p.age / BLUE.trailLife
+            if k > 0 then
+                love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.75 * k * a)
+                love.graphics.rectangle("fill", math.floor(p.x + 0.5), math.floor(p.y + 0.5), 1, 1)
+            end
+        end
+    end
+    x, y = math.floor(x + 0.5), math.floor(y + 0.5)
+    love.graphics.setBlendMode("add")
+    love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.13 * a)
+    love.graphics.circle("fill", x + 0.5, y + 0.5, 6)
+    love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.22 * a)
+    love.graphics.circle("fill", x + 0.5, y + 0.5, 3.5)
+    love.graphics.setBlendMode("alpha")
+    if rim and rim > 0.01 then
+        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], math.min(1, rim))
+        for _, o in ipairs(BLUE.RIM) do
+            love.graphics.rectangle("fill", x + o[1], y + o[2], o[3], 1)
+        end
+    end
+    love.graphics.setColor(0.25, 0.29, 0.37, 1) -- the stone, 4x3, its corners cut
+    love.graphics.rectangle("fill", x - 1, y - 1, 3, 1)
+    love.graphics.rectangle("fill", x - 2, y, 4, 1)
+    love.graphics.rectangle("fill", x - 1, y + 1, 3, 1)
+    love.graphics.setColor(0.42, 0.47, 0.56, 1) -- lit from the top-left
+    love.graphics.rectangle("fill", x - 1, y - 1, 1, 1)
+    love.graphics.setColor(0.6 + 0.4 * a, 1, 1, 1) -- the point of light
+    love.graphics.rectangle("fill", x, y, 1, 1)
+    love.graphics.setColor(1, 1, 1, 1)
+    require("src/gameplay/focusview").resume()
+end
+
+-- the stone in his pouch, wanting his attention: its light through the leather at his hip (g 0-1), pulsing
+function BLUE.drawPouch(x, y, g)
+    love.graphics.setShader()
+    x, y = math.floor(x + 0.5), math.floor(y + 0.5)
+    local pulse = 0.85 + 0.15 * math.sin(love.timer.getTime() * 14)
+    love.graphics.setBlendMode("add")
+    love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.10 * g * pulse)
+    love.graphics.circle("fill", x + 0.5, y + 0.5, 3 + 5 * g)
+    love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.22 * g * pulse)
+    love.graphics.circle("fill", x + 0.5, y + 0.5, 1.5 + 2 * g)
+    love.graphics.setBlendMode("alpha")
+    love.graphics.setColor(0.7 + 0.3 * g, 1, 1, math.min(1, 0.3 + g))
+    love.graphics.rectangle("fill", x, y, 1, 1)
+    love.graphics.setColor(1, 1, 1, 1)
+    require("src/gameplay/focusview").resume()
+end
+
+-- its trail of light fades
+function BLUE.ageTrail(S)
+    for i = #S.trail, 1, -1 do
+        local p = S.trail[i]
+        p.age = p.age + frameDt
+        if p.age > BLUE.trailLife then
+            table.remove(S.trail, i)
+        end
+    end
+end
+
+-- a small stone torn up out of the grass round it in its anger (rocks_parts.png row 0, column col): coming up, only
+-- what is above the ground's line shows
+function BLUE.smallStone(col, x, y)
+    local st = makeBoulder(MATES.quads[col], 4, true)
+    local body = st.body
+    function st.body(self, tint)
+        if self.z < 0 then
+            love.graphics.setShader()
+            love.graphics.stencil(function()
+                love.graphics.rectangle("fill", self.x - 30, self.y + 1 - 80, 60, 80)
+            end, "replace", 1)
+            love.graphics.setStencilTest("greater", 0)
+            require("src/gameplay/focusview").resume()
+            body(self, tint)
+            love.graphics.setStencilTest()
+        else
+            body(self, tint)
+        end
+    end
+    st.x, st.y, st.z, st.baseY, st.hidden, st.glow, st.alone = x, y, -8, y, false, 0, true
+    objectsManager.actors[#objectsManager.actors + 1] = st
+    return st
+end
+
+-- The rock the stone works, held by its power the way the hero's power throws stone (rockthrow.drawRock, weaker): a
+-- faint aura and a cyan outline round it, its cracks and pits lit (rocks_parts.png row 3), towards white while it
+-- gathers (R.white), a white flash when it is blasted away (R.flash); trembling and pulled back by R.dx, R.dy.
+-- lying: still in the ground (its tile has its shadow)
+function BLUE.drawHeld(R, lying)
+    local x = math.floor(R.x + R.dx + 0.5)
+    local y = math.floor(R.y - R.z + R.dy + 0.5)
+    local k = 1 / (1 + math.max(0, R.z) / 50)
+    if not lying then
+        love.graphics.setColor(38 / 255, 37 / 255, 37 / 255, 85 / 255 * (0.5 + 0.5 * k))
+        love.graphics.ellipse("fill", math.floor(R.x + 0.5), math.floor(R.y + 0.5) - 1, 8 * k, 8 * k * 0.3)
+    end
+    local q, g, w = MATES.quads[BLUE.rockCol], R.power, R.white
+    local c = { GLOW[1] + (1 - GLOW[1]) * w, GLOW[2] + (1 - GLOW[2]) * w, 1 }
+    love.graphics.setShader(silhouette)
+    for _, o in ipairs(BLUE.AURA) do
+        love.graphics.setColor(c[1], c[2], c[3], (o[3] and 0.9 or 0.22) * g)
+        love.graphics.draw(partsImage, q, x + o[1], y + o[2], 0, 1, 1, 24, 44)
+    end
+    love.graphics.setShader()
+    require("src/gameplay/focusview").resume()
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(partsImage, q, x, y, 0, 1, 1, 24, 44)
+    local seen = require("src/gameplay/focusview").at(R.x, R.y)
+    if seen > 0.01 then -- clear in the focus (the power's outline is round it already)
+        rockthrow.drawSeen(partsImage, q, x, y, seen, nil, 24, 44, false)
+    end
+    love.graphics.setShader()
+    love.graphics.setBlendMode("add")
+    love.graphics.setColor(c[1], c[2], c[3], g)
+    love.graphics.draw(partsImage, BLUE.rockGlow, x, y, 0, 1, 1, 24, 44)
+    love.graphics.setBlendMode("alpha")
+    if R.flash > 0 then
+        love.graphics.setShader(silhouette)
+        love.graphics.setColor(1, 1, 1, 0.85 * R.flash)
+        love.graphics.draw(partsImage, q, x, y, 0, 1, 1, 24, 44)
+    end
+    love.graphics.setShader()
+    love.graphics.setColor(1, 1, 1, 1)
+    require("src/gameplay/focusview").resume()
+end
+
+-- The rock the stone uses, lying in the grass like the map's rocks (rocks.png: its shadow, the tufts and pebbles round
+-- it) until it is torn up, then its stone alone (rocks_parts.png); and the stone, in his pouch (its light through the
+-- leather, glow) or out of it (out: flying, x, y, z). Made with the cast (every reload of the map)
+-- the glow mask (rocks_parts.png row 3) under a stone's quad in row 0
+function BLUE.glowOf(q)
+    local qx = q:getViewport()
+    return love.graphics.newQuad(qx, 144, 48, 48, partsImage:getDimensions())
+end
+
+function BLUE.make()
+    local r = makeBoulder(MATES.quads[BLUE.rockCol], 8, true)
+    r.x, r.y, r.z, r.baseY, r.hidden, r.lying = BLUE.rock[1], BLUE.rock[2], 0, BLUE.rock[2], false, true
+    r.power, r.white, r.flash, r.dx, r.dy, r.alone = 0, 0, 0, 0, 0, true
+    local body = r.body
+    function r.body(self, tint)
+        if (self.power > 0 or self.flash > 0) and not tint then
+            BLUE.drawHeld(self)
+        else
+            body(self, tint)
+        end
+    end
+    local draw = r.draw
+    function r.draw(self)
+        if self.lying then
+            local x, y = math.floor(self.x + 0.5), math.floor(self.y + 0.5)
+            love.graphics.setColor(1, 1, 1, 1)
+            love.graphics.draw(BLUE.rocksImage, BLUE.rockQuad, x - 24, y - 44)
+            if self.power > 0 or self.flash > 0 then -- the stone's light taking hold of it, still in the ground
+                BLUE.drawHeld(self, true)
+            else
+                local k = require("src/gameplay/focusview").at(self.x, self.y)
+                if k > 0.01 then -- clear in the focus, like the map's rocks
+                    rockthrow.drawSeen(partsImage, MATES.quads[BLUE.rockCol], x, y, k, BLUE.rockGlow, 24, 44)
+                end
+            end
+        else
+            draw(self)
+        end
+    end
+    BLUE.rockActor = r
+    BLUE.rockBlock = addBlock(BLUE.rock[1] - 7, BLUE.rock[2] - 4, 14, 4)
+    local s = { x = 0, y = 0, z = 0, baseY = 0, hidden = false, glow = 0, out = false, trail = {}, flare = 0 }
+    function s.draw(self)
+        if self.out then
+            BLUE.drawLink()
+            local rim = BLUE.focus and (0.55 + 0.45 * require("src/gameplay/focusview").beat()) or 0
+            BLUE.drawStone(self.x, self.y - self.z, 1, self.trail, self.flare, self.ring, rim)
+        elseif self.glow > 0.01 then
+            local x, y = BLUE.pocket()
+            BLUE.drawPouch(x, y, self.glow)
+        end
+    end
+    BLUE.stone = s
+    -- Kane's own look flickering into focus with the stone's (his focus sheet over his frame; a: how much), drawn
+    -- right over him (its baseY just under his feet, chase.update)
+    local kl = { x = 0, y = 0, baseY = 0, hidden = false, a = 0 }
+    function kl.draw(self)
+        if self.a > 0.01 and not player.pose and player.anim and player.spriteSheetfocus then
+            love.graphics.setShader()
+            love.graphics.setColor(1, 1, 1, math.min(1, self.a))
+            player.anim:draw(player.spriteSheetfocus, player.x + 6, player.y - 6, nil, 1, 1, 16, 30.5)
+            love.graphics.setColor(1, 1, 1, 1)
+            require("src/gameplay/focusview").resume()
+        end
+    end
+    BLUE.kaneLook = kl
+    objectsManager.actors[#objectsManager.actors + 1] = r
+    objectsManager.actors[#objectsManager.actors + 1] = s
+    objectsManager.actors[#objectsManager.actors + 1] = kl
+    BLUE.cracks, BLUE.lifted, BLUE.step, BLUE.home, BLUE.down, BLUE.boulder = {}, {}, nil, false, false, nil
+    BLUE.charging, BLUE.plan, BLUE.cam, BLUE.focus, BLUE.linkState = false, nil, false, nil, nil
+    BLUE.flick, BLUE.lk, BLUE.kv = nil, nil, nil
+    BLUE.called, BLUE.atHead, BLUE.callAt = false, false, nil
+    require("src/gameplay/focusview").partial = nil
+end
+
+-- At the stairs' head: the scene has him (from part.updateFlee)
+function BLUE.start()
+    local kx, ky = kane()
+    local v = BLUE.kv or 80
+    if cliffs.isStairs(kx, ky) then
+        v = v * 2 -- the stairs halve his pace: on the flat he goes twice that
+    end
+    BLUE.v0 = math.max(60, math.min(125, v))
+    phase = "blue"
+    danger = 0
+    takeControl()
+    BLUE.base = cliffs.levelAt(master.x, master.y)
+    spawn(BLUE.scene)
+end
+
+-- his pace walking on down (px/s on the flat; half that on the stairs): the pace he came, easing to a slow walk over
+-- the last few steps
+function BLUE.paceAt(y, ty, v0)
+    local u = math.max(0, math.min(1, 1 - (ty - y) / BLUE.slowOver))
+    return lerp(v0, BLUE.slowTo, u * u * (3 - 2 * u))
+end
+
+-- where he stops: at the stairs' foot (BLUE.stopY), or a step on if he is already past it
+function BLUE.stopAt(ky)
+    return math.max(BLUE.stopY, ky + 8)
+end
+
+-- how long his walk on down takes (for the figure's pace)
+function BLUE.walkTime(kx, ky, v0)
+    local x = math.max(BLUE.lane[1], math.min(BLUE.lane[2], kx))
+    local t, ty = 0, BLUE.stopAt(ky)
+    while ky < ty - 0.5 and t < 5 do
+        local flat = BLUE.paceAt(ky, ty, v0)
+        ky = ky + (cliffs.isStairs(x, ky) and flat * 0.5 or flat) / 60
+        t = t + 1 / 60
+    end
+    return t
+end
+
+-- he walks on down by himself, down the middle of the stairs to BLUE.stopY (whatever the player does: he doesn't stop
+-- because the player stops to look); the camera goes with him, closing in a little
+function BLUE.walkDown(v0)
+    local kx, ky = kane()
+    local ty, tx = BLUE.stopAt(ky), math.max(BLUE.lane[1], math.min(BLUE.lane[2], kx))
+    while true do
+        kx, ky = kane()
+        local d = dist(kx, ky, tx, ty)
+        if d < 0.5 then
+            break
+        end
+        local flat = BLUE.paceAt(ky, ty, v0)
+        local v = cliffs.isStairs(kx, ky) and flat * 0.5 or flat
+        local step = math.min(d, v * frameDt)
+        local vx, vy = (tx - kx) / d, (ty - ky) / d
+        -- he runs on if he came running (and has the run), else walks, his steps slowing with him
+        local kind = (flat > 112 and player.animations.run_down) and "run" or "walk"
+        kaneAnim(kind, player.dirFromVector(vx, vy))
+        kaneAt(kx + vx * step, ky + vy * step)
+        player.anim:update(frameDt * (kind == "run" and 1 or math.max(0.6, math.min(1.5, flat / 80))))
+        look(kx, ky - 14, 8, BLUE.walkZoom)
+        coroutine.yield()
+    end
+end
+
+function BLUE.scene()
+    local F, H, E = figure, BLUE.head, BLUE.edge
+    BLUE.t0, BLUE.charging, BLUE.plan = clock, false, nil
+    do -- when the master's call will reach it: his walk on down, then the stone's attention and its pull
+        local kx, ky = kane()
+        BLUE.callAt = clock + BLUE.walkTime(kx, ky, BLUE.v0) + BLUE.toCall
+    end
+    -- The figure doesn't care what the stone wants, and never stops. It comes down the road after him, to the stairs'
+    -- head behind him, at a pace that has it there as the master's call reaches it (there before, it comes on down the
+    -- stairs after him, slowly)...
+    spawn(function()
+        while not BLUE.called do
+            local tx, ty, want = H[1], H[2], nil
+            if BLUE.atHead or gap(F, H[1], H[2]) < 1 then
+                BLUE.atHead = true
+                local kx, ky = kane()
+                tx, ty, want = kx, ky - 30, BLUE.stalk[1]
+            else
+                want = gap(F, tx, ty) / math.max(0.25, BLUE.callAt - clock)
+            end
+            local left = gap(F, tx, ty)
+            -- (it doesn't slow down at the stairs' head: it walks on)
+            local v = figureSpeed(math.max(BLUE.stalk[1], math.min(BLUE.stalk[2], want)), left + (BLUE.atHead and 0 or 40),
+                frameDt)
+            moveTowards(F, tx, ty, v, frameDt)
+            coroutine.yield()
+        end
+        -- ...then, called, it turns from him to the master (its eyes flare, its power stirs the ground at its feet) and
+        -- goes for him, along the ledge's edge to the rim over him (back up to the stairs' head first if it came down
+        -- them), at a pace that has it there at BLUE.goTime; where its next step comes down there a boulder comes up out
+        -- of the ground, it steps onto it and goes
+        eyes, F.flash = 1, 0.1
+        fx.ring(F.x, F.y, 3, 18, 0.5, 0.25, GLOW, 0.7)
+        fx.play("rip", F.x, F.y, 0.35, 0.55)
+        for _ = 1, 5 do
+            fx.bit(F.x + fx.rand(-8, 8), F.y + fx.rand(-2, 2), 0, 0, 0, fx.rand(30, 60), fx.pick(fx.SOIL), 0.5,
+                { bounce = 0.3 })
+        end
+        local way = { E }
+        if F.y > H[2] + 4 then
+            way = { H, E }
+        end
+        for i, p in ipairs(way) do
+            while true do
+                local left = gap(F, p[1], p[2])
+                if (i == #way and left <= BLUE.onto) or (i < #way and left < 0.5) then
+                    break
+                end
+                local rest = left + (i < #way and gap({ x = p[1], y = p[2] }, E[1], E[2]) or 0)
+                -- (there at goTime where its boulder comes up, `onto` px before the rim)
+                local want = math.max(0, rest - BLUE.onto) / math.max(0.25, BLUE.goTime - clock)
+                local v = figureSpeed(math.max(BLUE.pace[1], math.min(BLUE.pace[2], want)), rest, frameDt)
+                moveTowards(F, p[1], p[2], v, frameDt)
+                coroutine.yield()
+            end
+        end
+        BLUE.charging = true
+        BLUE.charge()
+    end)
+    BLUE.attention()
+    BLUE.step = "stone"
+    spawn(BLUE.director)
+    wait(0.25) -- the camera on its way to him
+    BLUE.work()
+end
+
+-- 1. The stone wants his attention, and tries: its focus flickers out round his pouch and falls back (BLUE.flicker),
+-- with a shake in his pouch, stronger each time (the same sound each time: rising pitches would be a tune). The first
+-- as the scene takes him, the second on the stairs while he walks on down by himself (BLUE.walkDown), the third, the
+-- biggest, as he stops at their foot; he looks down at it: "...?". 2. The fourth pulls: its focus drifts away from
+-- him, towards the master ("this way"), and he is drawn a step after it. 3. The master pushes himself up on his elbow
+-- and calls to the figure, at the stairs' head behind Kane, to draw it away from him; it turns to the master (BLUE.scene)
+-- and Kane looks up after it. (If the figure is on its way already, the rest is left out.)
+function BLUE.attention()
+    local M, F = master, figure
+    local function on(t) -- waits t s, unless the figure has started its charge
+        local s = 0
+        while s < t and not BLUE.charging do
+            coroutine.yield()
+            s = s + frameDt
+        end
+        return not BLUE.charging
+    end
+    BLUE.step = "attention"
+    local function try(i, dirx, diry)
+        local c = BLUE.flicks[i]
+        local px, py = BLUE.pocket()
+        fx.play("buzz", px, py, c.volume, 1)
+        BLUE.flicker(c, dirx, diry)
+    end
+    try(1)
+    local walking = true
+    spawn(function()
+        wait(BLUE.flicks[2].at)
+        if walking and BLUE.step == "attention" then
+            try(2)
+        end
+    end)
+    BLUE.walkDown(BLUE.v0)
+    walking = false
+    kaneAnim("idle", "down")
+    if not on(0.12) then
+        return
+    end
+    local kx, ky = kane()
+    try(3)
+    BLUE.who = { x = kx, y = ky, z = 0, r = 0 }
+    spawn(function() -- it makes him a little dizzy: the view sways
+        during(0.7, function(p)
+            if not BLUE.charging then
+                look(kx + math.sin(p * math.pi * 3) * 2.5 * (1 - p), ky - 12, 8, 1.6)
+            end
+        end)
+    end)
+    if not on(0.2) then
+        return
+    end
+    say(BLUE.who, "...?", { cps = 8, hold = 0.6 })
+    if not on(0.5) then
+        return
+    end
+    -- 2. its focus drifts away from him, towards the master, and he is drawn a step after it; the camera follows the
+    -- pull to the master, lying where the slab threw him, and the figure behind Kane, at the stairs' head
+    do
+        local dx, dy = M.x - kx, M.y - ky
+        local d = math.max(1, math.sqrt(dx * dx + dy * dy))
+        try(4, dx / d, dy / d)
+    end
+    kaneAnim("idle", "left")
+    BLUE.step = "master"
+    local cam = true
+    spawn(function()
+        while cam do
+            BLUE.frame({ BLUE.boxOf("kane"), BLUE.boxOf(M, "elbow"), BLUE.boxOf(F) }, 2.2, 1.3)
+            coroutine.yield()
+        end
+    end)
+    during(0.15, function(p) kaneAt(kx - 3 * math.sin(p * math.pi / 2), ky) end)
+    -- 3. the master pushes himself up on his elbow, and holds himself there, trembling...
+    spawn(function()
+        local r0 = M.r
+        during(0.35, function(p) M.r = lerp(r0, BLUE.elbow, 1 - (1 - p) ^ 2) end)
+        while not BLUE.charging do
+            M.r = BLUE.elbow + 0.018 * math.sin(clock * 29)
+            coroutine.yield()
+        end
+    end)
+    on(0.35)
+    -- ...and calls to it, to draw it away from Kane: it turns to him (BLUE.scene). Kane looks up after it
+    say(M, BLUE.call, { cps = 14, hold = 0.5 })
+    waitUntil(function() return line == nil or line.shown >= #BLUE.call end)
+    BLUE.called = true
+    BLUE.goTime = clock + BLUE.turnHold + 0.25 + BLUE.lead
+    BLUE.step = "turn"
+    wait(0.2)
+    kaneAnim("idle", "up_left")
+    wait(BLUE.turnHold - 0.2)
+    cam = false
+    kaneAnim("idle", "left")
+end
+
+-- the camera from when the stone comes out until the rock meets the boulder: close on Kane and the rock while the
+-- stone comes out and takes hold of it; then (the rock held, and the charge) on Kane, the master, the rock and the
+-- figure (on its boulder), zoomed out as far as it takes
+function BLUE.director()
+    BLUE.cam = true
+    while BLUE.cam do
+        if BLUE.step == "stone" then
+            BLUE.frame({ BLUE.boxOf("kane"), BLUE.boxOf(BLUE.rockActor, true) }, 3, BLUE.closeZoom)
+        else
+            BLUE.frame({ BLUE.boxOf("kane"), BLUE.boxOf(master, "elbow"), BLUE.boxOf(BLUE.rockActor, true),
+                BLUE.boxOf(figure) }, BLUE.charging and 4 or 2.5, 1.25)
+        end
+        coroutine.yield()
+    end
+end
+
+-- its light streams from the stone to the rock while it works it (rate: how strongly, 100 = full; it flows faster
+-- the stronger): called every frame, it keeps BLUE.drawLink on, which fades in when it starts and out when it stops
+function BLUE.stream(rate)
+    local L = BLUE.linkState
+    if not L or clock - L.last > 0.2 then
+        L = { start = clock }
+        BLUE.linkState = L
+    end
+    L.last, L.want, L.speed = clock, math.min(1, rate / 100), 140 + rate
+end
+
+-- the stream: motes of its light flowing along the line from the stone to the rock (each at its own place and pace,
+-- so it never strobes), wavering a little, faint where they leave the stone and where they reach the rock. It ties
+-- the two together, so the eye goes from the glowing rock back to the stone over his hand
+BLUE.RIM = { { -1, -2, 3 }, { -2, -1, 1 }, { 2, -1, 1 }, { -3, 0, 1 }, { 2, 0, 1 }, { -2, 1, 1 }, { 2, 1, 1 },
+    { -1, 2, 3 } }
+function BLUE.drawLink()
+    local L, S, R = BLUE.linkState, BLUE.stone, BLUE.rockActor
+    if not (L and R) then
+        return
+    end
+    local a = L.want * math.max(0, 1 - (clock - L.last) / 0.12) * math.min(1, (clock - L.start) / 0.25)
+    if a <= 0.01 then
+        return
+    end
+    local x0, y0 = S.x, S.y - S.z
+    local x1, y1 = R.x + (R.dx or 0), R.y + (R.dy or 0) - R.z - 6
+    local dx, dy = x1 - x0, y1 - y0
+    local d = math.sqrt(dx * dx + dy * dy)
+    if d < 6 then
+        return
+    end
+    local nx, ny = -dy / d, dx / d
+    local tail = 2.5 / d -- each mote has a fainter tail behind it, towards the stone
+    love.graphics.setShader()
+    for i = 1, math.floor(d / 2.5) do
+        local h1 = (math.sin(i * 12.9898) * 43758.5453) % 1
+        local h2 = (math.sin(i * 78.233) * 12543.613) % 1
+        local u = (h1 + clock * L.speed * (0.8 + 0.4 * h2) / d) % 1
+        local k = a * (0.75 + 0.25 * math.sin(clock * 37 + i * 2.1))
+        for j = 1, 0, -1 do
+            local v = math.max(0, u - j * tail)
+            local w = math.sin(v * math.pi)
+            local off = 1.6 * w * math.sin(v * 11 - clock * 5 + i * 0.7)
+            love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], math.min(1, k * (0.2 + 0.8 * w) * (j == 1 and 0.45 or 1)))
+            love.graphics.rectangle("fill", math.floor(x0 + dx * v + nx * off + 0.5),
+                math.floor(y0 + dy * v + ny * off + 0.5), 1, 1)
+        end
+    end
+    love.graphics.setColor(1, 1, 1, 1)
+    require("src/gameplay/focusview").resume()
+end
+
+-- 4. The stone comes out of his pouch, up over his hand (BLUE.hand), and its focus tries to take hold (BLUE.tryFocus).
+-- From there, at a distance (like the figure), it works the rock lying near him the way the hero's power throws stone,
+-- only weaker: its light streams to it, a ring runs over the ground round it, it trembles and lights up, tears free and
+-- rises, and is held there, bobbing in its light, ready, while the figure walks on to the rim. When the figure charges
+-- (BLUE.plan, from BLUE.save) it gathers, turning white, and is blasted into the boulder's side.
+function BLUE.work()
+    local S, R, B = BLUE.stone, BLUE.rockActor, BLUE
+    BLUE.step = "stone"
+    local function len(t) -- what is left takes less time once the figure is on its way (it doesn't wait)
+        return BLUE.charging and math.min(t, B.quick) or t
+    end
+    local kx, ky = kane()
+    local px, py = BLUE.pocket()
+    local o = B.hand[player.dir] or B.hand.left
+    local from = { px, ky + 1, ky + 1 - py }         -- the stone leaves his pouch...
+    local hand = { kx + o[1], ky + 1, 1 - o[2] }     -- ...to float over his hand
+    local Rx, Ry = R.x, R.y
+    local function hover() -- over his hand, bobbing in its light
+        S.x, S.y, S.z = hand[1], hand[2], hand[3] + 0.6 * math.sin(clock * 9)
+        BLUE.ageTrail(S)
+    end
+    if not BLUE.charging then -- the figure at the rim BLUE.lead s from now
+        BLUE.goTime = clock + B.lead
+    end
+    -- out of the pouch: a flash, a ring, and its focus bursts out from it
+    S.out, S.trail, S.glow, S.flare, S.ring = true, {}, 0, 1, 0
+    S.x, S.y, S.z = from[1], from[2], from[3]
+    fx.ring(kx, ky, 2, 14, 0.5, 0.3, GLOW, 0.8)
+    fx.play("buzz", px, py, 1, 1)
+    fx.play("launch", px, py, 0.25, 1.8)
+    BLUE.tryFocus()
+    during(len(B.out), function(p)
+        local e = p * p * (3 - 2 * p)
+        S.x, S.y = lerp(from[1], hand[1], e), hand[2]
+        S.z = lerp(from[3], hand[3], e) + 3 * math.sin(p * math.pi)
+        S.trail[#S.trail + 1] = { x = S.x, y = S.y - S.z, age = 0 }
+        BLUE.ageTrail(S)
+    end)
+    -- its light takes hold of the rock: it streams from the stone to it, a ring runs over the ground round it, it
+    -- trembles, its outline flickers on; the focus pushes out as far as the rock. It rips free as it lifts
+    S.flare = 1
+    BLUE.surge(120, 0.8, 92, 0.62)
+    fx.ring(Rx, Ry, 8, 24, 0.45, 0.5, GLOW, 0.7)
+    for side = -1, 1, 2 do
+        fx.dust(Rx + side * 7, Ry + 1, side * fx.rand(6, 12), fx.rand(-2, 2), fx.rand(0.4, 0.6))
+    end
+    local grip, ripped = len(B.grip), false
+    during(grip, function(p)
+        hover()
+        BLUE.stream(90)
+        R.power = math.min(1, 0.25 + p) * ((math.floor(clock * 30) % 2 == 0) and 1 or 0.5)
+        R.dx = (math.floor(clock * 50) % 2 == 0) and 0 or 1
+        if not ripped and (1 - p) * grip <= 0.18 then
+            ripped = true
+            fx.play("rip", Rx, Ry, 0.6, 1.25)
+        end
+    end)
+    -- it tears free and rises: its hollow stays, crumbs fall off it, loose pebbles float up beside it; the focus
+    -- pushes out further
+    R.lying, R.dx = false, 0
+    if world:hasItem(B.rockBlock) then
+        world:remove(B.rockBlock)
+    end
+    local bed = SLAB.addBed(Rx, Ry, { { partsImage, B.bedQuads[1], -24, -44 }, { partsImage, B.bedQuads[2], -24, -44 } })
+    bed.a = 1
+    fx.ring(Rx, Ry, 9, 26, 0.45, 0.5, GLOW, 0.35)
+    for i = 1, 4 do
+        local a = (i - 0.5) / 4 * math.pi * 2
+        fx.dust(Rx + math.cos(a) * 7, Ry + math.sin(a) * 2, math.cos(a) * fx.rand(14, 24), math.sin(a) * 6)
+    end
+    local floaters = {}
+    for _ = 1, 3 do
+        floaters[#floaters + 1] = fx.bit(Rx + fx.rand(-12, 12), Ry + fx.rand(0, 4), 0, 0, 0, 0, fx.pick(fx.PEBBLES), 99,
+            { hover = fx.rand(3, 7), phase = fx.rand(0, 6.28), held = true })
+    end
+    BLUE.surge(160, 0.85, 120, 0.7)
+    during(len(B.lift), function(p)
+        hover()
+        BLUE.stream(90)
+        R.z = B.liftPx * BLUE.overshoot(p)
+        R.power = 0.85 + 0.15 * math.sin(clock * 9)
+        if math.random() < 0.5 then
+            fx.bit(Rx + fx.rand(-7, 7), Ry, math.max(0, R.z - 1), fx.rand(-4, 4), fx.rand(-2, 2), 0, fx.pick(fx.SOIL), 0.6,
+                { bounce = 0 })
+        end
+    end)
+    -- held there, bobbing in its light, until the figure is on its way and the time comes to gather it
+    if not BLUE.charging then
+        BLUE.step = "held"
+    end
+    while not (BLUE.plan and clock >= BLUE.plan.shot - B.gather) do
+        hover()
+        BLUE.stream(50)
+        R.z = B.liftPx + 0.8 * math.sin(clock * 7)
+        R.power = 0.85 + 0.15 * math.sin(clock * 9)
+        coroutine.yield()
+    end
+    -- it gathers: bobbing, turning white, pulled back a little towards the stone, trembling at the end; motes of light
+    -- fly into it, the charge sound peaks as it goes, and Kane's look flickers into focus
+    local P = BLUE.plan
+    local Hx, Hy, Hz = P.H[1], P.H[2], P.H[3]
+    local rdx, rdy = Hx - Rx, Hy - Ry
+    local rdl = math.max(1, math.sqrt(rdx * rdx + rdy * rdy))
+    local g0, motes, charged = clock, 0, false
+    local span = math.max(0.05, P.shot - g0)
+    while clock < P.shot do
+        local p = math.min(1, (clock - g0) / span)
+        local e = p * p * (3 - 2 * p)
+        hover()
+        BLUE.stream(120)
+        R.z = B.liftPx + math.sin(clock * 11) * 0.8
+        R.power, R.white = 1, p * p * 0.6
+        R.dx, R.dy = -rdx / rdl * 2 * e, -rdy / rdl * 2 * e
+        if p > 0.5 and math.random() < 0.5 then
+            R.dx = R.dx + (math.random() < 0.5 and -1 or 1)
+        end
+        if not charged and P.shot - clock <= 0.33 then
+            charged = true
+            fx.play("charge", Rx, Ry, 0.45, 1)
+        end
+        motes = motes + frameDt * 120
+        while motes >= 1 do
+            motes = motes - 1
+            local a, d, life = fx.rand(0, math.pi * 2), fx.rand(12, 20), 0.1
+            local mx, my, mz = Rx + math.cos(a) * d, Ry + math.sin(a) * d * 0.4, R.z + 6 + math.sin(a) * d * 0.5
+            fx.bit(mx, my, mz, (Rx - mx) / life, (Ry - my) / life, (R.z + 6 - mz) / life, GLOW, life, { gravity = 0 })
+        end
+        if math.random() < frameDt * 6 then
+            BLUE.kaneLook.a = math.max(BLUE.kaneLook.a, 0.7)
+        end
+        coroutine.yield()
+    end
+    -- blasted away: a small shockwave over the ground, a white burst, dust, a faint pulse at his feet, the pebbles blown
+    -- along, a little shake (the ult's launch, weaker); the focus takes hold of everything for that moment
+    R.flash, R.white, R.dx, R.dy = 1, 0.3, 0, 0
+    R.ghosts = {}
+    S.ring, S.flare = 0, 1
+    BLUE.surge("far", 0.95, "far", 0.9)
+    BLUE.kaneLook.a = 1
+    fx.ring(Rx, Ry, 8, 30, 0.5, 0.3, GLOW, 0.65)
+    fx.ring(Rx, Ry - R.z - 6, 2, 14, 0.8, 0.14, { 1, 1, 1 }, 0.7)
+    for i = 1, 4 do
+        local a = (i - 0.5) / 4 * math.pi * 2
+        fx.dust(Rx + math.cos(a) * 7, Ry + math.sin(a) * 2, math.cos(a) * fx.rand(30, 50) - rdx / rdl * 14,
+            math.sin(a) * fx.rand(12, 20) - rdy / rdl * 14, fx.rand(0.4, 0.6))
+    end
+    fx.ring(kx, ky, 3, 12, 0.45, 0.3, GLOW, 0.4)
+    for _, b in ipairs(floaters) do
+        b.held, b.hover = nil, nil
+        b.vx, b.vy = rdx / rdl * fx.rand(80, 160) + fx.rand(-20, 20), rdy / rdl * fx.rand(80, 160)
+        b.vz, b.life, b.age, b.bounce = fx.rand(20, 50), fx.rand(0.6, 0.9), 0, 0.3
+    end
+    fx.shake(0.2)
+    fx.play("launch", Rx, Ry, 0.55, 1.15)
+    -- at the boulder, its afterimages behind it
+    local rockGhost = 0
+    while clock < P.hit do
+        local p = math.min(1, (clock - P.shot) / B.shot)
+        local e = p ^ 1.15
+        BLUE.place(R, lerp(Rx, Hx, e), lerp(Ry, Hy, e), lerp(B.liftPx, Hz, e))
+        R.power, R.white = 1 - 0.3 * p, 0.3 * (1 - p)
+        if rdl * e - rockGhost >= 9 then
+            rockGhost = rdl * e
+            table.insert(R.ghosts, { x = math.floor(R.x + 0.5), y = math.floor(R.y + 0.5),
+                z = math.floor(R.z + 0.5), r = 0, age = 0 })
+        end
+        RACE.ageGhosts(R)
+        hover()
+        coroutine.yield()
+    end
+end
+
+-- The stone's focus tries to take hold (focusview.partial; the user, 2026-12-24: the ult's effect, focus, "like it
+-- wants to work but it doesnt really work"). The look of focus mode bursts out from the stone and stalls; with each pull
+-- of the stone (BLUE.surge) it pushes further, holds a moment and falls back, never all the way; it wavers, its edge
+-- breathing, and now and then it drops out for a frame or two. Kane's own look flickers into focus with it
+-- (BLUE.kaneLook). When the rock is blasted away it takes hold of everything for that moment; then it breaks
+-- (BLUE.focusBreak) and the colour floods back from the stone.
+-- a flicker of its focus before it comes out (BLUE.flicks): it bursts out round his pouch, holds a moment and falls
+-- back, fading, stuttering now and then; (dirx, diry): it drifts that way as it falls
+function BLUE.flicker(c, dirx, diry)
+    BLUE.flick = { t = 0, c = c, drop = 0, dirx = dirx or 0, diry = diry or 0 }
+    if c.look then
+        BLUE.kaneLook.a = math.max(BLUE.kaneLook.a, c.look)
+    end
+end
+
+function BLUE.flickTick(dt)
+    local k, view = BLUE.flick, require("src/gameplay/focusview")
+    local c = k.c
+    k.t = k.t + dt
+    local x, y = BLUE.pocket()
+    local reach, str, front
+    if k.t < c.rise then
+        local p = k.t / c.rise
+        reach, str, front = c.to * (1 - (1 - p) ^ 3), c.str, 1
+    elseif k.t < c.rise + c.hold then
+        reach, str, front = c.to, c.str, 1
+    else
+        local p = math.min(1, (k.t - c.rise - c.hold) / c.fall)
+        if p >= 1 then
+            BLUE.flick, view.partial = nil, nil
+            return
+        end
+        local e = p * p * (3 - 2 * p)
+        reach, str, front = c.to * (1 - 0.6 * e), c.str * (1 - e), 1 - e
+        local drift = (c.drift or 0) * (1 - (1 - p) ^ 2)
+        x, y = x + k.dirx * drift, y + k.diry * drift
+    end
+    if k.drop > 0 then -- it stutters: now and then it drops out for a frame or two
+        k.drop = k.drop - dt
+        str = str * 0.25
+    elseif math.random() < dt * 4 then
+        k.drop = fx.rand(0.03, 0.06)
+    end
+    reach = reach + 1.5 * math.sin(k.t * 23)
+    view.partial = { x = x, y = y, reach = math.max(0, reach), strength = str * (0.9 + 0.1 * math.sin(k.t * 29)),
+        front = front * BLUE.flickFront, t = clock, ragged = BLUE.flickRagged, near = BLUE.flickNear }
+end
+
+function BLUE.tryFocus()
+    BLUE.flick = nil
+    BLUE.focus = { reach = 0, str = 0.75, front = 1, base = 46, baseStr = 0.55, t = 0, drop = 0,
+        surge = { from = 0, to = 54, t = 0, rise = 0.18, str = 0.75 } }
+    BLUE.kaneLook.a = 0.9
+end
+
+-- a pull of the stone: the focus pushes out to `to` px from it (or "far": past the view's corners) at strength str,
+-- holds a moment, and falls back to `settle` px at settleStr
+function BLUE.surge(to, str, settle, settleStr)
+    local f = BLUE.focus
+    if f and not f.flood then
+        f.surge = { from = f.reach, to = to, t = 0, rise = 0.2, str = str }
+        f.base, f.baseStr, f.front = settle, settleStr, 1
+        f.full = to == "far" -- the shot: it holds, no dropping out now
+        if f.full then
+            f.drop = 0
+        end
+        BLUE.kaneLook.a = math.max(BLUE.kaneLook.a, 0.9)
+    end
+end
+
+-- it breaks: the colour floods back from the stone
+function BLUE.focusBreak()
+    local f = BLUE.focus
+    if f then
+        f.flood, f.drop, f.str = 0, 0, math.max(f.str, 0.85)
+    end
+end
+
+-- every frame while it tries (chase.update)
+function BLUE.focusTick(dt)
+    if not BLUE.focus then -- before it comes out: a flicker
+        BLUE.flickTick(dt)
+        return
+    end
+    local f, S = BLUE.focus, BLUE.stone
+    local view = require("src/gameplay/focusview")
+    f.t = f.t + dt
+    local x, y
+    if S.out then
+        x, y = S.x, S.y - S.z
+    else
+        x, y = BLUE.pocket()
+    end
+    local far = view.farFrom(x, y)
+    local function px(v)
+        return v == "far" and far or v
+    end
+    if f.flood then
+        f.flood = f.flood + dt
+        local p = math.min(1, f.flood / 0.55)
+        local flick = (math.floor(f.t * 30) % 3 == 0) and 0.6 or 1
+        view.partial = { x = x, y = y, reach = far * p * p * (3 - 2 * p), strength = f.str * (1 - 0.5 * p) * flick,
+            front = 0.8 * (1 - p), t = f.t, flood = true }
+        if p >= 1 then
+            BLUE.focus, view.partial = nil, nil
+        end
+        return
+    end
+    local reach, str = px(f.base), f.baseStr
+    local s = f.surge
+    if s then
+        s.t = s.t + dt
+        local to = px(s.to)
+        if s.t < s.rise then
+            local p = s.t / s.rise
+            reach, str = lerp(s.from, to, 1 - (1 - p) ^ 3), s.str
+        elseif s.t < s.rise + 0.12 then
+            reach, str = to, s.str
+        else
+            local p = math.min(1, (s.t - s.rise - 0.12) / 0.55)
+            local e = p * p * (3 - 2 * p)
+            reach, str = lerp(to, px(f.base), e), lerp(s.str, f.baseStr, e)
+            if p >= 1 then
+                f.surge = nil
+            end
+        end
+    end
+    -- it wavers: its edge breathes, its strength wobbles, now and then it drops out for a frame or two (and his look
+    -- with it), now and then his look flickers on
+    reach = reach + 3 * math.sin(f.t * 17) + 2 * math.sin(f.t * 41)
+    if f.drop > 0 then
+        f.drop = f.drop - dt
+        str = str * 0.3
+    elseif not f.full and math.random() < dt * 2.5 then
+        f.drop = fx.rand(0.03, 0.08)
+        BLUE.kaneLook.a = 0
+    elseif math.random() < dt * 1.5 then
+        BLUE.kaneLook.a = math.max(BLUE.kaneLook.a, 0.55)
+    end
+    str = str * (0.9 + 0.1 * math.sin(f.t * 29))
+    f.front = math.max(0.35, f.front - dt * 1.4)
+    f.reach, f.str = reach, str
+    view.partial = { x = x, y = y, reach = math.max(0, reach), strength = str, front = f.front, t = f.t }
+end
+
+-- 5. Not caring what the stone does: where its next step comes down the ground tears open and a boulder comes up out of
+-- it (as when it rides at Kane); it steps up onto it as it comes, and without a stop flies up and charges at the master
+function BLUE.charge()
+    local F = figure
+    BLUE.step = "charge"
+    local E = BLUE.edge
+    local L0 = math.max(BLUE.base, cliffs.levelAt(E[1], E[2]))
+    local fx0, fy0, fz0 = F.x, F.y, F.z
+    eyes, F.flash = 1, 0.12
+    local s = SLAB.make()
+    BLUE.boulder = s
+    s.x, s.y, s.z, s.baseY, s.hidden, s.glow = E[1], E[2] - 0.5, -24, E[2] - 0.5, false, 0.7
+    local bed = SLAB.addBed(E[1], E[2] - 0.5, { { partsImage, SLAB.bedQuads[1], -24, -44 },
+        { partsImage, SLAB.bedQuads[2], -24, -44 } })
+    fx.play("rip", E[1], E[2], 0.9, 0.7)
+    fx.ring(E[1], E[2], 4, 30, 0.5, 0.35, GLOW, 0.9)
+    fx.shake(0.35)
+    for _ = 1, 10 do
+        fx.bit(E[1] + fx.rand(-12, 12), E[2] + fx.rand(-3, 3), 1, fx.rand(-40, 40), fx.rand(-15, 15), fx.rand(40, 100),
+            fx.pick(fx.SOIL), fx.rand(0.5, 0.9), { bounce = 0.3 })
+    end
+    during(SLAB.up * 0.8, function(p)
+        s.z = lerp(-24, SLAB.hover, 1 - (1 - p) ^ 3)
+        bed.a = math.min(1, p * 4)
+        local e = p * p * (3 - 2 * p)
+        F.x, F.y = lerp(fx0, s.x, e), lerp(fy0, s.y + 0.5, e)
+        F.z = math.max(fz0 * (1 - p), (s.z + SLAB.top) * e)
+        F.r = 0
+    end)
+    BLUE.ride(s)
+    fx.play("launch", s.x, s.y, 0.7, 0.9)
+    fx.ring(s.x, s.y, 4, 40, 0.5, 0.3, GLOW, 0.9)
+    s.ghosts = {}
+    BLUE.save(s, L0)
+end
+
+-- a rock coming up out of the ground the way the hero's power lifts it: fast, a little past where it stops, back
+function BLUE.overshoot(p)
+    return 1 + 2.7 * (p - 1) ^ 3 + 1.7 * (p - 1) ^ 2
+end
+
+-- 5. It charges at him: up at once, then down at him faster and faster, leaning into it, its afterimages behind it.
+-- Where it is BLUE.hitAt of the way the stone's rock meets it: BLUE.plan tells BLUE.work when to blast it away (shot,
+-- on the scene's clock) and where it strikes (H: its east side, its middle). One clock, so they meet.
+function BLUE.save(s, L0)
+    local M, F, B = master, figure, BLUE
+    local up0 = cliffs.HEIGHT * (L0 - B.base)
+    local A = { s.x, s.y + up0, s.z + up0 }          -- where it starts, on the master's level
+    local Aim = { M.x - 14, M.y, 8 }                 -- at him: his middle (he lies with his head to the west)
+    local T = math.max(B.T[1], B.T[2] + dist(A[1], A[2] - A[3], Aim[1], Aim[2] - Aim[3]) / B.T[3])
+    local dirX = Aim[1] < A[1] and -1 or 1
+    local function along(u) -- where it is u (0-1) along its charge
+        local e = u ^ 1.4
+        local rise = B.rise * (1 - (1 - math.min(1, u / 0.3)) ^ 2) * (1 - e) ^ 0.7
+        return lerp(A[1], Aim[1], e), lerp(A[2], Aim[2], e), lerp(A[3], Aim[3], e) + rise
+    end
+    local tHit = T * B.hitAt ^ (1 / 1.4)
+    local I = { along(tHit / T) }                    -- where they meet
+    BLUE.plan = { shot = clock + tHit - B.shot, hit = clock + tHit, H = { I[1] + 7, I[2], I[3] + 5 } }
+    local t, travelled, lastGhost = 0, 0, 0
+    local lx, ly = s.x, s.y - s.z
+    while t < tHit do
+        local u = t / T
+        BLUE.place(s, along(u))
+        BLUE.ride(s)
+        F.r = dirX * 0.22 * math.min(1, u * 4)
+        local sx, sy = s.x, s.y - s.z
+        travelled = travelled + dist(lx, ly, sx, sy)
+        lx, ly = sx, sy
+        if travelled - lastGhost >= SLAB.trail then
+            lastGhost = travelled
+            table.insert(s.ghosts, { x = math.floor(s.x + 0.5), y = math.floor(s.y + 0.5),
+                z = math.floor(s.z + 0.5), r = F.r, age = 0 })
+        end
+        RACE.ageGhosts(s)
+        -- the master sees it come: he lifts his head, then shrinks back (there is nothing he can do)
+        M.r = lerp(M.r, u < 0.5 and -1.2 or -1.42, math.min(1, frameDt * 6))
+        coroutine.yield()
+        t = t + frameDt
+    end
+    BLUE.impact(s, I, dirX)
+end
+
+-- the first of these spots (offsets from x, y) where nothing stands in front of what lies there: no tree's crown or
+-- trunk over it (the trees are 150x142 tiles, the trunk's foot in the middle of their bottom)
+function BLUE.openSpot(x, y, offsets)
+    for _, o in ipairs(offsets) do
+        local px, py = x + o[1], y + o[2]
+        local clear = true
+        for _, e in ipairs(objectsManager.trees) do
+            if e.width == 150 and e.baseY and e.x then
+                local tx = e.x + e.width / 2
+                if math.abs(px - tx) < 34 and py < e.baseY + 2 and py > e.baseY - 118 then
+                    clear = false
+                    break
+                end
+            end
+        end
+        if clear then
+            return px, py
+        end
+    end
+    return x + offsets[1][1], y + offsets[1][2]
+end
+
+-- the hole the boulder makes where it comes down beside the master (pit.png mirrored, so its soil is thrown on west,
+-- the way it was going): the ground under everything standing, its front rim drawn over the boulder's foot, its cracks
+-- lit with the power
+function BLUE.pit(x, y)
+    local bed = SLAB.addBed(x, y, { { LEDGE.pitImage, LEDGE.pitQuads[0], -48, -48, 96 } })
+    bed.a, bed.glow, bed.glowQuad = 1, 1, LEDGE.pitQuads[2]
+    local lip = { x = x, y = y, baseY = y + 1, hidden = false }
+    function lip.draw(self)
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.draw(LEDGE.pitImage, LEDGE.pitQuads[1], math.floor(self.x + 0.5) + 48, math.floor(self.y + 0.5) - 48,
+            0, -1, 1)
+    end
+    objectsManager.actors[#objectsManager.actors + 1] = lip
+    return bed
+end
+
+-- 5. They meet: the boulder is knocked just off its course, on past his head, and slams down into the ground beside
+-- him (BLUE.miss px from his head); the figure is thrown off, the rock bounces back and drops, and the stone sinks back
+-- into his pouch, warm. Then the figure gets up, and for the first time it is angry.
+function BLUE.impact(s, I, dirX)
+    local M, F, S, R = master, figure, BLUE.stone, BLUE.rockActor
+    BLUE.step = "saved"
+    BLUE.cam = false
+    BLUE.focusBreak()
+    local ix, iy, iz = s.x, s.y, s.z
+    R.flash, R.white = 0, 0
+    hitStop(0.12)
+    SLAB.flash = 0.6
+    F.flash = 0.12
+    eyes = 3 -- (knocked senseless a moment)
+    fx.shake(1.0)
+    fx.play("stone", ix, iy, 1, 0.75)
+    fx.ring(ix, iy, 4, 40, 0.5, 0.35, GLOW, 0.9)
+    fx.ring(ix + 6, iy - iz - 10, 2, 20, 1, 0.16, { 1, 1, 1 }, 0.9)
+    fx.star(ix + 8, iy - iz - 10)
+    fx.chips(ix + 6, iy, iz + 10, 10, -dirX, 0.1, 140)
+    -- where it comes down: past his head (he lies with it to the west), BLUE.miss px from it
+    local D = { M.x - 31 - BLUE.miss - 13, M.y + 3 }
+    -- the boulder, knocked just off its course: on past his head and down into the ground
+    spawn(function()
+        local x0, gy0, gz0 = BLUE.plane(s)
+        local r0 = F.r
+        during(0.18, function(p)
+            BLUE.place(s, lerp(x0, D[1], p), lerp(gy0, D[2], p), gz0 * (1 - p * p))
+            BLUE.ride(s)
+            F.r = lerp(r0, -0.45, p) -- reeling
+            RACE.ageGhosts(s)
+        end)
+        hitStop(0.07)
+        fx.shake(1.2)
+        fx.play("land", D[1], D[2], 1, 0.6)
+        fx.play("stone", D[1], D[2], 0.8, 0.55)
+        local pit = BLUE.pit(D[1], D[2] + 4)
+        s.x, s.y, s.z, s.baseY, s.ghosts = D[1], D[2], -2, D[2], {} -- sunk into it
+        fx.ring(D[1], D[2], 6, 50, 0.5, 0.45, GLOW, 0.9)
+        fx.chips(D[1], D[2], 4, 8, -1, 0.2, 110)
+        for k = 1, 10 do
+            local a = k / 10 * math.pi * 2
+            fx.dust(D[1] + math.cos(a) * 12, D[2] + math.sin(a) * 4, math.cos(a) * fx.rand(30, 50) - 12,
+                math.sin(a) * fx.rand(10, 18), fx.rand(0.5, 0.8), k % 2)
+        end
+        for _ = 1, 14 do -- soil thrown on west
+            fx.bit(D[1] + fx.rand(-10, 10), D[2] + fx.rand(-3, 3), 2, -fx.rand(30, 90), fx.rand(-20, 20),
+                fx.rand(50, 110), fx.pick(fx.SOIL), fx.rand(0.6, 1), { bounce = 0.3 })
+        end
+        addBlock(D[1] - 13, D[2] - 7, 26, 7)
+        -- the figure, thrown off: on west, head over heels, down onto the grass
+        spawn(function()
+            local fx0, fy0, fz0, fr0 = F.x, F.y, F.z, F.r
+            local tx, ty = BLUE.openSpot(D[1], D[2], { { -16, 30 }, { 8, 34 }, { -36, 20 }, { -32, -12 } })
+            F.noShadow = true
+            during(0.5, function(p)
+                F.x, F.y = lerp(fx0, tx, p), lerp(fy0, ty, p)
+                F.z = lerp(fz0, 0, p) + 14 * math.sin(p * math.pi)
+                F.r = lerp(fr0, -1.5 - math.pi * 2, p)
+            end)
+            F.noShadow, F.z, F.r = false, 0, -1.5
+            fx.play("soft", tx, ty, 0.8, 0.6)
+            fx.shake(0.4)
+            fx.dust(tx - 10, ty, -24, 0, 0.5)
+            fx.dust(tx + 4, ty, 10, 2, 0.4)
+            during(0.25, function(p)
+                F.x = tx - 6 * math.sin(p * math.pi / 2)
+                F.z = 3 * math.sin(p * math.pi)
+            end)
+            F.z = 0
+            BLUE.down = true
+        end)
+        during(1.2, function(p)
+            pit.glow = 1 - p
+            s.glow = 0.7 * (1 - p)
+        end)
+        s.glow = 0
+    end)
+    -- the rock bounces back off it and drops
+    spawn(function()
+        local x0, gy0, gz0 = BLUE.plane(R)
+        local tx, ty = BLUE.openSpot(I[1], I[2], { { -dirX * 80, 5 }, { -dirX * 60, 20 }, { -dirX * 100, 0 },
+            { -dirX * 44, 12 } })
+        during(0.5, function(p)
+            BLUE.place(R, lerp(x0, tx, p), lerp(gy0, ty, p), lerp(gz0, 0, p) + 12 * math.sin(p * math.pi))
+            RACE.ageGhosts(R)
+        end)
+        R.z, R.baseY, R.ghosts = 0, R.y, {}
+        fx.play("skid", R.x, R.y, 0.6, 1.2)
+        fx.dust(R.x - dirX * 6, R.y, -dirX * 16, 0, 0.4)
+        local x1 = R.x
+        during(0.15, function(p) R.x = x1 - dirX * 4 * p end)
+        addBlock(R.x - 7, R.y - 4, 14, 4)
+        during(1.2, function(p) R.power = 1 - p end)
+        R.power = 0
+    end)
+    -- the stone: it hangs over his hand a moment, its light settling, then sinks back into his pouch, warm
+    spawn(function()
+        local hx, hy, hz = S.x, S.y, S.z
+        during(0.5, function(p)
+            S.z = hz + math.sin(p * math.pi) * 1.5
+            BLUE.ageTrail(S)
+        end)
+        during(0.35, function(p)
+            local e = p * p * (3 - 2 * p)
+            local qx, qy = BLUE.pocket()
+            local kx, ky = kane()
+            S.x, S.y = lerp(hx, qx, e), lerp(hy, ky + 1, e)
+            S.z = lerp(hz, ky + 1 - qy, e) + 4 * math.sin(p * math.pi)
+            S.trail[#S.trail + 1] = { x = S.x, y = S.y - S.z, age = 0 }
+            BLUE.ageTrail(S)
+        end)
+        S.out, S.trail, S.glow = false, {}, 1
+        local kx, ky = kane()
+        fx.ring(kx, ky, 2, 12, 0.5, 0.35, GLOW, 0.7)
+        fx.play("buzz", kx, ky, 0.45, 1)
+        BLUE.home = true
+        during(2.4, function(p) S.glow = lerp(1, 0.12, p) end)
+    end)
+    -- the master flinches as it comes down beside him
+    spawn(function()
+        wait(0.18)
+        during(0.3, function(p) M.r = lerp(-1.42, -1.5, p) end)
+    end)
+    while not BLUE.home do
+        BLUE.frame({ BLUE.boxOf("kane"), BLUE.boxOf(M, true), BLUE.boxOf(F, BLUE.down), BLUE.boxOf(s, true) }, 3, 1.2)
+        coroutine.yield()
+    end
+    -- Kane looks down at it; the master lifts his head towards him
+    kaneAnim("idle", "down")
+    spawn(function() during(0.6, function(p) M.r = lerp(-1.5, -1.2, p * p * (3 - 2 * p)) end) end)
+    wait(0.9)
+    kaneAnim("idle", "left")
+    BLUE.anger()
+end
+
+-- 6. It gets up and looks at Kane, and for the first time it is angry (before, it didn't care): its eyes narrow, its
+-- power shows round it, the ground cracks round its feet, stones round it come up out of the grass and its boulder by
+-- the cliff shudders, the ground shaking more and more (he steps back); then its power bursts out of it. Black: the
+-- next part (it goes all out) is not made yet.
+function BLUE.anger()
+    local F = figure
+    BLUE.step = "angry"
+    waitUntil(function() return BLUE.down end)
+    wait(0.3)
+    for _, e in ipairs({ 2, 3, 2, 3, 1 }) do -- its eyes come back, flickering
+        eyes = e
+        wait(0.07)
+    end
+    local r0 = F.r
+    during(0.5, function(p)
+        F.r = lerp(r0, 0, 1 - (1 - p) ^ 2)
+        F.z = 2 * math.sin(p * math.pi)
+    end)
+    F.r, F.z = 0, 0
+    fx.dust(F.x - 6, F.y, -14, 0, 0.4)
+    fx.dust(F.x + 6, F.y, 14, 0, 0.4)
+    local around = { F.x - 44, F.y - 48, F.x + 44, F.y + 26 } -- it, with room for its cracks and stones
+    BLUE.frame({ BLUE.boxOf("kane"), around }, 2.5, 1.45)
+    wait(0.45)
+    -- it looks at him: angry
+    local cx, cy = F.x, F.y
+    F.angry, F.flash = 7, 0.06
+    danger = 0.85
+    fx.play("rip", cx, cy, 1, 0.5)
+    BLUE.cracks = {}
+    for k = 0, 5 do -- (none north: that is the cliff)
+        local a = -0.12 * math.pi + k * (1.24 * math.pi / 5) + fx.rand(-0.15, 0.15)
+        local L = fx.rand(24, 42)
+        local cells, len = crackCells(cx + math.cos(a) * 4, cy + math.sin(a) * 2, cx + math.cos(a) * L,
+            cy + math.sin(a) * L * 0.6)
+        BLUE.cracks[#BLUE.cracks + 1] = { cells = cells, shown = 0, glow = 1, len = len, at = fx.rand(0, 0.25) }
+    end
+    BLUE.lifted = {}
+    for k = 1, 5 do
+        local a = (k - 0.5) / 5 * math.pi * 2 + fx.rand(-0.3, 0.3)
+        local st = BLUE.smallStone(4 + (k % 3) + 1, cx + math.cos(a) * fx.rand(18, 30),
+            math.max(cy - 12, cy + math.sin(a) * fx.rand(10, 16)))
+        st.k, st.top, st.at = k, fx.rand(6, 13), fx.rand(0.2, 0.8)
+        BLUE.lifted[#BLUE.lifted + 1] = st
+    end
+    local b = BLUE.boulder
+    local bx = b and b.x
+    local kx, ky = kane()
+    spawn(function() -- he steps back
+        wait(0.7)
+        during(0.25, function(p) kaneAt(kx + 3 * math.sin(p * math.pi / 2), ky) end)
+    end)
+    local T, charged = 1.8, false
+    during(T, function(p)
+        local t = p * T
+        F.aura = math.min(1, p * 1.5)
+        F.x = cx + ((p > 0.4 and math.random() < 0.25 + 0.5 * p) and (math.random() < 0.5 and -1 or 1) or 0)
+        for _, c in ipairs(BLUE.cracks) do
+            c.shown = c.len * math.max(0, math.min(1, (t - 0.25 - c.at) / 0.6))
+        end
+        for _, st in ipairs(BLUE.lifted) do
+            local u = math.max(0, math.min(1, (t - st.at) / 0.5))
+            st.z = lerp(-8, st.top, 1 - (1 - u) ^ 2) + (u >= 1 and math.sin(clock * 9 + st.k) or 0)
+            st.glow = u
+            if u > 0 and not st.torn then
+                st.torn = true
+                fx.ring(st.x, st.y, 2, 12, 0.5, 0.25, GLOW, 0.7)
+                for _ = 1, 4 do
+                    fx.bit(st.x + fx.rand(-4, 4), st.y, 1, fx.rand(-20, 20), fx.rand(-6, 6), fx.rand(30, 60),
+                        fx.pick(fx.SOIL), 0.5, { bounce = 0.3 })
+                end
+            end
+        end
+        if b then -- its boulder by the cliff shudders with it
+            b.glow = 0.7 * p
+            b.x = bx + ((p > 0.3 and math.random() < 0.3) and (math.random() < 0.5 and -1 or 1) or 0)
+        end
+        fx.shake(0.12 + 0.35 * p)
+        if math.random() < 0.5 then -- grit hopping on the ground round it
+            local a = fx.rand(0, math.pi * 2)
+            local rr = fx.rand(8, 50)
+            fx.bit(cx + math.cos(a) * rr, cy + math.abs(math.sin(a)) * rr * 0.5, 0, 0, 0, fx.rand(30, 70),
+                fx.pick(fx.SOIL), 0.5, { bounce = 0.3 })
+        end
+        if t >= T - 0.36 and not charged then
+            charged = true
+            fx.play("charge", cx, cy, 1, 0.75)
+        end
+        BLUE.frame({ BLUE.boxOf("kane"), around }, 2, 1.6)
+    end)
+    -- its power bursts out of it
+    F.x, F.angry, F.flash = cx, 8, 0.1
+    if b then
+        b.x = bx
+    end
+    hitStop(0.06)
+    SLAB.flash = 0.5
+    fx.shake(1.5)
+    fx.play("launch", cx, cy, 1, 0.75)
+    fx.play("land", cx, cy, 0.9, 0.5)
+    fx.ring(cx, cy, 6, 130, 0.5, 0.6, GLOW, 1)
+    fx.ring(cx, cy, 4, 44, 0.5, 0.25, { 1, 1, 1 }, 0.9)
+    fx.ring(cx, cy - 16, 2, 24, 1, 0.2, { 1, 1, 1 }, 0.8)
+    for k = 1, 16 do
+        local a = k / 16 * math.pi * 2
+        fx.dust(cx + math.cos(a) * 10, cy + math.sin(a) * 5, math.cos(a) * fx.rand(40, 70), math.sin(a) * fx.rand(16, 28),
+            fx.rand(0.5, 0.8), 1)
+    end
+    for _, st in ipairs(BLUE.lifted) do -- the stones it lifted, flung out
+        spawn(function()
+            local x0, y0, z0 = st.x, st.y, st.z
+            local dx, dy = x0 - cx, y0 - cy
+            local dl = math.max(1, math.sqrt(dx * dx + dy * dy))
+            local tx, ty = x0 + dx / dl * fx.rand(30, 50), y0 + dy / dl * fx.rand(15, 25)
+            during(0.4, function(p)
+                st.x, st.y = lerp(x0, tx, p), lerp(y0, ty, p)
+                st.z = lerp(z0, 0, p) + 8 * math.sin(p * math.pi)
+                st.baseY = st.y
+            end)
+            st.z = 0
+            during(0.6, function(p) st.glow = 1 - p end)
+        end)
+    end
+    for _, c in ipairs(BLUE.cracks) do
+        c.shown = c.len
+    end
+    wait(0.2)
+    F.angry = 7
+    wait(0.7)
+    -- black: the next part is not made yet
+    danger = 0
+    fadeTo(1, 0.35)
+    waitReal(0.6)
+    caption = { text = "to be continued", t = 0 }
+    waitReal(1.8)
+    caption = nil
+    chase.stop()
+    fadeTo(0, 0.6)
+end
+
+-- Just above the next stairs, on the road (ctrl + alt + F1): the figure behind him on the second ledge, walking after
+-- him, the master lying on the level below where the slab threw him. Down the stairs, the stone reacts
+function BLUE.stage()
+    resetTasks()
+    line, caption = nil, nil
+    part.setSummit()
+    local d = LEDGE.down or BLUE.master
+    master.hidden, master.x, master.y, master.z, master.r = false, d[1], d[2], 0, -1.5
+    master.alpha, master.noShadow, master.sword = 1, false, nil
+    figure.hidden, figure.x, figure.y, figure.z, figure.alpha, figure.r = false, BLUE.from[1], BLUE.from[2], 0, 1, 0
+    figure.noShadow, figure.kneel = false, false
+    eyes = 1
+    takeControl()
+    kaneAt(BLUE.kane[1], BLUE.kane[2])
+    kaneAnim("idle", "down")
+    cut(BLUE.kane[1], BLUE.kane[2] + 10)
+    playerCamera.zoomMul = 1
+    playerCamera.zoomRate = 4
+    danger, dangerShown = 0, 0
+    race = { trail = { { BLUE.kane[1], BLUE.kane[2] } }, ki = 1, scan = 0, fv = 0, t = 0, kvx = 0, kvy = 0, wait = 0.8 }
+    giveControl()
+    phase = "flee"
+    BLUE.lk, BLUE.kv = nil, nil
+    retry = BLUE.stage
 end
 
 local function opening()
@@ -4577,7 +6056,8 @@ local function opening()
 end
 
 -- from: nil the start, "run" from "RUN!", "bridge" from right after the dropkick, "path" from the footpath (after the
--- pine), "ledge" from the foot of the far stairs (the fight on the rim)
+-- pine), "ledge" from the foot of the far stairs (the fight on the rim), "blue" from just above the next stairs (the
+-- stone reacts)
 function chase.start(from)
     if not currentWorld or not player then
         return
@@ -4603,6 +6083,9 @@ function chase.start(from)
     elseif from == "ledge" then
         SPIKE.wasDown = true
         spawn(part.stageLedge)
+    elseif from == "blue" then
+        SPIKE.wasDown = true
+        spawn(BLUE.stage)
     else
         spawn(opening)
     end
@@ -4626,6 +6109,8 @@ function chase.stop()
     objectsManager.actors = {}
     objectsManager.onGround = nil
     wallbreak.load()
+    BLUE.focus, BLUE.flick = nil, nil
+    require("src/gameplay/focusview").partial = nil
 end
 
 function chase.update(dt, realDt)
@@ -4688,6 +6173,24 @@ function chase.update(dt, realDt)
         end
         a.flash = math.max(0, (a.flash or 0) - realDt)
     end
+    if BLUE.stone then -- Kane's stone: in his pouch (drawn over him), or out of it; its light's flares, on real time
+        local S = BLUE.stone
+        S.baseY = S.out and S.y + 1 or player.y + 2
+        S.flare = math.max(0, S.flare - realDt * 2.5)
+        if S.ring then
+            S.ring = S.ring + realDt
+            if S.ring > 0.35 then
+                S.ring = nil
+            end
+        end
+        BLUE.rockActor.flash = math.max(0, BLUE.rockActor.flash - realDt / 0.12)
+        -- Kane's look flickering into focus, drawn right over him; the stone's focus trying to take hold
+        BLUE.kaneLook.baseY = player.y + 0.01
+        BLUE.kaneLook.a = math.max(0, BLUE.kaneLook.a - realDt * 3)
+        if BLUE.focus or BLUE.flick then
+            BLUE.focusTick(dt)
+        end
+    end
     if line then
         line.t = line.t + dt
         local limit = line.stopAt or #line.text
@@ -4698,7 +6201,7 @@ function chase.update(dt, realDt)
         end
     end
     if phase ~= "run" and phase ~= "slam" and phase ~= "caught" and phase ~= "west" and phase ~= "pursuit"
-        and phase ~= "downed" and phase ~= "ledge" and phase ~= "finale" and phase ~= "flee" then
+        and phase ~= "downed" and phase ~= "ledge" and phase ~= "finale" and phase ~= "flee" and phase ~= "blue" then
         danger = 0
     end
     dangerShown = dangerShown + (danger - dangerShown) * math.min(1, realDt * 3)
@@ -4808,7 +6311,7 @@ end
 
 function chase.status()
     if not chase.active then
-        return "chase: off (F1 from the start, shift + F1 from RUN!, alt + F1 from the bridge, alt + shift + F1 from the footpath, ctrl + shift + F1 from the ledge)"
+        return "chase: off (F1 from the start, shift + F1 from RUN!, alt + F1 from the bridge, alt + shift + F1 from the footpath, ctrl + shift + F1 from the ledge, ctrl + alt + F1 above the next stairs)"
     end
     local s = "chase: " .. tostring(phase)
     if race and phase == "pursuit" then
@@ -4818,6 +6321,9 @@ function chase.status()
     end
     if race and phase == "run" then
         s = s .. string.format("  figure: %s  %.1f s to spare  danger %.2f", tostring(race.mode), race.left or 0, danger)
+    end
+    if phase == "blue" then
+        s = s .. "  " .. tostring(BLUE.step)
     end
     if phase == "ledge" or phase == "finale" then
         s = s .. string.format("  %.0f px to the road%s  danger %.2f", LEDGE.toRoad(player.x + 6, player.y + 1),

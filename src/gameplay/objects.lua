@@ -5,6 +5,7 @@ objectsManager.trees = {}
 local worldManagement = require("src/gameplay/worldmanager")
 local file = require("src/system/data")
 local rockthrow = require("src/gameplay/rockthrow")
+local focusview = require("src/gameplay/focusview")
 
 -- Save stone: savestone.png is one row of 34x46 frames. Frame 1 is the plain stone. Once it is
 -- activated, the next SAVESTONE_LIGHT_FRAMES frames light its runes up one by one, and the frames
@@ -573,6 +574,7 @@ function objectsManager.draw(drawLayer)
     end
     table.sort(moving, function(a, b) return a.baseY < b.baseY end)
     local f = 1
+    local seeing = focusview.active() -- in focus mode stones show clear (rockthrow.drawSeen)
     local function inLayer(baseY)
         return (drawLayer == 1 and baseY <= player.y) or (drawLayer == 2 and baseY > player.y)
     end
@@ -600,6 +602,12 @@ function objectsManager.draw(drawLayer)
                 else
                     love.graphics.setColor(1, 1, 1, alpha)
                     love.graphics.draw(tree.image, tree.quad, tree.x, tree.y)
+                    if seeing and tree.rock then
+                        local k = focusview.at(tree.x + 24, tree.y + 40) * alpha
+                        if k > 0.01 then
+                            rockthrow.seeRock(tree, k)
+                        end
+                    end
                 end
             end
         end

@@ -76,6 +76,7 @@ local SOUNDS = {
     plank = { files = { "plank" }, volume = 0.9 },    -- it strikes planks: a fence, a barrel, a crate, a cart, a stall
     soft = { files = { "soft" }, volume = 0.9 },      -- it strikes something soft: hay, a bush, sacks
     splash = { files = { "splash" }, volume = 0.9 },  -- it falls into water
+    buzz = { files = { "buzz" }, volume = 0.9 },      -- (the chase) Kane's own stone shaking in his pouch
 }
 -- What the things on the map are made of, for the sound a rock makes striking them: whole tilesets, else by the name
 -- of the collision box (the names in the tilesets). Everything else is stone (cliffs, walls, buildings, rocks).
@@ -989,6 +990,45 @@ function rockthrow.drawGlowing(image, quad, x, y, g, alpha)
     worldLook()
 end
 
+-- In focus mode the stone's power lets him see stone: a stone stays clear in the grey, in its own colours and without
+-- the mist, with a cyan rim round it and its cracks faintly lit, brighter on the look's heartbeat. k: how much of the
+-- look is on it (focusview.at); glowQuad: its cracks (rocks_parts.png row 3), if it has them; ox, oy: the draw's
+-- origin; rim: false when the power's outline is already round it
+function rockthrow.drawSeen(image, quad, x, y, k, glowQuad, ox, oy, rim)
+    local beat = math.min(1, require("src/gameplay/focusview").beat())
+    ox, oy = ox or 0, oy or 0
+    if rim ~= false then
+        love.graphics.setShader(silhouette)
+        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], 0.1 * k)
+        for _, o in ipairs({ { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
+            love.graphics.draw(image, quad, x + o[1], y + o[2], 0, 1, 1, ox, oy)
+        end
+        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], (0.42 + 0.3 * beat) * k)
+        for _, o in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+            love.graphics.draw(image, quad, x + o[1], y + o[2], 0, 1, 1, ox, oy)
+        end
+    end
+    love.graphics.setShader()
+    love.graphics.setColor(1, 1, 1, k)
+    love.graphics.draw(image, quad, x, y, 0, 1, 1, ox, oy)
+    if glowQuad then
+        love.graphics.setBlendMode("add")
+        love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], (0.14 + 0.3 * beat) * k)
+        love.graphics.draw(image, glowQuad, x, y, 0, 1, 1, ox, oy)
+        love.graphics.setBlendMode("alpha")
+    end
+    love.graphics.setColor(1, 1, 1, 1)
+    worldLook()
+end
+
+-- a rock lying on the map (objects.lua), in focus mode: its stone alone (rocks_parts.png) over the tile, clear
+function rockthrow.seeRock(entry, k)
+    local q = partsQuads and partsQuads[entry.tile]
+    if q then
+        rockthrow.drawSeen(partsImage, q.body, entry.x, entry.y, k, q.glow)
+    end
+end
+
 -- one thrown rock, sorted with the trees and the player by its foot (objects.lua calls this)
 function rockthrow.drawRock(r)
     local q = partsQuads[r.entry.tile]
@@ -1044,6 +1084,11 @@ function rockthrow.drawRock(r)
     end
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(partsImage, q.body, x, y)
+    -- in focus mode it shows clear (its cracks lit by the look only if the power isn't already lighting them)
+    local seen = require("src/gameplay/focusview").at(x + CELL / 2, y + FOOT_Y + r.z)
+    if seen > 0.01 then
+        rockthrow.drawSeen(partsImage, q.body, x, y, seen, g <= 0 and q.glow or nil, 0, 0, g <= 0)
+    end
     love.graphics.setShader()
     if g > 0 then
         -- its cracks and pits light up

@@ -109,6 +109,8 @@ function love.keypressed(key)
             if love.keyboard.isDown("lctrl") or love.keyboard.isDown("rctrl") then
                 if shift then
                     chase.start("ledge") -- ctrl + shift + F1: from the foot of the far stairs (the fight on the rim)
+                elseif love.keyboard.isDown("lalt") or love.keyboard.isDown("ralt") then
+                    chase.start("blue") -- ctrl + alt + F1: from just above the next stairs (the stone reacts)
                 elseif chase.active then
                     chase.stop() -- ctrl + F1: stop it
                 end
