@@ -839,7 +839,7 @@ local function kaneAnim(kind, dir)
     local want, old = player.animations[kind .. "_" .. dir], player.anim
     if want ~= old then
         if want.isWalk and old and old.isWalk then
-            want.position, want.timer = old.position, old.timer -- turning while walking: the same step
+            player.carryStep(want, old) -- turning while walking (or out of the run): the same step
         elseif want.isWalk then
             want:gotoFrame(1)
         end

@@ -25,20 +25,40 @@ function player.setDir(d)
     if d:find("up") then player.isUp = true elseif d:find("down") then player.isUp = false end
 end
 
--- standing, walking or swimming, facing player.dir
+-- from one walk (or run) to another, or one swim to another: carry on with the same step. The walk and the run have
+-- the same frames in the same order (1 the left foot comes down, ...) but not the same times (the run's frames are
+-- not all as long), so the other one picks up on the same frame, as far into it; one with another number of frames
+-- (an old 4-frame skin's walk) at the same point of the cycle.
+function player.carryStep(want, old)
+    if #want.frames == #old.frames then
+        local i = old.position
+        local u = (old.timer - old.intervals[i]) / old.durations[i]
+        u = math.max(0, math.min(u, 0.999))
+        want.position = i
+        want.timer = want.intervals[i] + u * want.durations[i]
+    else
+        want.timer = old.timer / old.totalDuration * want.totalDuration
+        want:update(0) -- finds the frame for that time
+    end
+end
+
+-- standing, walking, running (sprinting) or swimming, facing player.dir
 function player.pickAnimation()
     local kind = "idle_"
     if player.isSwimming == true then
         kind = "swim_"
     elseif player.isMoving then
         kind = "walk_"
+        if player.animations["run_" .. player.dir] and player.sprinting() then
+            kind = "run_"
+        end
     end
     local want = player.animations[kind .. player.dir]
     if want ~= player.anim then
         local old = player.anim
         if (want.isWalk and old and old.isWalk) or (want.isSwim and old and old.isSwim) then
-            -- turning while walking/swimming: carry on with the same step
-            want.position, want.timer = old.position, old.timer
+            -- turning while walking/swimming, or going from the walk into the run and back
+            player.carryStep(want, old)
         elseif want.isWalk then
             -- starting to walk: always the left foot first
             want:gotoFrame(1)
@@ -79,11 +99,62 @@ function player.makeWalk(imageData)
         walk.isWalk = true
         player.animations["walk_" .. d] = walk
     end
+    player.makeRun(imageData)
     -- older names, still used by other code
     player.animations.downRight = player.animations.walk_down_right
     player.animations.downLeft  = player.animations.walk_down_left
     player.animations.upRight   = player.animations.walk_up_right
     player.animations.upLeft    = player.animations.walk_up_left
+end
+
+-- The run (sprinting): 6 frames per direction in rows 15-22 (player.DIRS order), columns 1-6, RUN_TIMES long (a step
+-- every 0.24 s, a 0.48 s cycle). The same steps as the walk, so he can go from one into the other mid-step: 1 his left
+-- foot comes down just ahead of his hips, the other leg folded up behind, 2 the weight on it (the body at its
+-- lowest), 3 the leap: pushed off, the legs spread, the feet off the ground, held a moment, 4-6 the same with the
+-- right foot. He leans forward, the arms pump. A skin without them (256x560, or nothing drawn there) sprints with its
+-- walk, played SPRINT times as fast (player.movement).
+player.RUN_TIMES = { 0.05, 0.06, 0.13, 0.05, 0.06, 0.13 }
+player.RUN_ROW = 15
+function player.makeRun(imageData)
+    local has = player.grid and player.spriteSheet and player.spriteSheet:getHeight() >= (player.RUN_ROW + 7) * 40
+    if has and imageData then
+        has = false
+        for y = (player.RUN_ROW - 1) * 40, (player.RUN_ROW + 7) * 40 - 1, 2 do
+            for x = 0, 6 * 32 - 1 do
+                local _, _, _, a = imageData:getPixel(x, y)
+                if a > 0 then
+                    has = true
+                    break
+                end
+            end
+            if has then break end
+        end
+    end
+    for i, d in ipairs(player.DIRS) do
+        local run = nil
+        if has then
+            run = anim8.newAnimation( player.grid('1-6', player.RUN_ROW + i - 1), player.RUN_TIMES )
+            run.steps = { [1] = true, [4] = true }
+            run.isWalk = true -- footsteps.lua, and turning or switching keeps the step
+            run.isRun = true
+        end
+        player.animations["run_" .. d] = run
+    end
+end
+
+-- A skin (a dropped or saved player sheet): 256x880, or 256x560 from before the run (made 880 tall with empty rows,
+-- so the frames sit where the game's own sheet has them). Returns the image and its pixels, or nil if it doesn't fit.
+function player.skinImage(imageData)
+    local w, h = imageData:getDimensions()
+    if w ~= 256 or (h ~= 560 and h ~= 880) then
+        return nil
+    end
+    if h == 560 then
+        local tall = love.image.newImageData(256, 880)
+        tall:paste(imageData, 0, 0, 0, 0, 256, 560)
+        imageData = tall
+    end
+    return love.graphics.newImage(imageData), imageData
 end
 
 -- turn towards an angle (used when attacking)
@@ -122,9 +193,10 @@ function player.load()
     player.spriteSheetfocus = love.graphics.newImage("assets/textures/entities/player/playerfocus.png")
     player.shadow = love.graphics.newImage("assets/textures/entities/player/shadow.png")
     player.sheet = player.spriteSheet
-    -- 32x40 frames, 8 columns x 14 rows (256x560). Rows 1-8: one per direction (player.DIRS order):
+    -- 32x40 frames, 8 columns x 22 rows (256x880). Rows 1-8: one per direction (player.DIRS order):
     -- column 1 standing, columns 2-7 walking (see player.makeWalk).
     -- Rows 9-12: swimming, 4 frames per direction, two directions per row. Row 13 death, row 14 focus.
+    -- Rows 15-22: running (sprinting), one per direction, columns 1-6 (see player.makeRun).
     player.grid = anim8.newGrid(32, 40, player.spriteSheet:getWidth(), player.spriteSheet:getHeight())
     player.animations = {
         focus = anim8.newAnimation( player.grid('1-5', 14), 0.3 ),
@@ -217,8 +289,8 @@ function player.update(dt)
 end
 
 -- Sprint: holding the sprint key (left shift; on a controller the left shoulder button) makes him SPRINT times as fast.
--- He keeps his walk, played SPRINT times as fast too, so his feet don't slide (and the footsteps, which follow its
--- frames, come faster). Not while swimming.
+-- He runs (player.makeRun: leaning forward, the arms pumping, a step every 0.24 s; the footsteps follow its frames);
+-- a skin without the run keeps its walk, played SPRINT times as fast. Not while swimming or afraid.
 player.SPRINT = 1.5
 function player.sprinting()
     if player.isSwimming or player.fear then
@@ -374,9 +446,12 @@ function player.movement(dt)
         player.pickAnimation()
     end
     if (player.focusAnim == true or player.isMoving) == true and player.isDead == false then
-        -- the footsteps follow its frames (footsteps.lua); sprinting plays the walk faster
+        -- the footsteps follow its frames (footsteps.lua); sprinting runs (the run's own pace), or with a skin that
+        -- has no run plays the walk faster
         local rate = 1
-        if player.isMoving and player.sprinting() then
+        if player.anim.isRun then
+            rate = 1
+        elseif player.isMoving and player.sprinting() then
             rate = player.SPRINT
         elseif player.fear then
             rate = 0.5 -- small, hesitant steps

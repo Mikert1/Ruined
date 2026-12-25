@@ -252,15 +252,16 @@ function love.filedropped(droppedFile)
             fileData = droppedFile:read("data")
             local imgData = love.image.newImageData(fileData)
             file.settings.saveTexturePack(imgData)
-            local img = love.graphics.newImage(imgData)
-            if img:getWidth() == 256 and img:getHeight() == 560 then
+            -- 256x880, or 256x560 from before the run (it then sprints with its walk)
+            local img, tall = player.skinImage(imgData)
+            if img then
                 print("[Info  ] dimentions are oke.")
                 player.spriteSheet = img
-                player.makeWalk(imgData) -- a skin drawn for the old 4-frame walk keeps that walk
+                player.makeWalk(tall) -- a skin drawn for the old 4-frame walk keeps that walk
                 print("[Info  ] Succesfully changed your skin")
             else
-                print("[Warn  ] your file is" .. img:getWidth() .. "x" .. img:getHeight())
-                print("try a image whith the dimentions 256x560")
+                print("[Warn  ] your file is" .. imgData:getWidth() .. "x" .. imgData:getHeight())
+                print("try a image whith the dimentions 256x880 (or 256x560 without the run)")
             end
         else
             print("[Warn  ] try a png file")

@@ -362,10 +362,11 @@ end
 
 function file.settings.loadTexturePack()
     if love.filesystem.getInfo("player.png") then
-        local imageData = love.filesystem.newFileData("player.png")
-        local image = love.graphics.newImage(imageData)
-        -- only use a saved skin made for the current 8-direction sheet layout (older 256x224 and 256x448 skins don't fit)
-        if image:getWidth() == 256 and image:getHeight() == 560 then
+        local imageData = love.image.newImageData(love.filesystem.newFileData("player.png"))
+        -- only use a saved skin made for the current 8-direction sheet layout (older 256x224 and 256x448 skins don't
+        -- fit): 256x880, or 256x560 from before the run (player.skinImage)
+        local image = player.skinImage(imageData)
+        if image then
             player.spriteSheet = image
         end
     end
