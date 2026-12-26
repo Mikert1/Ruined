@@ -397,10 +397,22 @@ local routeSegs, routeLen = segments(ROUTE)
 WALL.segs = segments(WALL.path)
 
 -- ------------------------------------------------------------------ pictures
-local masterImage, masterQuad, figureImage, figureQuads, silhouette, partsImage, boulderQuad
+local figureImage, figureQuads, silhouette, partsImage, boulderQuad
+
+-- The master: his own sheet (since 2026-12-26; until then the sketch's drawing, only moved and tilted), laid out like
+-- the player's: 32x40 frames, the soles on row 38 and his middle on column 16, a row per direction (DIR_ROW), column 1
+-- standing, columns 2-7 the walk (his left foot comes down on 1, the right one on 4). Which way he faces and his steps
+-- follow from how the scene moves him (MASTER.update). The scene sets, when it matters:
+--   master.face     what he looks at while he stands: "kane", a direction ("right"), or anything with x and y
+--   master.watch    he keeps his eyes on that while he moves too (backing away from it, he walks backwards)
+--   master.air      thrown, leaping or tumbling: no steps, he keeps facing the way he did
+--   master.crouch   crouching, like Kane behind the wall (the body lower over his boots)
+--   master.low      he is down and stays down: lifting his head he only raises his upper body, his legs lie still
+local MASTER = { FRAME = 0.08, PACE = { 80, 98.7, 100, 98.7, 80, 98.7, 100, 98.7 }, LYING = 8, TURN = math.rad(28),
+    HIP = 27 }
 
 local function loadImages()
-    if masterImage then
+    if MASTER.image then
         return
     end
     -- the boulder the figure rides out of the river: boulder c's stone alone (rocks_parts.png row 0: no shadow, tufts
@@ -469,18 +481,21 @@ local function loadImages()
     BLUE.bedQuads = { love.graphics.newQuad(BLUE.rockCol * 48, 96, 48, 48, partsImage:getDimensions()),
         love.graphics.newQuad(BLUE.rockCol * 48, 48, 48, 48, partsImage:getDimensions()) }
     BLUE.rockGlow = love.graphics.newQuad(BLUE.rockCol * 48, 144, 48, 48, partsImage:getDimensions())
-    -- the master: the sketch's drawing (props.png, cell 22), without its drawn shadow, which would tilt with him
-    local data = love.image.newImageData("assets/textures/world/sketch/props.png")
-    local cell = love.image.newImageData(48, 48)
-    cell:paste(data, 0, 0, 22 * 48, 0, 48, 48)
-    cell:mapPixel(function(_, _, r, g, b, a)
-        if a < 0.8 then
-            return 0, 0, 0, 0
+    -- the master: MASTER.quads[row][frame], 0 standing, 1-6 the walk; parts[row]: of his standing frame the body over
+    -- the boots and the boots (crouching), the upper body and what is under the hip (raising himself)
+    MASTER.image = love.graphics.newImage("assets/textures/entities/master/master.png")
+    MASTER.quads, MASTER.parts = {}, {}
+    for row = 1, 8 do
+        local function part(col, y0, h)
+            return love.graphics.newQuad(col * 32, (row - 1) * 40 + y0, 32, h, MASTER.image:getDimensions())
         end
-        return r, g, b, a
-    end)
-    masterImage = love.graphics.newImage(cell)
-    masterQuad = love.graphics.newQuad(0, 0, 48, 48, 48, 48)
+        MASTER.quads[row] = {}
+        for col = 0, 6 do
+            MASTER.quads[row][col] = part(col, 0, 40)
+        end
+        MASTER.parts[row] = { body = part(0, 0, 31), boots = part(0, 33, 7), upper = part(0, 0, MASTER.HIP + 1),
+            legs = part(0, MASTER.HIP, 40 - MASTER.HIP) }
+    end
     figureImage = love.graphics.newImage("assets/textures/entities/figure/figure.png")
     figureQuads = {}
     for i = 0, figureImage:getWidth() / 48 - 1 do
@@ -499,15 +514,19 @@ end
 -- the surface (z < 0) is seen through the water (water.drawSunk)
 local function person(image, quad)
     local a = { x = 0, y = 0, z = 0, r = 0, baseY = 0, image = image, quad = quad, alpha = 1, flash = 0 }
+    -- its picture, its feet at (x, y), turned round them (the master's: MASTER.put)
+    function a.put(self, x, y)
+        love.graphics.draw(self.image, type(self.quad) == "function" and self.quad() or self.quad, x, y, self.r, 1, 1,
+            24, 43)
+    end
     -- tint: {r, g, b, a} to multiply its colours by (seen through the water)
     function a.body(self, tint)
         local x, y = math.floor(self.x + 0.5), math.floor(self.y + 0.5)
         local ta = self.alpha * (tint and tint[4] or 1)
         love.graphics.setColor(1, 1, 1, ta)
         if not self.noShadow and not self.wet then
-            love.graphics.draw(player.shadow, x - 6, y - 1)
+            love.graphics.draw(player.shadow, x - 6 + (self.shadowX or 0), y - 1)
         end
-        local q = type(self.quad) == "function" and self.quad() or self.quad
         local dy = math.floor(self.y - self.z + 0.5)
         if self.aura and self.aura > 0 and not tint then
             -- its power showing round it (the figure, angry): a cyan outline, flickering
@@ -515,17 +534,17 @@ local function person(image, quad)
             local p = (0.55 + 0.3 * math.sin(love.timer.getTime() * 23)) * self.aura * ta
             love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], p)
             for _, o in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
-                love.graphics.draw(self.image, q, x + o[1], dy + o[2], self.r, 1, 1, 24, 43)
+                self:put(x + o[1], dy + o[2])
             end
             love.graphics.setShader()
             require("src/gameplay/focusview").resume()
         end
         love.graphics.setColor(tint and tint[1] or 1, tint and tint[2] or 1, tint and tint[3] or 1, ta)
-        love.graphics.draw(self.image, q, x, dy, self.r, 1, 1, 24, 43)
+        self:put(x, dy)
         if self.flash > 0 then
             love.graphics.setShader(silhouette)
             love.graphics.setColor(1, 1, 1, math.min(1, self.flash / 0.08) * ta)
-            love.graphics.draw(self.image, q, x, dy, self.r, 1, 1, 24, 43)
+            self:put(x, dy)
             love.graphics.setShader()
             require("src/gameplay/focusview").resume()
         end
@@ -547,7 +566,31 @@ end
 local master, figure, stoneItem, boulder, pine
 local eyes = 1 -- the figure's eyes: 1 lit, 2 dim, 3 dark
 
--- The master's sword, for cutting the bridge (a stand-in: he will be replaced, so it is a few pixels, no frames):
+MASTER.HAND = { -7, 6, 7, 6, 7, -6, -7, -6 } -- (per row) his sword hand, px beside his middle
+
+-- the master's picture, his feet at (x, y): his frame, turned round his feet (exactly a quarter when he lies: a few
+-- degrees off it, every row of pixels breaks), or in two parts: crouching, or raising his upper body off the ground
+function MASTER.put(self, x, y)
+    local r = self.r
+    local quarter = math.floor(r / (math.pi / 2) + 0.5) * math.pi / 2
+    if math.abs(r - quarter) < 0.1 and math.abs(math.sin(quarter)) > 0.5 then
+        r = quarter
+    end
+    local P = MASTER.parts[self.row]
+    if self.low and r > -1.47 and r < -0.5 then
+        -- his legs lie still; the upper body turns up round the lower side of his hip
+        love.graphics.draw(self.image, P.legs, x, y, -math.pi / 2, 1, 1, 16, 38 - MASTER.HIP)
+        local up = -math.pi / 2 + (r + 1.47) * 1.7
+        love.graphics.draw(self.image, P.upper, x + MASTER.HIP - 38, y + 4, up, 1, 1, 12, MASTER.HIP)
+    elseif self.crouch and self.frame == 0 and r == 0 then
+        love.graphics.draw(self.image, P.boots, x, y, 0, 1, 1, 16, 5)
+        love.graphics.draw(self.image, P.body, x, y + 4, 0, 1, 1, 16, 38)
+    else
+        love.graphics.draw(self.image, MASTER.quads[self.row][self.frame], x, y, r, 1, 1, 16, 38)
+    end
+end
+
+-- The master's sword, for cutting the bridge (a stand-in: a few pixels in his hand, no frames of his own yet):
 -- master.sword = {a = the blade's angle (0 east, turning clockwise), slash = s since the cut (its white arc); or, a
 -- swing in the fight on the rim: arc0 where it started, arcA its arc's alpha}
 local function drawSword(self, x, dy)
@@ -555,10 +598,11 @@ local function drawSword(self, x, dy)
     if not s then
         return
     end
-    -- his hand: right of his body, at his waist, turned with him
+    -- his hand: in front of him at his waist (MASTER.HAND, by the way he faces), turned with him
     local r = self.r
-    local hx = x + 5 * math.cos(r) + 14 * math.sin(r)
-    local hy = dy + 5 * math.sin(r) - 14 * math.cos(r)
+    local hand = (MASTER.HAND[self.row] or 5) * (s.behind and -1 or 1)
+    local hx = x + hand * math.cos(r) + 14 * math.sin(r)
+    local hy = dy + hand * math.sin(r) - 14 * math.cos(r)
     love.graphics.setShader()
     if s.arc0 and (s.arcA or 0) > 0 and math.abs(s.a - s.arc0) > 0.2 then
         -- a swing in the fight on the rim (LEDGE.swing): a white arc from where it started to the blade, fading
@@ -587,6 +631,9 @@ local function drawSword(self, x, dy)
         love.graphics.setLineWidth(1)
     end
     local ca, sa = math.cos(s.a), math.sin(s.a)
+    if not s.arc0 and not s.slash and not s.behind and sa < 0 and ca * hand < 0 then
+        ca = -ca -- held up: always leaning the way he faces, not across his face
+    end
     love.graphics.setColor(0.32, 0.24, 0.16, 1) -- the grip
     for i = -3, -1 do
         love.graphics.rectangle("fill", math.floor(hx + ca * i + 0.5), math.floor(hy + sa * i + 0.5), 1, 1)
@@ -677,8 +724,9 @@ local function makeCast()
     loadImages()
     boulder = makeBoulder()
     pine = nil
-    master = person(masterImage, masterQuad)
-    master.extra = drawSword
+    master = person(MASTER.image)
+    master.put, master.extra = MASTER.put, drawSword
+    master.row, master.frame, master.step, master.still, master.face = 1, 0, 0, 0, "kane"
     -- (figure.angry: frame 7 or 8 of figure.png, its eyes narrowed; otherwise by its eyes, standing or kneeling)
     figure = person(figureImage, function() return figureQuads[figure.angry or (eyes + (figure.kneel and 3 or 0))] end)
     figure.hidden = true
@@ -871,6 +919,74 @@ local function kaneAnim(kind, dir)
 end
 
 local DIR_ROW = { down = 1, down_right = 2, right = 3, up_right = 4, up = 5, up_left = 6, left = 7, down_left = 8 }
+
+-- the row of the sheet for a way on the screen: they run from down (90 degrees) towards right (0), 45 degrees each;
+-- `row` (the one he has now) stays until the way is over MASTER.TURN off it, so he doesn't flicker between two
+function MASTER.rowOf(dx, dy, row)
+    local a = math.pi / 2 - math.atan2(dy, dx)
+    if row and math.abs((a - (row - 1) * math.pi / 4 + math.pi) % (2 * math.pi) - math.pi) <= MASTER.TURN then
+        return row
+    end
+    return math.floor(a / (math.pi / 4) + 0.5) % 8 + 1
+end
+
+-- Once a frame, after the scene has moved him: on his feet and moving he walks the way he goes, his steps as fast as
+-- he goes (his walk's own frames bob him, so the scene's bob is left out: his feet stay on his shadow); standing he
+-- turns to master.face. Lying he is on his back and side, his face to be seen
+function MASTER.update(dt)
+    local m = master
+    local dx, dy = m.x - (m.px or m.x), m.y - (m.py or m.y)
+    local d = math.sqrt(dx * dx + dy * dy)
+    m.px, m.py = m.x, m.y
+    m.shadowX = math.floor(math.sin(m.r) * 13 + 0.5) -- (lying: under his body, not under his feet)
+    if m.air or math.cos(m.r) < 0.6 or m.z >= 3 then
+        m.frame, m.step, m.vx = 0, 0, nil
+        if not m.air and math.cos(m.r) < 0.35 then
+            m.row = MASTER.LYING
+        end
+        return
+    end
+    -- what he looks at
+    local lx, ly
+    if m.face == "kane" then
+        lx, ly = kane()
+        lx, ly = lx - m.x, ly - m.y
+    elseif type(m.face) == "table" then
+        lx, ly = m.face.x - m.x, m.face.y - m.y
+    end
+    if lx and lx * lx + ly * ly < 9 then
+        lx = nil -- (right on top of him: he keeps the way he faces)
+    end
+    if dt > 0 and d < 30 and d / dt > 8 then -- (further in one frame: the scene put him somewhere)
+        local k = m.vx and math.min(1, dt * 18) or 1
+        m.vx, m.vy = (m.vx or 0) + (dx / dt - (m.vx or 0)) * k, (m.vy or 0) + (dy / dt - (m.vy or 0)) * k
+        local back = false
+        if m.watch and lx then
+            m.row = MASTER.rowOf(lx, ly, m.row)
+            back = lx * dx + ly * dy < 0
+        else
+            m.row = MASTER.rowOf(m.vx, m.vy, m.row)
+        end
+        if m.still > 0 then
+            m.step = 0
+        end
+        m.still = 0
+        local rate = math.max(0.4, math.min(1.75, d / dt / MASTER.PACE[m.row]))
+        m.step = (m.step + dt * rate * (back and -1 or 1)) % (6 * MASTER.FRAME)
+        m.frame = math.floor(m.step / MASTER.FRAME) % 6 + 1
+        m.z = 0
+    else
+        m.still = m.still + dt
+        if m.still > 0.05 then
+            m.frame, m.vx = 0, nil
+            if lx then
+                m.row = MASTER.rowOf(lx, ly, m.row)
+            elseif DIR_ROW[m.face] then
+                m.row = DIR_ROW[m.face]
+            end
+        end
+    end
+end
 
 -- part of his standing frame for a direction: rows y0 .. y0 + h - 1
 local function frameQuad(dir, y0, h)
@@ -1988,6 +2104,7 @@ local function kick()
         master.z = lerp(z1, 0, p * p)
         master.r = lerp(1.3, 0, p)
     end)
+    master.air = false
     fx.dust(master.x - 4, master.y, -12, 2, 0.5)
     fx.dust(master.x + 4, master.y, 12, 2, 0.5)
     fx.play("skid", master.x, master.y, 0.6, 1.1)
@@ -2106,6 +2223,7 @@ ambush = function()
         end
         -- the leap: at full speed, feet first, through the hole
         beat.leap = true
+        master.air = true
         local mx0, my0, mz0, mr0 = master.x, master.y, master.z, master.r
         during(LEAP_TIME, function(p)
             -- his feet (the point he turns round) at its side, at its middle
@@ -2635,7 +2753,7 @@ local function carry()
             master.sword.a = lerp(-0.6, -1.1, at(C.sword, C.sword + 0.2))
             if t >= C.wind then
                 local u = at(C.wind, C.wind + 0.15)
-                master.sword.a = lerp(-1.1, -1.7, u)
+                master.sword.a = lerp(-1.1, -1.35, u)
                 master.r = lerp(0, -0.1, u)
             end
         elseif t >= C.dive + C.flee then
@@ -2644,7 +2762,8 @@ local function carry()
             master.z = math.abs(math.sin(clock * 16)) * 1.4
             master.r = -0.22 -- leaning into his run
             if master.sword then
-                master.sword.a = lerp(master.sword.a, 2.4, math.min(1, frameDt * 12))
+                master.sword.a = lerp(master.sword.a, 0.5, math.min(1, frameDt * 12))
+                master.sword.behind = true -- trailing behind him
             end
             puff = puff - frameDt
             if puff <= 0 then
@@ -2691,6 +2810,7 @@ local function carry()
     -- heels; he comes down, bounces once and skids onto his back
     spawn(function()
         local mx, my, mz, mr = master.x, master.y, master.z, master.r
+        master.air = true
         local P = MASTER_PUSHED
         local lx, ly = lerp(mx, P[1], 0.78), lerp(my, P[2], 0.78) -- where he first comes down
         local bx, by = lerp(mx, P[1], 0.9), lerp(my, P[2], 0.9)   -- and after his bounce
@@ -2700,6 +2820,7 @@ local function carry()
             master.z = lerp(mz, 0, p) + math.sin(p * math.pi) * 20
             master.r = lerp(mr, -1.5 - 2 * math.pi, p) -- a full turn and more, head over heels
         end)
+        master.air = false
         fx.shake(0.4)
         fx.play("soft", lx, ly, 0.8, 0.7)
         fx.dust(lx, ly, -30, 0, 0.55)
@@ -3333,19 +3454,20 @@ local function overTheBridge()
         end
         return figure.x, figure.y
     end }
+    master.face = "right" -- (the bridge)
     walk(master, { MASTER_CUT }, 110)
     local kx = kane()
     look((kx + BRIDGE.x + 60) / 2, 196, 4, 1.25)
     -- the sword out and up, and down across the ropes
     master.sword = { a = -0.6 }
     during(0.22, function(p)
-        master.sword.a = lerp(-0.6, -2.5, p)
+        master.sword.a = lerp(-0.6, -1.6, p)
         master.r = lerp(0, -0.12, p)
     end)
     wait(0.12)
     fx.play("launch", MASTER_CUT[1] + 12, MASTER_CUT[2], 0.35, 1.9) -- the swing
     during(0.07, function(p)
-        master.sword.a = lerp(-2.5, 1.0, p)
+        master.sword.a = lerp(-1.6, 1.0, p)
         master.r = lerp(-0.12, 0.22, p)
     end)
     master.sword.slash = 0
@@ -3425,6 +3547,9 @@ local function updateBridge(dt)
         if back >= 26 then
             break
         end
+    end
+    if back < 26 then
+        tx, ty = master.x, master.y -- (Kane has only just set off: he waits, or he would walk right into him)
     end
     local d = dist(master.x, master.y, tx, ty)
     if d > 0.5 then
@@ -3837,6 +3962,7 @@ function part.startLedge()
     BLUE.sadN, BLUE.sadAt = 0, nil
     master.hidden, master.r, master.z, master.alpha, master.noShadow, master.sword = true, 0, 0, 1, false, nil
     master.x, master.y, master.v = LEDGE.masterFrom[1], LEDGE.masterFrom[2], 0
+    master.face, master.watch, master.air, master.crouch, master.low = figure, false, false, false, false
     figure.kneel, figure.r, figure.z, figure.v = false, 0, 0, 0
     spawn(LEDGE.fight)
 end
@@ -3894,10 +4020,12 @@ function LEDGE.onLedge(x, y)
     return math.max(G[1], math.min(G[2], x)), math.max(G[3], math.min(G[4], y))
 end
 
--- the master is driven d px away from it in t s (hop px up, tilted back by tilt, righting himself), his feet
+-- the master is driven d px away from it in t s (hop px up, tilted by tilt, righting himself: he faces it, west, so
+-- under 0 he leans into it, over 0 it knocks him back), his feet
 -- scraping up dust
 function LEDGE.pushed(d, t, hop, tilt)
     local M = master
+    M.air = true -- (skidding, no steps)
     local ax, ay = LEDGE.away()
     local x0, y0 = M.x, M.y
     local x1, y1 = LEDGE.onLedge(x0 + ax * d, y0 + ay * d)
@@ -3909,7 +4037,7 @@ function LEDGE.pushed(d, t, hop, tilt)
             fx.dust(M.x, M.y, -ax * 20, -ay * 10, 0.35)
         end
     end)
-    M.r, M.z = 0, 0
+    M.r, M.z, M.air = 0, 0, false
 end
 
 -- after a hit on him: the fight holds a moment (t s), and until the stone's flicker has been seen (BLUE.sad.settle s
@@ -3949,12 +4077,12 @@ function LEDGE.fight()
         LEDGE.run(M, LEDGE.masterAt[1], LEDGE.masterAt[2], 270, 900)
         -- he throws a stone at its head
         say(M, "HEY!", { big = true, cps = 99, hold = 0.7 })
-        during(0.1, function(p) M.r = -0.25 * p end)
+        during(0.1, function(p) M.r = 0.2 * p end) -- leaning back for it
         local pb = LEDGE.pebble()
         -- from his hand to its head (the figure is 27 px tall: the stone's foot 17 px up puts it on the head)
         local x0, y0, z0 = M.x - 4, M.y, 11
         during(0.3, function(p)
-            M.r = lerp(-0.25, 0.2, math.min(1, p * 3))
+            M.r = lerp(0.2, -0.25, math.min(1, p * 3))
             pb.x, pb.y = lerp(x0, F.x + 3, p), lerp(y0, F.y + 1, p)
             pb.z = lerp(z0, 17, p) + 10 * 4 * p * (1 - p)
             pb.baseY = pb.y
@@ -3964,7 +4092,7 @@ function LEDGE.fight()
         -- drops onto the summit
         fx.play("stone", F.x, F.y, 0.45, 2.0)
         fx.star(F.x + 1, F.y - 20)
-        spawn(function() during(0.2, function(p) M.r = lerp(0.2, 0, p) end) end)
+        spawn(function() during(0.2, function(p) M.r = lerp(-0.25, 0, p) end) end)
         local bx, by, bz = pb.x, pb.y, pb.z
         during(0.42, function(p)
             pb.x, pb.y = bx + 16 * p, by - 14 * p
@@ -4009,11 +4137,12 @@ function LEDGE.fight()
     fx.ring(F.x, F.y, 3, 22, 0.5, 0.35, GLOW, 0.7)
     F.flash = 0.06
     say(M, "Your fight is with me!", { cps = 32, hold = 0.45 })
-    M.sword = { a = -0.6 }
+    M.sword = { a = -2.6 }
     spawn(function()
-        during(0.25, function(p) M.sword.a = lerp(-0.6, -1.9, p) end) -- his sword out and up
+        during(0.25, function(p) M.sword.a = lerp(-2.6, -1.9, p) end) -- his sword out and up
     end)
     LEDGE.marching = true
+    M.watch = true -- he keeps his eyes on it from here on: giving ground he walks backwards
     spawn(function()
         while LEDGE.marching do
             LEDGE.marchStep()
@@ -4135,7 +4264,7 @@ function LEDGE.fight()
     fx.play("soft", M.x, M.y, 0.9, 0.9)
     fx.star(M.x, M.y - 10)
     fx.chips(sp.x, sp.y, 4, 10, 1, 0.5, 110)
-    M.sword = nil
+    M.sword, M.air = nil, true
     -- he flies out over the edge, tumbling, to where it means him to land
     kx, ky = kane()
     local Lx, Ly = LEDGE.landing(kx, ky)
@@ -4148,7 +4277,7 @@ function LEDGE.fight()
             M.z = 46 * 4 * p * (1 - p) + 10 * (1 - p)
             M.r = -math.pi * 3 * p - 1.5 * p
         end)
-        M.z, M.r = 0, -1.5
+        M.z, M.r, M.air = 0, -1.5, false
         fx.play("land", Lx, Ly, 0.6, 0.9)
         fx.dust(Lx, Ly, fx.rand(-20, 20), 0, 0.5, 1)
     end)
@@ -4229,6 +4358,7 @@ function LEDGE.fight()
     F.z, eyes = 0, 1
     local ux, uy = LEDGE.onLedge(Lx + 12, Ly + 10)
     fx.play("soft", M.x, M.y, 0.5, 1.1)
+    M.air = true
     during(0.45, function(p)
         local e = 1 - (1 - p) ^ 2
         M.x, M.y = lerp(Lx + 13, ux, e), lerp(Ly - 4, uy, e)
@@ -4237,10 +4367,10 @@ function LEDGE.fight()
             fx.bit(M.x + fx.rand(-6, 6), M.y, 4, fx.rand(-20, 20), fx.rand(-6, 6), fx.rand(20, 50), fx.pick(fx.SOIL), 0.6)
         end
     end)
-    M.r, M.z, M.noShadow = 0, 0, false
+    M.r, M.z, M.noShadow, M.air = 0, 0, false, false
     fx.dust(M.x, M.y, 14, 4, 0.4)
-    M.sword = { a = -0.6 }
-    during(0.2, function(p) M.sword.a = lerp(-0.6, -1.9, p) end)
+    M.sword = { a = -2.6 }
+    during(0.2, function(p) M.sword.a = lerp(-2.6, -1.9, p) end)
 
     -- 3. On the ground, each only if Kane still needs long enough to the next stairs (LEDGE.beats, LEDGE.left).
     -- His trick: he comes at it again, it raises a slab in front of itself, he vaults it and lands a cut (its eyes go
@@ -4260,13 +4390,13 @@ function LEDGE.fight()
         local vx0, vy0 = M.x, M.y
         local vx1, vy1 = F.x + ax * 11, F.y + ay * 11 + 1
         fx.dust(vx0, vy0, -ax * 14, -ay * 6, 0.4)
-        M.sword = { a = -1.9 }
+        M.sword, M.air = { a = -1.9 }, true
         during(0.32, function(p)
             M.x, M.y = lerp(vx0, vx1, p), lerp(vy0, vy1, p)
             M.z = 24 * 4 * p * (1 - p)
             M.r = -math.pi * 2 * (1 - (1 - p) ^ 1.5)
         end)
-        M.r, M.z = 0, 0
+        M.r, M.z, M.air = 0, 0, false
         LEDGE.swing(-1.6, -4.0, 0.08)
         hitStop(0.09)
         F.flash, eyes = 0.14, 3
@@ -4297,7 +4427,7 @@ function LEDGE.fight()
         fx.ring(F.x, F.y - 14, 2, 14, 1, 0.15, { 1, 1, 1 }, 0.8)
         fx.play("launch", F.x, F.y, 0.6, 0.9)
         fx.shake(0.5)
-        LEDGE.pushed(30, 0.34, 6, -0.25)
+        LEDGE.pushed(30, 0.34, 6, 0.25)
         BLUE.sadFor() -- the stone in Kane's pouch feels it
         M.sword = { a = -1.9 }
         LEDGE.hold(0.2)
@@ -4322,7 +4452,7 @@ function LEDGE.fight()
         during(0.35, function(p)
             rk.z = lerp(-6, 16, 1 - (1 - p) ^ 3)
         end)
-        M.sword.a = -1.0 -- he braces, the blade across
+        M.sword.a = -2.2 -- he braces, the blade towards it
         local rx0 = rk.x
         during(0.3, function(p)
             rk.z = 16 + math.sin(clock * 6) * 1.2
@@ -4376,7 +4506,7 @@ function LEDGE.fight()
         fx.play("land", q.x, q.y, 0.8, 0.95)
         fx.shake(0.45)
         fx.chips(q.x, q.y, 10, 10, ax, ay, 120)
-        LEDGE.pushed(40, 0.42, 9, -0.35)
+        LEDGE.pushed(40, 0.42, 9, 0.35)
         BLUE.sadFor()
         M.sword = { a = -1.9 }
         LEDGE.hold(0.25)
@@ -4408,6 +4538,7 @@ function LEDGE.fight()
     -- 4. Its end: he calls to Kane, and a slab bursts up under his feet and swings him off the ledge, down onto the
     -- level below, where he lies (he will meet Kane again, later in the chase)
     phase = "finale"
+    M.face = "kane"
     say(M, "Kane! Keep going!", { cps = 30, stopAt = #"Kane! Keep go" })
     wait(0.3)
     F.flash = 0.1
@@ -4426,7 +4557,7 @@ function LEDGE.fight()
     fx.play("stone", M.x, M.y, 0.8, 0.9)
     fx.star(M.x, M.y - 14)
     fx.shake(0.8)
-    M.sword = nil
+    M.sword, M.air = nil, true
     local m1x, m1y = M.x, M.y
     local tx, ty = math.max(LEDGE.fling[1], math.min(LEDGE.fling[2], m1x - 170)), LEDGE.below
     BLUE.sadFor(true, tx, ty - 10) -- the stone feels it: its flicker reaches after him as he falls
@@ -4441,7 +4572,7 @@ function LEDGE.fight()
         LEDGE.lookAt = { lerp(LEDGE.lookAt[1], tx, frameDt * 2.5), lerp(LEDGE.lookAt[2], ty, frameDt * 2.5) }
     end)
     -- he comes down on the level below, bounces once and lies there
-    M.z, M.noShadow = 0, false
+    M.z, M.noShadow, M.air = 0, false, false
     hitStop(0.05)
     fx.shake(0.6)
     fx.play("land", tx, ty, 0.8, 0.8)
@@ -4457,7 +4588,7 @@ function LEDGE.fight()
         M.z = 5 * math.sin(math.min(1, p * 1.8) * math.pi)
         M.r = lerp(r0, math.pi * 2 - 1.5, 1 - (1 - p) ^ 2)
     end)
-    M.z, M.r = 0, -1.5
+    M.z, M.r, M.low = 0, -1.5, true
     LEDGE.down = { M.x, M.y } -- (where he lies: for later)
     wait(0.3)
     LEDGE.lookAt, LEDGE.mOut = nil, true
@@ -5952,7 +6083,7 @@ function BLUE.stage()
     part.setSummit()
     local d = LEDGE.down or BLUE.master
     master.hidden, master.x, master.y, master.z, master.r = false, d[1], d[2], 0, -1.5
-    master.alpha, master.noShadow, master.sword = 1, false, nil
+    master.alpha, master.noShadow, master.sword, master.low = 1, false, nil, true
     figure.hidden, figure.x, figure.y, figure.z, figure.alpha, figure.r = false, BLUE.from[1], BLUE.from[2], 0, 1, 0
     figure.noShadow, figure.kneel = false, false
     eyes = 1
@@ -6025,10 +6156,12 @@ local function opening()
     end)
     -- the camera drifts over to the light on the boulder
     look(lerp(KANE_GATE[1], BOULDER[1], 0.55), lerp(KANE_GATE[2], BOULDER[2], 0.55) - 22, 2.2, 1.3)
+    master.face = { x = BOULDER[1], y = BOULDER[2] } -- the master turns to it
     waitUntil(function() return rock.phase == "fly" end)
 
     -- it comes: slow, and the master throws himself at Kane
     slow(0.3, 7)
+    master.face = "kane"
     look(KANE_GATE[1] + 4, KANE_GATE[2] - 14, 9, 1.6)
     local mx0, my0 = master.x, master.y
     during(0.22, function(p)
@@ -6038,12 +6171,14 @@ local function opening()
     fx.play("soft", KANE_GATE[1], KANE_GATE[2], 0.8, 0.8)
     local kx0, ky0 = kane()
     lie()
+    master.air = true
     local mx1, my1 = master.x, master.y
     during(0.3, function(p)
         local e = 1 - (1 - p) ^ 2
         kaneAt(lerp(kx0, KANE_DOWN[1], e), lerp(ky0, KANE_DOWN[2], e))
         master.x, master.y = lerp(mx1, MASTER_DOWN[1], e), lerp(my1, MASTER_DOWN[2], e)
         master.r = lerp(-0.4, -1.45, e)
+        master.air = p < 0.6
     end)
     fx.play("skid", KANE_DOWN[1], KANE_DOWN[2], 0.5, 1.2)
     for side = -1, 1, 2 do
@@ -6062,7 +6197,10 @@ local function opening()
     say(master, "Take cover!", { hold = 0.4 })
     -- in through the gate (past the boulder's east side) and over to the east wall; Kane a moment after him, taking
     -- it in
-    spawn(function() walk(master, { { 1876, 420 }, { 1876, 358 }, { 2004, 304 }, MASTER_COVER }, 105) end)
+    spawn(function()
+        walk(master, { { 1876, 420 }, { 1876, 358 }, { 2004, 304 }, MASTER_COVER }, 105)
+        master.crouch = true -- down behind the wall, turned to Kane
+    end)
     -- the camera goes with them, on the two of them, until Kane is in cover
     local running = true
     spawn(function()
@@ -6113,6 +6251,7 @@ local function opening()
     crouch("right")
     spawn(function() walk(figure, { FIGURE_IN }, 34) end)
     local mx2, my2 = master.x, master.y
+    master.crouch, master.air = false, true
     fx.play("soft", mx2, my2, 0.9, 0.7)
     during(0.45, function(p)
         local e = 1 - (1 - p) ^ 2
@@ -6120,6 +6259,7 @@ local function opening()
         master.z = math.sin(p * math.pi) * 10
         master.r = lerp(0, -1.5, e)
     end)
+    master.air = false
     fx.dust(MASTER_HIT[1], MASTER_HIT[2], -10, 0, 0.6)
     fx.play("skid", MASTER_HIT[1], MASTER_HIT[2], 0.6, 0.9)
     waitReal(0.7)
@@ -6240,6 +6380,7 @@ function chase.update(dt, realDt)
         recordTrail(kane()) -- the cut, the rise, the smash: it walks after him on this later
     end
     wallbreak.update(dt)
+    MASTER.update(dt)
     -- the people's feet are what they sort by
     for _, a in ipairs({ master, figure, stoneItem }) do
         if a ~= stoneItem then

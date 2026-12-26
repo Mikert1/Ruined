@@ -7,7 +7,7 @@ love.window.setIcon(love.image.newImageData("assets/textures/gui/title/logo1.png
 -- love._openConsole()
 
 -- global variables
-local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain, focusview, footsteps, chase, interiors
+local file, weapon, currentWorld, worldManagement, preview, debug, title, gui, time, shader, story, scene, stone, button, settings, particle, objectsManager, rain, focusview, footsteps, chase, interiors, master
 
 local function loader()
     if loadState > 1 then
@@ -51,6 +51,7 @@ local function loader()
         minigame = require("src/gameplay/minigame")
         chase = require("src/gameplay/chase")
         interiors = require("src/gameplay/interiors")
+        master = require("src/entities/master")
 
         story.loadAssets()
         worldManagement.loadAssets()
@@ -164,6 +165,7 @@ function love.update(dt)
         settings.update()
         button:UpdateAll(dt)
         objectsManager.update(dt)
+        master.update(dt) -- the master, walking round the well in the village square (for now, to look at his sprite)
         interiors.update(dt) -- after the player moved: is he in a house (before the rain: its sound is muffled inside)
         rain.update(dt)
         focusview.update(dt)
