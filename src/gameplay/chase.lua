@@ -20,13 +20,14 @@
 -- stairs. At the far stairs two walls close in over their head: through before they shut, or it rides at him. A catch
 -- on the summit goes back to the summit road. Down the stairs, Kane walks east along the second ledge back to the
 -- straight road while the figure, about to jump down after him from the rim, is challenged by the master (a stone at
--- its head) and fights him on the rim above Kane: one-sided, and it ends with the master thrown off the rim and driven
--- into the ground in front of Kane. Then it turns to Kane: back on the road, he got away for now; anywhere else, it
--- rides at him. A catch there goes back to the foot of the stairs. Down the next stairs, Kane's own stone reacts for
--- the first time (BLUE): it wants his attention, then, as the figure rides a boulder out over the cliff and dives at
--- the master lying below, it flies out of his pouch, tears up a rock and smashes it into the boulder, knocking it off
--- course, and flies back. The figure gets up angry, for the first time. (The next part, where it goes all out, is not
--- made yet.)
+-- its head) and fights him on the rim above Kane and then on the ground beside him: one-sided, and it ends with the
+-- master swung off the ledge onto the level below. Then it turns to Kane: back on the road, he got away for now, and it
+-- turns back to the master (it isn't done with him) and walks off along the ledge to the rim over him; anywhere else,
+-- or too slow getting to the next stairs, it rides at him. A catch there goes back to the foot of the stairs. At the
+-- head of the next stairs Kane's own stone reacts for the first time (BLUE): it wants his attention, then, as the figure
+-- rides a boulder out over the cliff at the master lying below, it flies out of his pouch, tears up a rock and smashes
+-- it into the boulder, knocking it off course, and flies back. The figure gets up angry, for the first time. (The next
+-- part, where it goes all out, is not made yet.)
 -- Dev keys (keyboard.lua): F1 plays it from the start, shift + F1 from "RUN!", alt + F1 from the bridge, alt + shift +
 -- F1 from the footpath, ctrl + shift + F1 from the foot of the far stairs (the fight on the rim), ctrl + alt + F1 from
 -- just above the next stairs (the stone reacts).
@@ -200,14 +201,19 @@ local CATCH = 11         -- px: it has him
 -- and landing a cut (its eyes go out a moment; nothing: its power throws him back); a rock it tears out of the ground
 -- and drives into him, which he takes on his sword; a slab that takes his cut and is shoved into him. (Each comes only
 -- if Kane still needs more than LEDGE.beats' second number of s to the next stairs, LEDGE.left; the first is how long
--- it takes. LEDGE.beats.rim: from the stone at its head until he is out of the pit.) Its end waits for Kane: once those are done, it comes when he is LEDGE.near px from the road, or at
--- LEDGE.deadline (LEDGE.budget s after he would have got there at LEDGE.pace from where he was when the stone hit),
--- whichever is first. The master calls to Kane, and a slab bursts up under him and swings him off the ledge, down onto
--- the level below (LEDGE.fling: the x range he lands in, at y LEDGE.below), where he lies (to meet Kane again later in
--- the chase). It turns to Kane about LEDGE.after s after its end came. On the road (the normal path, LEDGE.road) he has
--- got away for now: it walks after him, and down the next stairs (south of BLUE.at) the stone reacts (BLUE).
--- Anywhere else, it rides at him (the slam). Once it is down on the ledge, touching it is a catch. A catch goes back
--- to the foot of the far stairs (part.stageLedge).
+-- it takes. LEDGE.beats.rim: from the stone at its head until he is out of the pit.) After each, once he has come to a
+-- stop, the stone in Kane's pouch feels it: a small, sad flicker of its focus (BLUE.sad). Its end waits for Kane: once
+-- those are done, it comes when he is LEDGE.near px from the road, or at LEDGE.deadline (LEDGE.budget s after he would
+-- have got there at LEDGE.pace from where he was when the stone hit), whichever is first. The master calls to Kane, and
+-- a slab bursts up under him and swings him off the ledge (the stone's flicker reaching after him), down onto the level
+-- below (LEDGE.fling: the x range he lands in, at y LEDGE.below), where he lies (to meet Kane again later in the
+-- chase). It turns to Kane about LEDGE.after s after its end came. On the road (the normal path, LEDGE.road) he has
+-- got away for now: it turns from him back to the master, who it isn't done with, and walks off along the ledge to the
+-- rim over him (BLUE.goForMaster; until 2026-12-26 it walked after Kane and turned to the master only when he called it
+-- in the next part: the user found that switch strange, it had just finished with him), and at the head of the next
+-- stairs the stone reacts (BLUE). Anywhere else, or not at the stairs' head by BLUE.deadline, it rides at him (the
+-- slam). Once it is down on the ledge, touching it is a catch. A catch goes back to the foot of the far stairs
+-- (part.stageLedge).
 local LEDGE = {
     road = { x0 = 952, x1 = 1016, y0 = 462, y1 = 780 }, endY = 758,
     rim = { 640, 428 }, masterFrom = { 952, 388 }, masterAt = { 752, 427 }, rimLine = { { 846, 427 }, { 858, 410 } },
@@ -215,7 +221,9 @@ local LEDGE = {
     volley = { { -14, -5, 5 }, { 13, -7, 7 } },
     groundBox = { 600, 936, 500, 700 }, fling = { 720, 770 }, below = 812,
     fear = 0.6, pace = 58, near = 60, budget = 0.8, after = 2.7,
-    walk = { 60, 48 }, beats = { rim = 4.7, vault = { 1.8, 3.8 }, rock = { 1.3, 3.3 }, shield = { 1.5, 3.5 } },
+    -- (beats: how long each takes, with the hold for the stone's flicker after it, LEDGE.hold; and how long Kane must
+    -- still need to the next stairs for it to come)
+    walk = { 60, 48 }, beats = { rim = 4.7, vault = { 2.2, 3.8 }, rock = { 1.9, 3.3 }, shield = { 1.9, 3.5 } },
     ahead = 1.0, zoomOut = 0.875,
 }
 -- The stone reacts (the fourth part; the user, 2026-12-23: "the first time blue reacts". Blue is Kane's stone, the one
@@ -225,15 +233,19 @@ local LEDGE = {
 -- comes out that it tries, "but players might stop walking then"). One thing at a time, each shown before the next
 -- comes (the user, 2026-12-24: "there is just too much happening ... maybe something the figure is distracted with? or
 -- it doesnt have to be all at once with some delays?"; and no figure waiting for the stone, no slow motion):
--- 1. The stone wants his attention, and tries: its focus flickers out round his pouch and falls back (BLUE.flicker;
--- until then its light shone through the leather), with a shake in his pouch, stronger each time: as the scene takes
--- him, on the stairs, and the biggest as he stops at their foot (BLUE.stopY) and looks down at it, "...?", a little
--- dizzy. The figure comes down the road after him all the while, to the stairs' head behind him (BLUE.head).
--- 2. It pulls: its focus drifts away towards the master, who lies on the level below where the slab threw him
+-- 1. The stone wants his attention, and tries. It began in the fight on the rim: each time the master was hit, a beat
+-- later its focus flickered out round his pouch, sad, leaning towards him (BLUE.sad; the user, 2026-12-25: the pulses
+-- start there, "later than the heavy fights", so there is less going on here, and "every time master gets hit maybe
+-- stone feels sad about him a small pulse of that focus mode"). Here he walks on down calmly, and as he stops at their
+-- foot (BLUE.stopY) it flickers out once more, the biggest yet (BLUE.flicker; until round 14 its light shone through
+-- the leather), with a shake in his pouch, and he looks down at it, "...?", a little dizzy. The figure is on its way to
+-- the master all the while, in view: since the end of the fight on the rim it has been walking along the ledge to the
+-- rim over him (BLUE.edge, BLUE.goForMaster).
+-- 2. It pulls: its focus reaches out from him towards the master, who lies on the level below where the slab threw him
 -- (LEDGE.down), and Kane is drawn a step after it.
--- 3. The figure is distracted: the master pushes himself up on his elbow and calls to it (BLUE.call), to draw it away
--- from Kane, and it turns from Kane and walks off along the ledge's edge to the rim over the master (BLUE.edge). It
--- never notices the stone (the user, 2026-12-24: it doesn't care, as always, until it is angry).
+-- 3. The master pushes himself up on his elbow: he sees it coming, and Kane looks up after it (until 2026-12-26 he
+-- called to it here, "Hey...!", to draw it away from Kane, who it had followed down the road; the user found that
+-- switch strange). It never notices the stone (the user, 2026-12-24: it doesn't care, as always, until it is angry).
 -- 4. The stone comes out of the pouch to float over Kane's hand (BLUE.hand; the art of him holding his hand up is
 -- coming), the camera close on him (BLUE.closeZoom), and its focus tries to take hold (the user, 2026-12-24: the ult's
 -- effect, focus, "like it wants to work but it doesnt really work"): the look of focus mode spreads out from it but
@@ -262,32 +274,42 @@ local BLUE = {
     -- when he walks), the camera closing in to walkZoom
     top = 694, lane = { 970, 998 }, slowTo = 45, slowOver = 36, walkZoom = 1.15,
     -- its focus flickering out round his pouch (BLUE.flicker): out to `to` px in rise s, at strength str, held hold s,
-    -- falling back over fall s (and fading); at: s after the scene took him; look: Kane's own look flickers on with it;
-    -- drift: it drifts this far towards the master as it falls (the pull); volume: the shake in his pouch. The mist
-    -- is thick right up to him (focusview's `near` 0: in real focus it thins round the player, and a bubble this small
-    -- would be all clear, only its glowing front showing, like sparks), its front softer (front) and less broken
-    -- (ragged) than the try's
+    -- falling back over fall s (and fading); look: Kane's own look flickers on with it; drift: as it falls it reaches
+    -- this much further towards the master, its ring leaning that way (it stays on him: until 2026-12-26 it drifted off
+    -- him, and the user saw it as not on him); volume: the shake in his pouch. The mist is thick right up to him (focusview's
+    -- `near` 0: in real focus it thins round the player, and a bubble this small would be all clear, only its glowing
+    -- front showing, like sparks), its front softer (front) and less broken (ragged) than the try's. As he stops at the
+    -- stairs' foot, then the pull (until round 16 two more came first: as the scene took him, and on the stairs)
     flicks = {
-        { to = 22, str = 0.8, rise = 0.06, hold = 0.06, fall = 0.3, volume = 0.5 },
-        { at = 0.5, to = 34, str = 0.85, rise = 0.08, hold = 0.1, fall = 0.4, volume = 0.7, look = 0.6 },
         { to = 52, str = 0.9, rise = 0.1, hold = 0.16, fall = 0.5, volume = 0.9, look = 0.9 },
         { to = 34, str = 0.85, rise = 0.06, hold = 0.06, fall = 0.55, volume = 1, look = 0.5, drift = 60 },
     },
     flickFront = 0.55, flickRagged = 0.6, flickNear = 0,
-    -- after he stops, the stone's attention and its pull take toCall s until the master's call has reached the figure
-    -- (BLUE.callAt). The figure comes down the road after Kane to the stairs' head (head), at the pace that has it there
-    -- then (stalk: px/s, between these; there before, it comes on down the stairs after him, slowly)
-    toCall = 1.82, head = { 984, 692 }, stalk = { 25, 95 },
-    -- the master: up on his elbow (elbow: his tilt; lying, -1.5), he calls (call); the camera stays on the figure turning
-    -- to him for turnHold s, then goes to Kane, close (closeZoom) while the stone comes out and takes hold of the rock
-    elbow = -1.1, call = "Hey...!", turnHold = 0.85, closeZoom = 1.7,
+    -- In the fight on the rim, each time the master is hit the stone feels it (BLUE.sadFor, from LEDGE.fight): once he
+    -- has come to a stop (delay s; at its end, as he is thrown down, `last`), a small flicker of its focus round Kane's
+    -- pouch that leans towards him as it falls back (drift px), slowly, like a sigh; a little bigger each time (to,
+    -- grow px more a hit, up to max), with a soft shake in his pouch (the same pitch each time: rising pitches would be
+    -- a tune; lower than at the stairs). None within gap s of the last; its end waits until the last one has been seen
+    -- (settle s after it); none on the rim and in the smash (the user: "later than the heavy fights")
+    sad = { delay = 0.1, gap = 0.9, settle = 0.5, to = 16, grow = 4, max = 24, str = 0.72, rise = 0.1, hold = 0.08,
+        fall = 0.65,
+        drift = 16, volume = 0.35, louder = 0.08, pitch = 0.8,
+        last = { delay = 0.4, to = 28, str = 0.8, rise = 0.1, hold = 0.12, fall = 0.8, drift = 34, volume = 0.6 } },
+    -- back on the road after the fight on the rim, he has budget s more than he needs at LEDGE.pace to get to the
+    -- stairs' head (BLUE.top), or it rides at him (BLUE.deadline). After he stops at their foot, the stone's attention,
+    -- its pull and the master seeing it come take about toStone s until the stone comes out (for the figure's pace)
+    budget = 2.0, toStone = 2.3,
+    -- the master: up on his elbow (elbow: his tilt; lying, -1.5), he sees it come (see s, Kane looking up after it);
+    -- then the camera goes to Kane, close (closeZoom) while the stone comes out and takes hold of the rock
+    elbow = -1.1, see = 0.75, closeZoom = 1.7,
     rock = { 930, 826 }, rockCol = 3,
     edge = { 836, 740 }, rise = 22, hitAt = 0.82, miss = 14,
-    -- the figure's walk to the rim: at a pace (px/s, between these) that has it there about `lead` s after the stone came
-    -- out (worked out when it turns, then again when the stone comes out), so the stone has the rock up and held about
+    -- the figure's walk to the rim (from the end of the fight on the rim): at a pace (px/s, between these) that has it
+    -- there about `lead` s after the stone came out (worked out as it walks, from how far Kane has to go at the pace he
+    -- goes; again when the scene has him, and when the stone comes out), so the stone has the rock up and held about
     -- 0.8 s before it gets there (the camera draws back to it meanwhile); its boulder comes up `onto` px ahead of it. Its
     -- charge takes T[1] s or more: T[2] + its length / T[3]
-    lead = 2.0, pace = { 34, 95 }, onto = 14, T = { 0.75, 0.5, 450 },
+    lead = 2.0, pace = { 28, 95 }, onto = 14, T = { 0.75, 0.5, 450 },
     -- the stone: out of his pouch (out s), its light takes hold of the rock (grip s), which tears free and rises (lift s,
     -- liftPx px) and is held there; it gathers (gather s) and is blasted away, shot s to the boulder. (What is left of
     -- out, grip and lift once the figure is on its way takes at most `quick` s each)
@@ -302,9 +324,9 @@ local BLUE = {
     -- the rock held by its power: a faint aura round it (2 px), its outline (1 px, true)
     AURA = { { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 },
         { 1, 0, true }, { -1, 0, true }, { 0, 1, true }, { 0, -1, true } },
-    -- ctrl + alt + F1: the master (if the fight on the rim didn't put him somewhere), the figure, Kane (a few steps
-    -- above BLUE.top)
-    master = { 756, 815 }, from = { 958, 560 }, kane = { 984, 630 },
+    -- ctrl + alt + F1: the master (if the fight on the rim didn't put him somewhere), the figure (where the fight left it,
+    -- walking straight to the road), Kane (a few steps above BLUE.top)
+    master = { 756, 815 }, from = { 883, 537 }, kane = { 984, 630 },
 }
 -- Round in time: the rock it threw bursts the west wall beside him and throws him onto his back (RACE.fall). It
 -- marches out of the hole straight at him (RACE.out px/s, no stop) to STAND_OFF px from his feet: to his right and a
@@ -3812,6 +3834,7 @@ function part.startLedge()
     LEDGE.kv, LEDGE.kp, LEDGE.zoom = { 0, 0 }, nil, 1
     LEDGE.marching, LEDGE.fBusy, LEDGE.mBusy, LEDGE.ground, LEDGE.mOut = false, false, false, false, false
     player.fear = { slow = LEDGE.fear } -- the mountain shakes with it: he can't run
+    BLUE.sadN, BLUE.sadAt = 0, nil
     master.hidden, master.r, master.z, master.alpha, master.noShadow, master.sword = true, 0, 0, 1, false, nil
     master.x, master.y, master.v = LEDGE.masterFrom[1], LEDGE.masterFrom[2], 0
     figure.kneel, figure.r, figure.z, figure.v = false, 0, 0, 0
@@ -3887,6 +3910,16 @@ function LEDGE.pushed(d, t, hop, tilt)
         end
     end)
     M.r, M.z = 0, 0
+end
+
+-- after a hit on him: the fight holds a moment (t s), and until the stone's flicker has been seen (BLUE.sad.settle s
+-- after it comes out), so the two don't come at once
+function LEDGE.hold(t)
+    local s = 0
+    while s < (t or 0) or (BLUE.sadAt and clock < BLUE.sadAt + BLUE.sad.settle) do
+        s = s + frameDt
+        coroutine.yield()
+    end
 end
 
 -- the scene from the far stairs on (Kane walks all the way: the player can walk while it happens)
@@ -4265,8 +4298,9 @@ function LEDGE.fight()
         fx.play("launch", F.x, F.y, 0.6, 0.9)
         fx.shake(0.5)
         LEDGE.pushed(30, 0.34, 6, -0.25)
+        BLUE.sadFor() -- the stone in Kane's pouch feels it
         M.sword = { a = -1.9 }
-        wait(0.2)
+        LEDGE.hold(0.2)
     else
         LEDGE.readyBy = LEDGE.readyBy - B.vault[1]
     end
@@ -4308,7 +4342,9 @@ function LEDGE.fight()
         rk.glow = 0.6
         LEDGE.drop(rk, -ax * 30)
         LEDGE.pushed(44, 0.5, 4, -0.4)
+        BLUE.sadFor()
         M.sword = { a = -1.9 }
+        LEDGE.hold()
     else
         LEDGE.readyBy = LEDGE.readyBy - B.rock[1]
     end
@@ -4341,15 +4377,17 @@ function LEDGE.fight()
         fx.shake(0.45)
         fx.chips(q.x, q.y, 10, 10, ax, ay, 120)
         LEDGE.pushed(40, 0.42, 9, -0.35)
+        BLUE.sadFor()
         M.sword = { a = -1.9 }
-        wait(0.25)
+        LEDGE.hold(0.25)
     else
         LEDGE.readyBy = LEDGE.readyBy - B.shield[1]
     end
     LEDGE.ready, LEDGE.readyBy = true, clock
 
-    -- until its end comes (it waits for Kane): it walks at him, he gives ground, sword up
-    while not LEDGE.finaleAt do
+    -- until its end comes (it waits for Kane, and for the stone's flicker after the last hit to have been seen:
+    -- BLUE.sad.settle): it walks at him, he gives ground, sword up
+    while not LEDGE.finaleAt or (BLUE.sadAt and clock < BLUE.sadAt + BLUE.sad.settle) do
         local ax, ay = LEDGE.away()
         local d = dist(F.x, F.y, M.x, M.y)
         kx, ky = kane()
@@ -4391,6 +4429,7 @@ function LEDGE.fight()
     M.sword = nil
     local m1x, m1y = M.x, M.y
     local tx, ty = math.max(LEDGE.fling[1], math.min(LEDGE.fling[2], m1x - 170)), LEDGE.below
+    BLUE.sadFor(true, tx, ty - 10) -- the stone feels it: its flicker reaches after him as he falls
     local d1 = dist(m1x, m1y, tx, ty)
     local Tf, peak = 0.75 + d1 / 700, 34 + d1 * 0.1
     LEDGE.lookAt = { (m1x + tx) / 2, (m1y + ty) / 2 - 20 }
@@ -4422,25 +4461,31 @@ function LEDGE.fight()
     LEDGE.down = { M.x, M.y } -- (where he lies: for later)
     wait(0.3)
     LEDGE.lookAt, LEDGE.mOut = nil, true
-    -- it turns to Kane
-    eyes, F.flash = 1, 0.08
-    LEDGE.eyesOn = true
-    fx.ring(F.x, F.y, 3, 20, 0.5, 0.25, GLOW, 0.8)
-    wait(0.3)
-    -- on the road (or on down the stairs already): he got away (for now: it walks after him). Anywhere else: it rides
-    -- at him.
-    kx, ky = kane()
-    if LEDGE.toRoad(kx, ky) <= 0 or ky > LEDGE.endY then
-        phase = "flee"
-        player.fear = nil
-        BLUE.lk, BLUE.kv = nil, nil
-        race.trail, race.ki, race.scan, race.fv, race.wait = { { kx, ky } }, 1, 0, 0, 0.3
-    else
-        slam()
+    -- on the road (or on down the stairs already): it never looks at Kane, it isn't done with the master and goes after
+    -- him (BLUE.goForMaster; until 2026-12-26 its eyes flared at Kane here first, and then it turned back to the master:
+    -- the switch the user found strange). Anywhere else: it turns to Kane (its tell) and rides at him, unless he gets
+    -- onto the road in those 0.3 s
+    local function onRoad()
+        kx, ky = kane()
+        return LEDGE.toRoad(kx, ky) <= 0 or ky > LEDGE.endY
     end
+    if not onRoad() then
+        eyes, F.flash = 1, 0.08
+        LEDGE.eyesOn = true
+        fx.ring(F.x, F.y, 3, 20, 0.5, 0.25, GLOW, 0.8)
+        wait(0.3)
+        if not onRoad() then
+            slam()
+            return
+        end
+    end
+    BLUE.goForMaster()
 end
 
--- he is on the road and it walks after him; touching it is a catch. At the next stairs, the stone reacts (BLUE)
+-- He is on the road, and it has turned back to the master (BLUE.goForMaster): it walks along the ledge to the rim over
+-- him (BLUE.walkToRim) and leaves Kane be, unless he isn't at the next stairs' head by BLUE.deadline (the screen's
+-- edges darken over the last DANGER_SPAN s): then it rides at him. Touching it is still a catch. At the stairs' head
+-- the stone reacts (BLUE)
 function part.updateFlee(dt)
     local kx, ky = kane()
     recordTrail(kx, ky)
@@ -4448,26 +4493,30 @@ function part.updateFlee(dt)
         BLUE.kv = lerp(BLUE.kv or 0, dist(kx, ky, BLUE.lk[1], BLUE.lk[2]) / dt, math.min(1, dt * 10))
     end
     BLUE.lk = { kx, ky }
-    if race.wait > 0 then
-        race.wait = race.wait - dt
-    else
-        local v = figureSpeed(FOLLOW_SPEED, gap(figure, kx, ky), dt)
-        local tx, ty = chaseTarget(kx, ky, v)
-        moveTowards(figure, tx, ty, v, dt, true)
-    end
-    local d = dist(kx, ky, figure.x, figure.y)
-    danger = math.max(0, math.min(1, (FOLLOW_DANGER - d) / 60))
-    if d < CATCH then
-        caught()
-        return
-    end
     -- at the stairs' head, on the road (or off the stairs, on the level below: only the stairs lead there)
     if ky > BLUE.at or (ky > BLUE.top and kx > LEDGE.road.x0 and kx < LEDGE.road.x1) then
         BLUE.start()
         return
     end
-    local w = math.max(0, 1 - d / 300) * 0.3
-    look(kx + (figure.x - kx) * w, ky - 10 + (figure.y - ky) * w, 6, 1)
+    do -- the stone will come out about this long from now, if he goes on to the stairs' head at the pace he goes: his
+        -- way there, his walk on down, then the stone's attention (it is there BLUE.lead s after that)
+        local v = BLUE.kv or 0
+        local left = math.max(0, BLUE.top - ky) + math.max(0, math.abs(kx - 984) - 24)
+        local down = BLUE.walkTime(984, BLUE.top + 1, math.max(60, math.min(125, v)))
+        BLUE.walkToRim(clock + left / math.max(30, v) + down + BLUE.toStone + BLUE.lead, dt)
+    end
+    if dist(kx, ky, figure.x, figure.y) < CATCH then
+        caught()
+        return
+    end
+    local late = clock - BLUE.deadline
+    danger = math.max(0, math.min(0.85, (late + DANGER_SPAN) / DANGER_SPAN))
+    if late >= 0 then
+        slam()
+        return
+    end
+    -- the camera: him and it on its way to the master (he stays in view)
+    BLUE.frame({ BLUE.boxOf("kane"), BLUE.boxOf(figure) }, 3, 1, 0.875)
 end
 
 -- every frame of the fight: when its end comes, the danger, the camera
@@ -4857,8 +4906,56 @@ function BLUE.make()
     BLUE.cracks, BLUE.lifted, BLUE.step, BLUE.home, BLUE.down, BLUE.boulder = {}, {}, nil, false, false, nil
     BLUE.charging, BLUE.plan, BLUE.cam, BLUE.focus, BLUE.linkState = false, nil, false, nil, nil
     BLUE.flick, BLUE.lk, BLUE.kv = nil, nil, nil
-    BLUE.called, BLUE.atHead, BLUE.callAt = false, false, nil
+    BLUE.deadline, BLUE.goTime = math.huge, nil
     require("src/gameplay/focusview").partial = nil
+end
+
+-- Back on the road after the fight on the rim (its end, or ctrl + alt + F1): it has looked at Kane, and it turns from
+-- him back to the master, who it isn't done with: its eyes light, its power stirs the ground at its feet, and it walks
+-- off along the ledge to the rim over him (part.updateFlee, BLUE.walkToRim), in view, the trees in front of it fading as
+-- for him (seeThrough). Kane's fear goes; he has until BLUE.deadline to get to the next stairs' head (or it rides at
+-- him). `delay`: s until it turns
+function BLUE.goForMaster(delay)
+    local F = figure
+    local kx, ky = kane()
+    phase = "flee"
+    player.fear = nil
+    LEDGE.eyesOn = false
+    BLUE.lk, BLUE.kv = nil, nil
+    BLUE.deadline = clock + math.max(0, BLUE.top - ky) / LEDGE.pace + BLUE.budget
+    race.trail, race.ki, race.scan, race.fv, race.wait = { { kx, ky } }, 1, 0, 0, delay or 0.35
+    F.seeThrough = true
+    spawn(function()
+        wait(race.wait)
+        eyes = 1
+        fx.ring(F.x, F.y, 3, 18, 0.5, 0.25, GLOW, 0.7)
+        fx.play("rip", F.x, F.y, 0.35, 0.55)
+        for _ = 1, 5 do
+            fx.bit(F.x + fx.rand(-8, 8), F.y + fx.rand(-2, 2), 0, 0, 0, fx.rand(30, 60), fx.pick(fx.SOIL), 0.5,
+                { bounce = 0.3 })
+        end
+    end)
+end
+
+-- the figure on its way to the rim over the master (BLUE.edge), once it has turned to him (race.wait), its steps
+-- bobbing (a pixel even when it walks slowly): at the pace that has it where its boulder comes up (`onto` px before the
+-- rim) at goTime, between BLUE.pace's. True once it is there
+function BLUE.walkToRim(goTime, dt)
+    local F, E = figure, BLUE.edge
+    if race.wait > 0 then
+        race.wait = race.wait - dt
+        return false
+    end
+    local rest = gap(F, E[1], E[2])
+    if rest <= BLUE.onto then
+        F.z = 0
+        return true
+    end
+    local want = (rest - BLUE.onto) / math.max(0.25, goTime - clock)
+    local v = figureSpeed(math.max(BLUE.pace[1], math.min(BLUE.pace[2], want)), rest, dt)
+    moveTowards(F, E[1], E[2], v, dt)
+    F.z = math.abs(math.sin(clock * (6 + v / 12))) * math.max(1, math.min(1.5, v / 60))
+    return false
 end
 
 -- At the stairs' head: the scene has him (from part.updateFlee)
@@ -4901,7 +4998,7 @@ function BLUE.walkTime(kx, ky, v0)
 end
 
 -- he walks on down by himself, down the middle of the stairs to BLUE.stopY (whatever the player does: he doesn't stop
--- because the player stops to look); the camera goes with him, closing in a little
+-- because the player stops to look); the camera goes with him, the figure on its way to the master in view too
 function BLUE.walkDown(v0)
     local kx, ky = kane()
     local ty, tx = BLUE.stopAt(ky), math.max(BLUE.lane[1], math.min(BLUE.lane[2], kx))
@@ -4920,66 +5017,24 @@ function BLUE.walkDown(v0)
         kaneAnim(kind, player.dirFromVector(vx, vy))
         kaneAt(kx + vx * step, ky + vy * step)
         player.anim:update(frameDt * (kind == "run" and 1 or math.max(0.6, math.min(1.5, flat / 80))))
-        look(kx, ky - 14, 8, BLUE.walkZoom)
+        BLUE.frame({ BLUE.boxOf("kane"), BLUE.boxOf(figure) }, 4, BLUE.walkZoom, 0.875) -- (it on its way to the master)
         coroutine.yield()
     end
 end
 
 function BLUE.scene()
-    local F, H, E = figure, BLUE.head, BLUE.edge
     BLUE.t0, BLUE.charging, BLUE.plan = clock, false, nil
-    do -- when the master's call will reach it: his walk on down, then the stone's attention and its pull
+    do -- when the stone will come out: his walk on down, then the stone's attention, its pull, the master seeing it
         local kx, ky = kane()
-        BLUE.callAt = clock + BLUE.walkTime(kx, ky, BLUE.v0) + BLUE.toCall
+        BLUE.goTime = clock + BLUE.walkTime(kx, ky, BLUE.v0) + BLUE.toStone + BLUE.lead
     end
-    -- The figure doesn't care what the stone wants, and never stops. It comes down the road after him, to the stairs'
-    -- head behind him, at a pace that has it there as the master's call reaches it (there before, it comes on down the
-    -- stairs after him, slowly)...
+    -- The figure doesn't care what the stone wants, and never stops: it walks on along the ledge to the rim over the
+    -- master (it turned back to him at the end of the fight on the rim), at a pace that has it there at BLUE.goTime (set
+    -- again when the stone comes out); where its next step comes down there a boulder comes up out of the ground, it
+    -- steps onto it and goes
     spawn(function()
-        while not BLUE.called do
-            local tx, ty, want = H[1], H[2], nil
-            if BLUE.atHead or gap(F, H[1], H[2]) < 1 then
-                BLUE.atHead = true
-                local kx, ky = kane()
-                tx, ty, want = kx, ky - 30, BLUE.stalk[1]
-            else
-                want = gap(F, tx, ty) / math.max(0.25, BLUE.callAt - clock)
-            end
-            local left = gap(F, tx, ty)
-            -- (it doesn't slow down at the stairs' head: it walks on)
-            local v = figureSpeed(math.max(BLUE.stalk[1], math.min(BLUE.stalk[2], want)), left + (BLUE.atHead and 0 or 40),
-                frameDt)
-            moveTowards(F, tx, ty, v, frameDt)
+        while not BLUE.walkToRim(BLUE.goTime, frameDt) do
             coroutine.yield()
-        end
-        -- ...then, called, it turns from him to the master (its eyes flare, its power stirs the ground at its feet) and
-        -- goes for him, along the ledge's edge to the rim over him (back up to the stairs' head first if it came down
-        -- them), at a pace that has it there at BLUE.goTime; where its next step comes down there a boulder comes up out
-        -- of the ground, it steps onto it and goes
-        eyes, F.flash = 1, 0.1
-        fx.ring(F.x, F.y, 3, 18, 0.5, 0.25, GLOW, 0.7)
-        fx.play("rip", F.x, F.y, 0.35, 0.55)
-        for _ = 1, 5 do
-            fx.bit(F.x + fx.rand(-8, 8), F.y + fx.rand(-2, 2), 0, 0, 0, fx.rand(30, 60), fx.pick(fx.SOIL), 0.5,
-                { bounce = 0.3 })
-        end
-        local way = { E }
-        if F.y > H[2] + 4 then
-            way = { H, E }
-        end
-        for i, p in ipairs(way) do
-            while true do
-                local left = gap(F, p[1], p[2])
-                if (i == #way and left <= BLUE.onto) or (i < #way and left < 0.5) then
-                    break
-                end
-                local rest = left + (i < #way and gap({ x = p[1], y = p[2] }, E[1], E[2]) or 0)
-                -- (there at goTime where its boulder comes up, `onto` px before the rim)
-                local want = math.max(0, rest - BLUE.onto) / math.max(0.25, BLUE.goTime - clock)
-                local v = figureSpeed(math.max(BLUE.pace[1], math.min(BLUE.pace[2], want)), rest, frameDt)
-                moveTowards(F, p[1], p[2], v, frameDt)
-                coroutine.yield()
-            end
         end
         BLUE.charging = true
         BLUE.charge()
@@ -4991,13 +5046,12 @@ function BLUE.scene()
     BLUE.work()
 end
 
--- 1. The stone wants his attention, and tries: its focus flickers out round his pouch and falls back (BLUE.flicker),
--- with a shake in his pouch, stronger each time (the same sound each time: rising pitches would be a tune). The first
--- as the scene takes him, the second on the stairs while he walks on down by himself (BLUE.walkDown), the third, the
--- biggest, as he stops at their foot; he looks down at it: "...?". 2. The fourth pulls: its focus drifts away from
--- him, towards the master ("this way"), and he is drawn a step after it. 3. The master pushes himself up on his elbow
--- and calls to the figure, at the stairs' head behind Kane, to draw it away from him; it turns to the master (BLUE.scene)
--- and Kane looks up after it. (If the figure is on its way already, the rest is left out.)
+-- 1. He walks on down by himself (BLUE.walkDown), calmly (the stone's first flickers came in the fight on the rim:
+-- BLUE.sad), the figure in view on its way to the master, and as he stops at their foot its focus flickers out round his
+-- pouch and falls back (BLUE.flicker), the biggest yet, with a shake in his pouch; he looks down at it: "...?". 2. The
+-- next pulls: its focus reaches out from him towards the master ("this way"), and he is drawn a step after it. 3. The
+-- master pushes himself up on his elbow: he sees it coming along the ledge for the rim over him, and Kane looks up after
+-- it. (If the figure is on its way already, the rest is left out.)
 function BLUE.attention()
     local M, F = master, figure
     local function on(t) -- waits t s, unless the figure has started its charge
@@ -5015,22 +5069,13 @@ function BLUE.attention()
         fx.play("buzz", px, py, c.volume, 1)
         BLUE.flicker(c, dirx, diry)
     end
-    try(1)
-    local walking = true
-    spawn(function()
-        wait(BLUE.flicks[2].at)
-        if walking and BLUE.step == "attention" then
-            try(2)
-        end
-    end)
     BLUE.walkDown(BLUE.v0)
-    walking = false
     kaneAnim("idle", "down")
     if not on(0.12) then
         return
     end
     local kx, ky = kane()
-    try(3)
+    try(1)
     BLUE.who = { x = kx, y = ky, z = 0, r = 0 }
     spawn(function() -- it makes him a little dizzy: the view sways
         during(0.7, function(p)
@@ -5046,24 +5091,24 @@ function BLUE.attention()
     if not on(0.5) then
         return
     end
-    -- 2. its focus drifts away from him, towards the master, and he is drawn a step after it; the camera follows the
-    -- pull to the master, lying where the slab threw him, and the figure behind Kane, at the stairs' head
+    -- 2. its focus reaches out from him towards the master, and he is drawn a step after it; the camera follows the
+    -- pull to the master, lying where the slab threw him, and the figure coming along the ledge for the rim over him
     do
         local dx, dy = M.x - kx, M.y - ky
         local d = math.max(1, math.sqrt(dx * dx + dy * dy))
-        try(4, dx / d, dy / d)
+        try(2, dx / d, dy / d)
     end
     kaneAnim("idle", "left")
     BLUE.step = "master"
     local cam = true
     spawn(function()
-        while cam do
+        while cam and not BLUE.charging do
             BLUE.frame({ BLUE.boxOf("kane"), BLUE.boxOf(M, "elbow"), BLUE.boxOf(F) }, 2.2, 1.3)
             coroutine.yield()
         end
     end)
     during(0.15, function(p) kaneAt(kx - 3 * math.sin(p * math.pi / 2), ky) end)
-    -- 3. the master pushes himself up on his elbow, and holds himself there, trembling...
+    -- 3. the master pushes himself up on his elbow, and holds himself there, trembling: he sees it come...
     spawn(function()
         local r0 = M.r
         during(0.35, function(p) M.r = lerp(r0, BLUE.elbow, 1 - (1 - p) ^ 2) end)
@@ -5073,15 +5118,10 @@ function BLUE.attention()
         end
     end)
     on(0.35)
-    -- ...and calls to it, to draw it away from Kane: it turns to him (BLUE.scene). Kane looks up after it
-    say(M, BLUE.call, { cps = 14, hold = 0.5 })
-    waitUntil(function() return line == nil or line.shown >= #BLUE.call end)
-    BLUE.called = true
-    BLUE.goTime = clock + BLUE.turnHold + 0.25 + BLUE.lead
-    BLUE.step = "turn"
-    wait(0.2)
+    -- ...and Kane looks up after it, on its way along the ledge
+    BLUE.step = "sees"
     kaneAnim("idle", "up_left")
-    wait(BLUE.turnHold - 0.2)
+    on(BLUE.see)
     cam = false
     kaneAnim("idle", "left")
 end
@@ -5334,7 +5374,7 @@ end
 -- (BLUE.kaneLook). When the rock is blasted away it takes hold of everything for that moment; then it breaks
 -- (BLUE.focusBreak) and the colour floods back from the stone.
 -- a flicker of its focus before it comes out (BLUE.flicks): it bursts out round his pouch, holds a moment and falls
--- back, fading, stuttering now and then; (dirx, diry): it drifts that way as it falls
+-- back, fading, stuttering now and then; (dirx, diry): as it falls it reaches out that way, staying on him
 function BLUE.flicker(c, dirx, diry)
     BLUE.flick = { t = 0, c = c, drop = 0, dirx = dirx or 0, diry = diry or 0 }
     if c.look then
@@ -5342,12 +5382,53 @@ function BLUE.flicker(c, dirx, diry)
     end
 end
 
+-- the stone feels the master being hit, in the fight on the rim (LEDGE.fight; BLUE.sad): a beat later a small, sad
+-- flicker of its focus round Kane's pouch, leaning towards the master (or towards (tx, ty): where he is thrown) as it
+-- falls back, a little bigger each time; `last`: as he is thrown off the ledge
+function BLUE.sadFor(last, tx, ty)
+    local S = BLUE.sad
+    local delay = last and S.last.delay or S.delay
+    if not last and BLUE.sadAt and clock + delay - BLUE.sadAt < S.gap then
+        return
+    end
+    BLUE.sadAt = clock + delay -- (when it comes out: its end waits for it, LEDGE.fight)
+    spawn(function()
+        wait(delay)
+        if phase ~= (last and "finale" or "ledge") then
+            return
+        end
+        BLUE.sadN = (BLUE.sadN or 0) + 1
+        local c = S.last
+        if not last then
+            local n = BLUE.sadN - 1
+            c = { to = math.min(S.max, S.to + S.grow * n), str = S.str, rise = S.rise, hold = S.hold, fall = S.fall,
+                drift = S.drift, volume = S.volume + S.louder * n }
+        end
+        local px, py = BLUE.pocket()
+        local dx, dy = (tx or master.x) - px, (ty or master.y - 8) - py
+        local d = math.max(1, math.sqrt(dx * dx + dy * dy))
+        fx.play("buzz", px, py, c.volume, S.pitch)
+        BLUE.flicker(c, dx / d, dy / d)
+    end)
+end
+
+-- where a flicker spreads from: his pouch, where he is drawn this frame (so it sits on him however the camera moves);
+-- the pouch's place by his facing eases over (BLUE.flickTick), so turning doesn't jerk it
+function BLUE.flickAt()
+    local k = BLUE.flick
+    local kx, ky = kane()
+    return kx + (k and k.ox or 0), ky + (k and k.oy or -10)
+end
+
 function BLUE.flickTick(dt)
     local k, view = BLUE.flick, require("src/gameplay/focusview")
     local c = k.c
     k.t = k.t + dt
-    local x, y = BLUE.pocket()
-    local reach, str, front
+    local o = BLUE.hip[player.dir] or { 0, -10 }
+    local ease = math.min(1, dt * 20)
+    k.ox, k.oy = k.ox and lerp(k.ox, o[1], ease) or o[1], k.oy and lerp(k.oy, o[2], ease) or o[2]
+    local x, y = BLUE.flickAt()
+    local reach, str, front, lean = nil, nil, nil, 0
     if k.t < c.rise then
         local p = k.t / c.rise
         reach, str, front = c.to * (1 - (1 - p) ^ 3), c.str, 1
@@ -5361,8 +5442,7 @@ function BLUE.flickTick(dt)
         end
         local e = p * p * (3 - 2 * p)
         reach, str, front = c.to * (1 - 0.6 * e), c.str * (1 - e), 1 - e
-        local drift = (c.drift or 0) * (1 - (1 - p) ^ 2)
-        x, y = x + k.dirx * drift, y + k.diry * drift
+        lean = (c.drift or 0) * (1 - (1 - p) ^ 2) -- reaching out towards the master (it stays on him)
     end
     if k.drop > 0 then -- it stutters: now and then it drops out for a frame or two
         k.drop = k.drop - dt
@@ -5371,7 +5451,8 @@ function BLUE.flickTick(dt)
         k.drop = fx.rand(0.03, 0.06)
     end
     reach = reach + 1.5 * math.sin(k.t * 23)
-    view.partial = { x = x, y = y, reach = math.max(0, reach), strength = str * (0.9 + 0.1 * math.sin(k.t * 29)),
+    view.partial = { x = x, y = y, at = BLUE.flickAt, reach = math.max(0, reach),
+        strength = str * (0.9 + 0.1 * math.sin(k.t * 29)), lean = { k.dirx * lean, k.diry * lean },
         front = front * BLUE.flickFront, t = clock, ragged = BLUE.flickRagged, near = BLUE.flickNear }
 end
 
@@ -5555,22 +5636,14 @@ function BLUE.save(s, L0)
     BLUE.impact(s, I, dirX)
 end
 
--- the first of these spots (offsets from x, y) where nothing stands in front of what lies there: no tree's crown or
--- trunk over it (the trees are 150x142 tiles, the trunk's foot in the middle of their bottom)
+-- the first of these spots (offsets from x, y) where nothing would be drawn over what lands there, lying (its head
+-- west) or standing up 6 px west of it: no tree, building or rock in front of it (objectsManager.covered, from their
+-- pictures; until 2026-12-26 only a box round each tree's trunk was checked, and a wide crown could still cover it, the
+-- user saw)
 function BLUE.openSpot(x, y, offsets)
     for _, o in ipairs(offsets) do
         local px, py = x + o[1], y + o[2]
-        local clear = true
-        for _, e in ipairs(objectsManager.trees) do
-            if e.width == 150 and e.baseY and e.x then
-                local tx = e.x + e.width / 2
-                if math.abs(px - tx) < 34 and py < e.baseY + 2 and py > e.baseY - 118 then
-                    clear = false
-                    break
-                end
-            end
-        end
-        if clear then
+        if not objectsManager.covered(px, py, -1.5) and not objectsManager.covered(px - 6, py, 0) then
             return px, py
         end
     end
@@ -5646,7 +5719,8 @@ function BLUE.impact(s, I, dirX)
         -- the figure, thrown off: on west, head over heels, down onto the grass
         spawn(function()
             local fx0, fy0, fz0, fr0 = F.x, F.y, F.z, F.r
-            local tx, ty = BLUE.openSpot(D[1], D[2], { { -16, 30 }, { 8, 34 }, { -36, 20 }, { -32, -12 } })
+            local tx, ty = BLUE.openSpot(D[1], D[2], { { -16, 30 }, { 8, 34 }, { -36, 20 }, { -32, -12 }, { -4, 44 },
+                { 24, 22 }, { -52, 30 } })
             F.noShadow = true
             during(0.5, function(p)
                 F.x, F.y = lerp(fx0, tx, p), lerp(fy0, ty, p)
@@ -5869,8 +5943,9 @@ function BLUE.anger()
     fadeTo(0, 0.6)
 end
 
--- Just above the next stairs, on the road (ctrl + alt + F1): the figure behind him on the second ledge, walking after
--- him, the master lying on the level below where the slab threw him. Down the stairs, the stone reacts
+-- Just above the next stairs, on the road (ctrl + alt + F1): the master lying on the level below where the slab threw
+-- him, the figure on the second ledge where the fight on the rim left it; it turns from Kane back to the master
+-- (BLUE.goForMaster). At the stairs' head, the stone reacts
 function BLUE.stage()
     resetTasks()
     line, caption = nil, nil
@@ -5884,15 +5959,14 @@ function BLUE.stage()
     takeControl()
     kaneAt(BLUE.kane[1], BLUE.kane[2])
     kaneAnim("idle", "down")
-    cut(BLUE.kane[1], BLUE.kane[2] + 10)
+    cut((BLUE.kane[1] + BLUE.from[1]) / 2, (BLUE.kane[2] + BLUE.from[2]) / 2)
     playerCamera.zoomMul = 1
     playerCamera.zoomRate = 4
     danger, dangerShown = 0, 0
-    race = { trail = { { BLUE.kane[1], BLUE.kane[2] } }, ki = 1, scan = 0, fv = 0, t = 0, kvx = 0, kvy = 0, wait = 0.8 }
+    race = { trail = { { BLUE.kane[1], BLUE.kane[2] } }, ki = 1, scan = 0, fv = 0, t = 0, kvx = 0, kvy = 0, wait = 0 }
     giveControl()
-    phase = "flee"
-    BLUE.lk, BLUE.kv = nil, nil
     retry = BLUE.stage
+    BLUE.goForMaster(0.6)
 end
 
 local function opening()
@@ -6324,6 +6398,10 @@ function chase.status()
     end
     if phase == "blue" then
         s = s .. "  " .. tostring(BLUE.step)
+    end
+    if phase == "flee" then
+        s = s .. string.format("  it goes for the master  %.1f s to get to the stairs  danger %.2f",
+            BLUE.deadline - clock, danger)
     end
     if phase == "ledge" or phase == "finale" then
         s = s .. string.format("  %.0f px to the road%s  danger %.2f", LEDGE.toRoad(player.x + 6, player.y + 1),

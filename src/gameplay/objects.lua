@@ -380,9 +380,56 @@ function loadObjectsForWorld(world)
     end
 end
 
+-- Someone else the trees fade for, like the player: a scene's actor with seeThrough (the chase's figure, while it must
+-- be seen; the user, 2026-12-26: trees covered it when it got up angry). Three points along its body (feet at x, y,
+-- height z, tilted r round its feet: it may lie), each a slice 8 px tall that a tree in front of it may cover.
+local function bodyPoints(x, y, z, r)
+    local s, c = math.sin(r or 0), math.cos(r or 0)
+    local points = {}
+    for _, t in ipairs({ 0.2, 0.5, 0.85 }) do
+        points[#points + 1] = { x + s * 33 * t, y - (z or 0) - c * 33 * t }
+    end
+    return points
+end
+
+-- does this tree's picture cover a slice of a body round (x, y)? (the tree in front of it already checked)
+local function coversPoint(tree, x, y)
+    if tree.skyline then
+        local column = math.floor((x - tree.x) / 2) + 1
+        local top = tree.skyline[column]
+        local bottom = tree.bottomline and tree.bottomline[column]
+        return top ~= nil and y > tree.y + top and (bottom == nil or y - 4 < tree.y + bottom)
+    end
+    return x > tree.x + 4 and x < tree.x + tree.width - 4 and y > tree.y + 2
+end
+
+-- would anything here (a tree, a building, a rock) be drawn over a body with its feet at (x, y), tilted r? (the chase
+-- picks where the figure lands with it)
+function objectsManager.covered(x, y, r)
+    local points = bodyPoints(x, y, 0, r)
+    for _, tree in ipairs(objectsManager.trees) do
+        if y < tree.baseY and tree.y < y and tree.y + tree.height > y - 40 and tree.x < x + 40
+            and tree.x + tree.width > x - 40 then
+            for _, p in ipairs(points) do
+                if coversPoint(tree, p[1], p[2]) then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
 function objectsManager.update(dt)
     if game.state == 0 and not game.freeze then
         rockthrow.update(dt)
+    end
+    -- the scene's actors the trees fade for too (seeThrough)
+    local seen = {}
+    for _, a in ipairs(objectsManager.actors) do
+        if a.seeThrough and not a.hidden then
+            seen[#seen + 1] = { y = a.baseY or a.y, points = bodyPoints(a.x, a.y, a.z, a.r) }
+        end
     end
     -- fade a tree out a bit while the player stands behind it, so the player stays visible
     local px, py = player.x + 6, player.y - 6 -- middle of the player sprite
@@ -400,6 +447,19 @@ function objectsManager.update(dt)
             behind = player.y < tree.baseY
                 and px > tree.x + 4 and px < tree.x + tree.width - 4
                 and py > tree.y + 2 and py < tree.baseY
+        end
+        for _, s in ipairs(seen) do
+            if behind then
+                break
+            end
+            if s.y < tree.baseY then
+                for _, p in ipairs(s.points) do
+                    if coversPoint(tree, p[1], p[2]) then
+                        behind = true
+                        break
+                    end
+                end
+            end
         end
         tree.behind = behind
         if tree.fadeWith and tree.fadeWith.behind then -- (its value from this frame or the last: either is fine)

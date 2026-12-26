@@ -7,6 +7,9 @@
 -- back from him.
 -- A scene can make it half work (focusview.partial, chase.lua: Kane's stone reaching for its power): the look spreads
 -- from a point of its own only as far as it gets, less strongly, its edge wandering and its glowing front broken up.
+-- Its mist moves with that point, not with the view, so it stays on what it spreads from while the camera moves or
+-- shakes (round Kane: before 2026-12-26 it stayed put on the screen, and the user saw it slide off him), and it can
+-- lean one way (its ring reaching further that way).
 -- Stones show clear in the look (focusview.at says how much of it is on a point; rockthrow.drawSeen draws them).
 --
 -- Everything is worked out per map pixel, so it stays crisp pixel art. Once a frame, while focus is on, a small
@@ -22,6 +25,9 @@ local maskShader = love.graphics.newShader([[
 extern vec2 origin;   // the map pixel of texel (0, 0)
 extern vec2 center;   // the middle of the player (map px)
 extern vec4 view;     // xy: the middle of the view, zw: half its size (map px)
+extern vec2 anchor;   // the point the mist moves with (map px): the view's middle in focus mode (it is over your eyes),
+                      // the look's own point while it only half works (it stays with what it spreads from)
+extern vec2 lean;     // while it only half works: its ring reaches this much further this way (map px); 0: round
 extern number time;   // seconds since focus started
 extern vec3 sweep;    // x: radius (map px); y: 1 = focus inside it (starting), -1 = outside it (ending), 0 = none; z: brightness of its front
 extern number amount; // how strongly the look takes hold: 1, or less while it only half works (focusview.partial)
@@ -92,8 +98,9 @@ vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
     vec2 dir = rel / max(d, 0.001);
     float edge = length((p - view.xy) / view.zw);  // 0 in the middle of the view, 1 at its sides
 
-    // the mist moves with the view (it is over your eyes) and flows to the right, in long streaks
-    vec2 v = p - view.xy;
+    // the mist moves with the view (it is over your eyes; or with the look's own point) and flows to the right, in
+    // long streaks
+    vec2 v = p - anchor;
     vec2 q = v * vec2(1.0 / 64.0, 1.0 / 26.0);
     vec2 flow = vec2(0.22, 0.0) * time;
     vec2 w = vec2(fbm(q * 0.7 + vec2(0.0, 0.1 * time)), fbm(q * 0.7 + vec2(5.2, -0.08 * time)));
@@ -118,6 +125,10 @@ vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
     if (sweep.y != 0.0) {
         vec2 wob = ragged * time * vec2(0.9, -0.7);
         float dd = d + (12.0 + 16.0 * ragged) * (fbm(dir * 1.6 + vec2(7.1, 2.9) + wob) - 0.5);
+        float L = length(lean);
+        if (L > 0.01) {
+            dd -= L * pow(max(0.0, dot(dir, lean / L)), 1.5); // reaching further that way
+        }
         float inside = step(dd, sweep.x);
         fx = sweep.y > 0.0 ? inside : 1.0 - inside;
         front = exp(-sq((dd - sweep.x) / 3.0)) * sweep.z;
@@ -160,7 +171,9 @@ local last              -- this frame's look, as begin() worked it out: {cx, cy,
 
 -- A scene's half-working focus (chase.lua), while focus mode is off: {x, y (map px: where it spreads from), reach (px:
 -- how far it has got), strength (0-1), front (0-1: its ring's light), t (s: its own clock, for the mist and the
--- heartbeat), flood (true: it is breaking, the colour coming back inside reach)}. nil: none
+-- heartbeat), flood (true: it is breaking, the colour coming back inside reach), at (optional: a function giving x, y
+-- when the frame is drawn, so it sits where something is drawn this frame: it may have moved since), lean (optional:
+-- {x, y} px, its ring reaching that much further that way)}. nil: none
 focusview.partial = nil
 
 local function send(shader, name, ...)
@@ -266,6 +279,9 @@ function focusview.begin()
     else
         -- a scene's, half working: from its own point, only as far as it has got
         px, py = P.x, P.y
+        if P.at then
+            px, py = P.at()
+        end
         sweep = { math.max(0, P.reach), P.flood and -1 or 1, P.front or 0 }
         amount, ragged, t, near = math.max(0, math.min(1, P.strength)), P.ragged or 1, P.t or 0, P.near or 1
     end
@@ -273,6 +289,13 @@ function focusview.begin()
     send(maskShader, "origin", { ox, oy })
     send(maskShader, "center", { px, py })
     send(maskShader, "view", { cam.x, cam.y, halfW, halfH })
+    if P and not (wasOn or sweepT) then -- (in whole pixels, so the mist doesn't shimmer as it goes)
+        send(maskShader, "anchor", { math.floor(px + 0.5), math.floor(py + 0.5) })
+        send(maskShader, "lean", P.lean or { 0, 0 })
+    else
+        send(maskShader, "anchor", { cam.x, cam.y })
+        send(maskShader, "lean", { 0, 0 })
+    end
     send(maskShader, "time", t)
     send(maskShader, "sweep", sweep)
     send(maskShader, "amount", amount)
