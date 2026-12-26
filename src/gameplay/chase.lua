@@ -31,8 +31,8 @@
 -- Dev keys (keyboard.lua): F1 plays it from the start, shift + F1 from "RUN!", alt + F1 from the bridge, alt + shift +
 -- F1 from the footpath, ctrl + shift + F1 from the foot of the far stairs (the fight on the rim), ctrl + alt + F1 from
 -- just above the next stairs (the stone reacts).
--- The master and the figure are the sketch's drawings (not final; the master will be replaced): the master is only
--- moved and tilted, he gets no frames of his own. Kane's poses here (lying, crouching) are his own frames, moved.
+-- The master and the figure have their own sheets (standing and walking in 8 directions; the figure's eyes and its
+-- kneeling too), anything else is those frames moved and tilted. Kane's poses here (lying, crouching) are his own frames, moved.
 local chase = {}
 chase.active = false
 
@@ -397,19 +397,29 @@ local routeSegs, routeLen = segments(ROUTE)
 WALL.segs = segments(WALL.path)
 
 -- ------------------------------------------------------------------ pictures
-local figureImage, figureQuads, silhouette, partsImage, boulderQuad
+local silhouette, partsImage, boulderQuad
 
 -- The master: his own sheet (since 2026-12-26; until then the sketch's drawing, only moved and tilted), laid out like
 -- the player's: 32x40 frames, the soles on row 38 and his middle on column 16, a row per direction (DIR_ROW), column 1
 -- standing, columns 2-7 the walk (his left foot comes down on 1, the right one on 4). Which way he faces and his steps
--- follow from how the scene moves him (MASTER.update). The scene sets, when it matters:
+-- follow from how the scene moves him (MASTER.walker). The scene sets, when it matters:
 --   master.face     what he looks at while he stands: "kane", a direction ("right"), or anything with x and y
 --   master.watch    he keeps his eyes on that while he moves too (backing away from it, he walks backwards)
 --   master.air      thrown, leaping or tumbling: no steps, he keeps facing the way he did
 --   master.crouch   crouching, like Kane behind the wall (the body lower over his boots)
 --   master.low      he is down and stays down: lifting his head he only raises his upper body, his legs lie still
-local MASTER = { FRAME = 0.08, PACE = { 80, 98.7, 100, 98.7, 80, 98.7, 100, 98.7 }, LYING = 8, TURN = math.rad(28),
+local MASTER = { FRAME = 0.08, PACE = { 80, 98.7, 100, 98.7, 80, 98.7, 100, 98.7 }, TURN = math.rad(28),
     HIP = 27 }
+
+-- The figure: its own sheet too (since 2026-12-26, a hooded cloak; until then a black silhouette with one picture for
+-- every way), 32x40 frames like the master's, five blocks of 8 rows, one per state of its eyes (`eyes`: 1 lit, 2 dim,
+-- 3 dark; figure.angry: 4 angry, 5 flaring); in column 8 of a block's first row it kneels, its hands on the ground.
+-- The way it faces and its steps follow from how the scene moves it, like the master's (MASTER.walker), and the scene
+-- sets the same switches (figure.face, figure.air), and:
+--   figure.kneel    on its knees (always seen from the front)
+--   figure.hold     it stands, whatever moves it (trembling), turned to figure.face
+-- On its boulder (off the ground) it turns to figure.face as well (`rides`)
+local FIGURE = { SHADOW = { 9, 10, 9, 6 } } -- (its shadow: per row under the hem, how far it reaches to each side)
 
 local function loadImages()
     if MASTER.image then
@@ -496,10 +506,19 @@ local function loadImages()
         MASTER.parts[row] = { body = part(0, 0, 31), boots = part(0, 33, 7), upper = part(0, 0, MASTER.HIP + 1),
             legs = part(0, MASTER.HIP, 40 - MASTER.HIP) }
     end
-    figureImage = love.graphics.newImage("assets/textures/entities/figure/figure.png")
-    figureQuads = {}
-    for i = 0, figureImage:getWidth() / 48 - 1 do
-        figureQuads[i + 1] = love.graphics.newQuad(i * 48, 0, 48, 48, figureImage:getDimensions())
+    FIGURE.image = love.graphics.newImage("assets/textures/entities/figure/figure.png")
+    FIGURE.quads, FIGURE.kneeling = {}, {}
+    for state = 1, 5 do
+        local top = (state - 1) * 320
+        FIGURE.quads[state] = {}
+        for row = 1, 8 do
+            FIGURE.quads[state][row] = {}
+            for col = 0, 6 do
+                FIGURE.quads[state][row][col] = love.graphics.newQuad(col * 32, top + (row - 1) * 40, 32, 40,
+                    FIGURE.image:getDimensions())
+            end
+        end
+        FIGURE.kneeling[state] = love.graphics.newQuad(7 * 32, top, 32, 40, FIGURE.image:getDimensions())
     end
     silhouette = love.graphics.newShader([[
         vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
@@ -509,23 +528,23 @@ local function loadImages()
 end
 
 -- ------------------------------------------------------------------ the people
--- a person drawn from a 48x48 cell with the feet at (24, 43): x, y the feet on the ground, z height, r tilt (round the
--- feet), alpha, flash (s of white); wet: in the water (waterY: the row of its surface there), so what of it is under
--- the surface (z < 0) is seen through the water (water.drawSunk)
-local function person(image, quad)
-    local a = { x = 0, y = 0, z = 0, r = 0, baseY = 0, image = image, quad = quad, alpha = 1, flash = 0 }
-    -- its picture, its feet at (x, y), turned round them (the master's: MASTER.put)
-    function a.put(self, x, y)
-        love.graphics.draw(self.image, type(self.quad) == "function" and self.quad() or self.quad, x, y, self.r, 1, 1,
-            24, 43)
-    end
+-- a person: x, y the feet on the ground, z height, r tilt (round the feet), alpha, flash (s of white); wet: in the water
+-- (waterY: the row of its surface there), so what of it is under the surface (z < 0) is seen through the water
+-- (water.drawSunk). put(self, x, y) draws its picture with its feet at (x, y), turned round them (MASTER.put,
+-- FIGURE.put); shade(x, y): a shadow of its own (else the player's)
+local function person(image, put, shade)
+    local a = { x = 0, y = 0, z = 0, r = 0, baseY = 0, image = image, put = put, alpha = 1, flash = 0 }
     -- tint: {r, g, b, a} to multiply its colours by (seen through the water)
     function a.body(self, tint)
         local x, y = math.floor(self.x + 0.5), math.floor(self.y + 0.5)
         local ta = self.alpha * (tint and tint[4] or 1)
         love.graphics.setColor(1, 1, 1, ta)
         if not self.noShadow and not self.wet then
-            love.graphics.draw(player.shadow, x - 6 + (self.shadowX or 0), y - 1)
+            if shade then
+                shade(x + (self.shadowX or 0), y, ta)
+            else
+                love.graphics.draw(player.shadow, x - 6 + (self.shadowX or 0), y - 1)
+            end
         end
         local dy = math.floor(self.y - self.z + 0.5)
         if self.aura and self.aura > 0 and not tint then
@@ -564,18 +583,42 @@ local function person(image, quad)
 end
 
 local master, figure, stoneItem, boulder, pine
-local eyes = 1 -- the figure's eyes: 1 lit, 2 dim, 3 dark
+local eyes = 1 -- the figure's eyes: 1 lit, 2 dim, 3 dark (figure.angry: 4 or 5 instead)
 
 MASTER.HAND = { -7, 6, 7, 6, 7, -6, -7, -6 } -- (per row) his sword hand, px beside his middle
 
--- the master's picture, his feet at (x, y): his frame, turned round his feet (exactly a quarter when he lies: a few
--- degrees off it, every row of pixels breaks), or in two parts: crouching, or raising his upper body off the ground
-function MASTER.put(self, x, y)
-    local r = self.r
+-- the angle a person is drawn at: exactly a quarter when he lies (a few degrees off it, every row of pixels breaks)
+function MASTER.square(r)
     local quarter = math.floor(r / (math.pi / 2) + 0.5) * math.pi / 2
     if math.abs(r - quarter) < 0.1 and math.abs(math.sin(quarter)) > 0.5 then
-        r = quarter
+        return quarter
     end
+    return r
+end
+
+-- the figure's picture, its feet at (x, y); its shadow (as wide as its cloak); its afterimage (its silhouette the way
+-- it faces, riding or leaping)
+function FIGURE.put(self, x, y)
+    local state = self.angry or eyes
+    love.graphics.draw(self.image, self.kneel and FIGURE.kneeling[state] or FIGURE.quads[state][self.row][self.frame],
+        x, y, MASTER.square(self.r), 1, 1, 16, 38)
+end
+
+function FIGURE.shade(x, y, alpha)
+    love.graphics.setColor(38 / 255, 37 / 255, 37 / 255, 85 / 255 * alpha)
+    for i, w in ipairs(FIGURE.SHADOW) do
+        love.graphics.rectangle("fill", x - w, y - 2 + i, w * 2 + 1, 1)
+    end
+end
+
+function FIGURE.ghost(x, y, r)
+    love.graphics.draw(FIGURE.image, FIGURE.quads[1][figure.row][0], x, y, r, 1, 1, 16, 38)
+end
+
+-- the master's picture, his feet at (x, y): his frame, turned round his feet, or in two parts: crouching, or raising
+-- his upper body off the ground
+function MASTER.put(self, x, y)
+    local r = MASTER.square(self.r)
     local P = MASTER.parts[self.row]
     if self.low and r > -1.47 and r < -0.5 then
         -- his legs lie still; the upper body turns up round the lower side of his hip
@@ -703,8 +746,7 @@ local function makeBoulder(quad, rx, air)
                     love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], a)
                     love.graphics.draw(partsImage, boulderQuad, g.x, g.y - g.z, 0, 1, 1, 24, 44)
                     if not self.alone then
-                        love.graphics.draw(figureImage, figureQuads[1], g.x, g.y - g.z - (self.top or SLAB.top), g.r,
-                            1, 1, 24, 43)
+                        FIGURE.ghost(g.x, g.y - g.z - (self.top or SLAB.top), g.r)
                     end
                 end
             end
@@ -724,12 +766,14 @@ local function makeCast()
     loadImages()
     boulder = makeBoulder()
     pine = nil
-    master = person(MASTER.image)
-    master.put, master.extra = MASTER.put, drawSword
-    master.row, master.frame, master.step, master.still, master.face = 1, 0, 0, 0, "kane"
-    -- (figure.angry: frame 7 or 8 of figure.png, its eyes narrowed; otherwise by its eyes, standing or kneeling)
-    figure = person(figureImage, function() return figureQuads[figure.angry or (eyes + (figure.kneel and 3 or 0))] end)
-    figure.hidden = true
+    master = person(MASTER.image, MASTER.put)
+    master.extra = drawSword
+    figure = person(FIGURE.image, FIGURE.put, FIGURE.shade)
+    figure.hidden, figure.rides = true, true
+    for _, a in ipairs({ master, figure }) do
+        a.row, a.frame, a.step, a.still, a.face = 1, 0, 0, 0, "kane"
+    end
+    master.lying, figure.lying = 8, 2 -- (the row they lie in: the master's face to be seen, the figure on its back)
     -- the stone the master gives him: a small dark stone with a point of the power's light in it (drawn as when it
     -- flies out of his pouch later, BLUE.drawStone)
     stoneItem = { x = 0, y = 0, z = 0, baseY = 0, hidden = true }
@@ -930,33 +974,56 @@ function MASTER.rowOf(dx, dy, row)
     return math.floor(a / (math.pi / 4) + 0.5) % 8 + 1
 end
 
--- Once a frame, after the scene has moved him: on his feet and moving he walks the way he goes, his steps as fast as
--- he goes (his walk's own frames bob him, so the scene's bob is left out: his feet stay on his shadow); standing he
--- turns to master.face. Lying he is on his back and side, his face to be seen
-function MASTER.update(dt)
-    local m = master
+-- the way from a person to what he looks at (face), nil if that is a direction, or he is right on top of it (he keeps
+-- the way he faces); and turning to it
+function MASTER.look(m)
+    local lx, ly
+    if m.face == "kane" then
+        lx, ly = kane()
+    elseif type(m.face) == "table" then
+        lx, ly = m.face.x, m.face.y
+    end
+    if lx and (lx - m.x) ^ 2 + (ly - m.y) ^ 2 >= 9 then
+        return lx - m.x, ly - m.y
+    end
+end
+
+function MASTER.turn(m)
+    local lx, ly = MASTER.look(m)
+    if lx then
+        m.row = MASTER.rowOf(lx, ly, m.row)
+    elseif DIR_ROW[m.face] then
+        m.row = DIR_ROW[m.face]
+    end
+end
+
+-- Once a frame, after the scene has moved him (the master, and the figure): on his feet and moving he walks the way he
+-- goes, his steps as fast as he goes (his walk's own frames bob him, so the scene's bob is left out: his feet stay on
+-- his shadow); standing he turns to `face`. Lying he shows the row `lying`
+function MASTER.walker(m, dt)
     local dx, dy = m.x - (m.px or m.x), m.y - (m.py or m.y)
     local d = math.sqrt(dx * dx + dy * dy)
     m.px, m.py = m.x, m.y
     m.shadowX = math.floor(math.sin(m.r) * 13 + 0.5) -- (lying: under his body, not under his feet)
+    if m.kneel then
+        m.frame, m.step, m.vx, m.row = 0, 0, nil, 1
+        return
+    end
     if m.air or math.cos(m.r) < 0.6 or m.z >= 3 then
         m.frame, m.step, m.vx = 0, 0, nil
-        if not m.air and math.cos(m.r) < 0.35 then
-            m.row = MASTER.LYING
+        if m.air then
+            return
+        elseif math.cos(m.r) < 0.35 then
+            m.row = m.lying
+        elseif m.rides and math.cos(m.r) >= 0.6 then
+            MASTER.turn(m)
         end
         return
     end
-    -- what he looks at
-    local lx, ly
-    if m.face == "kane" then
-        lx, ly = kane()
-        lx, ly = lx - m.x, ly - m.y
-    elseif type(m.face) == "table" then
-        lx, ly = m.face.x - m.x, m.face.y - m.y
+    if m.hold then
+        d = 0
     end
-    if lx and lx * lx + ly * ly < 9 then
-        lx = nil -- (right on top of him: he keeps the way he faces)
-    end
+    local lx, ly = MASTER.look(m)
     if dt > 0 and d < 30 and d / dt > 8 then -- (further in one frame: the scene put him somewhere)
         local k = m.vx and math.min(1, dt * 18) or 1
         m.vx, m.vy = (m.vx or 0) + (dx / dt - (m.vx or 0)) * k, (m.vy or 0) + (dy / dt - (m.vy or 0)) * k
@@ -979,11 +1046,7 @@ function MASTER.update(dt)
         m.still = m.still + dt
         if m.still > 0.05 then
             m.frame, m.vx = 0, nil
-            if lx then
-                m.row = MASTER.rowOf(lx, ly, m.row)
-            elseif DIR_ROW[m.face] then
-                m.row = DIR_ROW[m.face]
-            end
+            MASTER.turn(m)
         end
     end
 end
@@ -1478,6 +1541,7 @@ function RACE.throw(c)
     local s = SLAB.make(RACE.quad, true)
     local x0, y0 = figure.x + RACE.rock[1], figure.y + RACE.rock[2]
     s.x, s.y, s.z, s.baseY, s.hidden, s.glow = x0, y0, -24, y0, false, 0.5
+    figure.face = { x = RACE.hole[1], y = RACE.hole[2] } -- its eyes on the wall
     local bed = SLAB.addBed(x0, y0, { { partsImage, RACE.bedQuads[1], -24, -44 },
         { partsImage, RACE.bedQuads[2], -24, -44 } })
     figure.flash = 0.1
@@ -1792,7 +1856,7 @@ function SLAB.go(opts)
     s.x, s.y, s.z, s.baseY, s.hidden, s.glow = x0, y0, -24, y0, false, 0.7
     local bed = SLAB.addBed(x0, y0, { { partsImage, SLAB.bedQuads[1], -24, -44 },
         { partsImage, SLAB.bedQuads[2], -24, -44 } })
-    figure.r, figure.kneel = 0, false
+    figure.r, figure.kneel, figure.air, figure.hold, figure.face = 0, false, false, false, "kane"
     local function ride()
         figure.x, figure.y, figure.z = s.x, s.y + 0.5, math.max(0, s.z + SLAB.top)
         s.baseY = s.y
@@ -2060,7 +2124,7 @@ local function kick()
     spawn(function()
         local vx, vy, vz = kvx, kvy, 70
         figure.level = cliffs.levelAt(figure.x, figure.y)
-        figure.z = z0
+        figure.z, figure.air = z0, true
         while true do
             local drag = math.exp(-KICK_DRAG * frameDt)
             vx, vy = vx * drag, vy * drag
@@ -2162,7 +2226,7 @@ ambush = function()
     -- it: its eyes flaring, from where it threw, through the hole and the dust, straight at him: a march (it doesn't
     -- stop and doesn't hurry); right in front of him it rears up
     spawn(function()
-        figure.flash = 0.15
+        figure.flash, figure.face = 0.15, "kane"
         beat.arrive = clock + dist(figure.x, figure.y, beat.stand.x, beat.stand.y) / RACE.out
         local rearing, steps = false, 0
         while not beat.kicked do -- (on through the master's leap: he catches it in its stride)
@@ -2638,6 +2702,7 @@ local function rise()
     boulder.wet, boulder.waterY = true, RISE[2]
     figure.hidden, figure.r, figure.flash, figure.noShadow = false, 0, 0, true
     figure.wet, figure.waterY = true, RISE[2]
+    figure.air, figure.face = false, "down_left" -- (towards them on the summit, both its eyes to be seen)
     eyes = 1
     ride()
     MATES.start() -- the rocks that come up with it, under the water yet
@@ -2660,7 +2725,7 @@ local function rise()
             heard = true
             fx.play("charge", RISE[1], RISE[2], 0.8, 0.8)
         end
-        if not head and figure.z + 28 > 0 then
+        if not head and figure.z + 31 > 0 then
             head = true
             fx.splash(RISE[1], RISE[2], 14, 0, 0, 0.7, 0.9, 0.8)
         end
@@ -2902,6 +2967,7 @@ local function carry()
     addBlock(B[1] - 12, B[2] - 6, 24, 6)
     -- the figure stands on it a moment, and steps off
     wait(0.45)
+    figure.face = "kane"
     local fx0, fy0, fz0 = figure.x, figure.y, figure.z
     figure.noShadow = false
     during(0.3, function(p)
@@ -3852,7 +3918,7 @@ function LEDGE.trail()
             local a = 0.5 * (1 - g.age / SLAB.fade)
             if a > 0 then
                 love.graphics.setColor(GLOW[1], GLOW[2], GLOW[3], a)
-                love.graphics.draw(figureImage, figureQuads[1], g.x, g.y - g.z, g.r, 1, 1, 24, 43)
+                FIGURE.ghost(g.x, g.y - g.z, g.r)
             end
         end
         love.graphics.setShader()
@@ -3963,7 +4029,7 @@ function part.startLedge()
     master.hidden, master.r, master.z, master.alpha, master.noShadow, master.sword = true, 0, 0, 1, false, nil
     master.x, master.y, master.v = LEDGE.masterFrom[1], LEDGE.masterFrom[2], 0
     master.face, master.watch, master.air, master.crouch, master.low = figure, false, false, false, false
-    figure.kneel, figure.r, figure.z, figure.v = false, 0, 0, 0
+    figure.kneel, figure.r, figure.z, figure.v, figure.face = false, 0, 0, 0, "kane"
     spawn(LEDGE.fight)
 end
 
@@ -4079,12 +4145,12 @@ function LEDGE.fight()
         say(M, "HEY!", { big = true, cps = 99, hold = 0.7 })
         during(0.1, function(p) M.r = 0.2 * p end) -- leaning back for it
         local pb = LEDGE.pebble()
-        -- from his hand to its head (the figure is 27 px tall: the stone's foot 17 px up puts it on the head)
+        -- from his hand to its head (on its knees the figure is 22 px tall: the stone's foot 13 px up puts it on the hood)
         local x0, y0, z0 = M.x - 4, M.y, 11
         during(0.3, function(p)
             M.r = lerp(0.2, -0.25, math.min(1, p * 3))
             pb.x, pb.y = lerp(x0, F.x + 3, p), lerp(y0, F.y + 1, p)
-            pb.z = lerp(z0, 17, p) + 10 * 4 * p * (1 - p)
+            pb.z = lerp(z0, 13, p) + 10 * 4 * p * (1 - p)
             pb.baseY = pb.y
         end)
         hit = true
@@ -4121,7 +4187,7 @@ function LEDGE.fight()
         coroutine.yield()
     end
     -- the stone strikes its head: it jerks, rises, its eyes leave Kane
-    F.x, F.kneel, F.flash = R[1] - 2, false, 0.06
+    F.x, F.kneel, F.flash, F.face = R[1] - 2, false, 0.06, M -- (from here on its eyes are on the master)
     LEDGE.eyesOn = false
     eyes = 2
     local kx, ky = kane()
@@ -4407,6 +4473,7 @@ function LEDGE.fight()
         WALL.drop(q, false)
         local sx0, sy0 = F.x, F.y
         local bx, by = LEDGE.onLedge(sx0 - ax * 11, sy0 - ay * 11)
+        F.air = true -- (staggering, no steps)
         kx, ky = kane()
         if dist(bx, by, kx, ky) < 22 then -- (never staggering into Kane)
             bx, by = sx0, sy0
@@ -4422,7 +4489,7 @@ function LEDGE.fight()
         during(0.22, function(p)
             F.r = lerp(r0, 0, p)
         end)
-        F.r, eyes, F.flash = 0, 1, 0.1
+        F.r, F.air, eyes, F.flash = 0, false, 1, 0.1
         fx.ring(F.x, F.y, 4, 40, 0.5, 0.35, GLOW, 1)
         fx.ring(F.x, F.y - 14, 2, 14, 1, 0.15, { 1, 1, 1 }, 0.8)
         fx.play("launch", F.x, F.y, 0.6, 0.9)
@@ -4601,7 +4668,7 @@ function LEDGE.fight()
         return LEDGE.toRoad(kx, ky) <= 0 or ky > LEDGE.endY
     end
     if not onRoad() then
-        eyes, F.flash = 1, 0.08
+        eyes, F.flash, F.face = 1, 0.08, "kane"
         LEDGE.eyesOn = true
         fx.ring(F.x, F.y, 3, 20, 0.5, 0.25, GLOW, 0.8)
         wait(0.3)
@@ -5055,7 +5122,7 @@ function BLUE.goForMaster(delay)
     BLUE.lk, BLUE.kv = nil, nil
     BLUE.deadline = clock + math.max(0, BLUE.top - ky) / LEDGE.pace + BLUE.budget
     race.trail, race.ki, race.scan, race.fv, race.wait = { { kx, ky } }, 1, 0, 0, delay or 0.35
-    F.seeThrough = true
+    F.seeThrough, F.face = true, master
     spawn(function()
         wait(race.wait)
         eyes = 1
@@ -5129,7 +5196,9 @@ function BLUE.walkTime(kx, ky, v0)
 end
 
 -- he walks on down by himself, down the middle of the stairs to BLUE.stopY (whatever the player does: he doesn't stop
--- because the player stops to look); the camera goes with him, the figure on its way to the master in view too
+-- because the player stops to look); the camera goes with him, closing in a little (the figure on its way to the master
+-- shows at the pull. Framing it here too was tried on 2026-12-26: the camera went up to it and back down onto him for
+-- the first flicker within half a second)
 function BLUE.walkDown(v0)
     local kx, ky = kane()
     local ty, tx = BLUE.stopAt(ky), math.max(BLUE.lane[1], math.min(BLUE.lane[2], kx))
@@ -5148,7 +5217,7 @@ function BLUE.walkDown(v0)
         kaneAnim(kind, player.dirFromVector(vx, vy))
         kaneAt(kx + vx * step, ky + vy * step)
         player.anim:update(frameDt * (kind == "run" and 1 or math.max(0.6, math.min(1.5, flat / 80))))
-        BLUE.frame({ BLUE.boxOf("kane"), BLUE.boxOf(figure) }, 4, BLUE.walkZoom, 0.875) -- (it on its way to the master)
+        look(kx, ky - 14, 8, BLUE.walkZoom)
         coroutine.yield()
     end
 end
@@ -5809,7 +5878,7 @@ function BLUE.impact(s, I, dirX)
     R.flash, R.white = 0, 0
     hitStop(0.12)
     SLAB.flash = 0.6
-    F.flash = 0.12
+    F.flash, F.air = 0.12, true
     eyes = 3 -- (knocked senseless a moment)
     fx.shake(1.0)
     fx.play("stone", ix, iy, 1, 0.75)
@@ -5858,7 +5927,7 @@ function BLUE.impact(s, I, dirX)
                 F.z = lerp(fz0, 0, p) + 14 * math.sin(p * math.pi)
                 F.r = lerp(fr0, -1.5 - math.pi * 2, p)
             end)
-            F.noShadow, F.z, F.r = false, 0, -1.5
+            F.noShadow, F.air, F.z, F.r = false, false, 0, -1.5
             fx.play("soft", tx, ty, 0.8, 0.6)
             fx.shake(0.4)
             fx.dust(tx - 10, ty, -24, 0, 0.5)
@@ -5942,6 +6011,7 @@ function BLUE.anger()
     local F = figure
     BLUE.step = "angry"
     waitUntil(function() return BLUE.down end)
+    F.hold, F.face = true, "down_right" -- (towards Kane, both its eyes to be seen)
     wait(0.3)
     for _, e in ipairs({ 2, 3, 2, 3, 1 }) do -- its eyes come back, flickering
         eyes = e
@@ -5960,7 +6030,7 @@ function BLUE.anger()
     wait(0.45)
     -- it looks at him: angry
     local cx, cy = F.x, F.y
-    F.angry, F.flash = 7, 0.06
+    F.angry, F.flash = 4, 0.06
     danger = 0.85
     fx.play("rip", cx, cy, 1, 0.5)
     BLUE.cracks = {}
@@ -6025,7 +6095,7 @@ function BLUE.anger()
         BLUE.frame({ BLUE.boxOf("kane"), around }, 2, 1.6)
     end)
     -- its power bursts out of it
-    F.x, F.angry, F.flash = cx, 8, 0.1
+    F.x, F.angry, F.flash = cx, 5, 0.1
     if b then
         b.x = bx
     end
@@ -6061,7 +6131,7 @@ function BLUE.anger()
         c.shown = c.len
     end
     wait(0.2)
-    F.angry = 7
+    F.angry = 4
     wait(0.7)
     -- black: the next part is not made yet
     danger = 0
@@ -6380,7 +6450,8 @@ function chase.update(dt, realDt)
         recordTrail(kane()) -- the cut, the rise, the smash: it walks after him on this later
     end
     wallbreak.update(dt)
-    MASTER.update(dt)
+    MASTER.walker(master, dt)
+    MASTER.walker(figure, dt)
     -- the people's feet are what they sort by
     for _, a in ipairs({ master, figure, stoneItem }) do
         if a ~= stoneItem then
